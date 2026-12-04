@@ -10,7 +10,9 @@
 <meta name="apple-mobile-web-app-title" content="힐앤건">
 <meta name="application-name" content="힐앤건">
 <meta name="format-detection" content="telephone=no">
-<title>HILL N GUN v7 - 가로 모드 · 수동 조작 · 대결 (웹 데모)</title>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>HILL N GUN v8 - 가로 모드 · 수동 조작 · 대결 (웹 데모)</title>
+<script>if(location.protocol!=='file:'){var _ml=document.createElement('link');_ml.rel='manifest';_ml.href='manifest.webmanifest';document.head.appendChild(_ml);}if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:#24160e;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:none;position:fixed;inset:0;width:100%;
@@ -114,6 +116,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-ac
 .chip.lock{opacity:.45}
 .lab{font-size:11.5px;font-weight:900;color:#fff3d0;text-shadow:0 1px 0 #3b2a2a;text-align:center;margin-top:2px}
 .titleUI{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.pwaHint{margin:0;max-width:560px;padding:5px 12px;border:2px solid #3b2a2a;border-radius:12px;background:rgba(255,248,224,.92);font-size:12px;font-weight:800;color:#3b2a2a;text-align:center;line-height:1.4;box-shadow:0 2px 0 #3b2a2a}
 .tstat{padding:4px 16px;border:3px solid #3b2a2a;border-radius:14px;font-size:12.5px;font-weight:800}
 .ov.center{justify-content:flex-start}
 .ov.center>:first-child{margin-top:auto}
@@ -4009,6 +4012,47 @@ function netPauseMenu(){
 }
 function netAutoJoin(){ const r=netParam('room'); if(!r) return false; showNetMenu(); setTimeout(()=>netJoin(r),50); return true; }
 
+/* =================== PWA: 앱 설치 / 홈 화면 안내 =================== */
+const PWA={def:null,ios:false,stand:false,back:'title'};
+(function initPwa(){
+  const stand=()=>window.matchMedia('(display-mode:standalone)').matches||window.matchMedia('(display-mode:fullscreen)').matches||!!navigator.standalone;
+  PWA.stand=stand();
+  PWA.ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); PWA.def=e; if(typeof SC!=='undefined'&&SC==='title'&&$('goStart')) showTitle(); });
+  window.addEventListener('appinstalled',()=>{ PWA.def=null; PWA.stand=true; if(typeof SC!=='undefined'&&SC==='title') showTitle(); });
+  try{ window.matchMedia('(display-mode:standalone)').addEventListener('change',ev=>{ PWA.stand=ev.matches||stand(); }); }catch(e){}
+})();
+function pwaView(){
+  if(PWA.stand) return {stand:true,btn:false,hint:''};
+  if(PWA.ios) return {stand:false,btn:true,hint:'아이폰·아이패드: Safari 공유 메뉴에서 ‘홈 화면에 추가’를 눌러요'};
+  if(PWA.def) return {stand:false,btn:true,hint:''};
+  return {stand:false,btn:true,hint:''};
+}
+function pwaBind(back){
+  if(back) PWA.back=back;
+  const go=()=>{ sfx.click(); pwaInstall(); };
+  if($('goPwa')) $('goPwa').onclick=go;
+  if($('stPwa')) $('stPwa').onclick=go;
+}
+async function pwaInstall(){
+  if(PWA.def){
+    const ev=PWA.def; PWA.def=null;
+    try{ ev.prompt(); await ev.userChoice; }catch(e){}
+    if(PWA.back==='settings') showSettings(); else showTitle();
+    return;
+  }
+  showPwaHint();
+}
+function showPwaHint(){
+  const ios=PWA.ios;
+  const body=ios
+    ? '<p>Safari 아래(또는 위)의 <b>공유</b> 버튼을 누른 다음, 목록에서 <b>홈 화면에 추가</b>를 선택해요.</p><p class="mini">Chrome 앱이 아니라 Safari로 이 페이지를 열어야 추가할 수 있어요. 추가하면 홈 화면 아이콘으로 가로 전체 화면에 가까워져요.</p>'
+    : '<p>브라우저 메뉴에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요.</p><p class="mini">주소창 옆의 설치 아이콘이 보이면 그걸 눌러도 돼요. 설치 알림이 아직 없으면 이 페이지를 한 번 새로고침해 보세요.</p>';
+  showOv('<div class="card paper" style="max-width:460px"><h2>앱 설치</h2>'+body+'<button class="big" id="pwaClose">확인</button></div>','center');
+  $('pwaClose').onclick=()=>{ sfx.click(); if(PWA.back==='settings') showSettings(); else showTitle(); };
+}
+window.__pwa={PWA,pwaView,pwaInstall,showPwaHint};
+
 /* =================== UI 도구 =================== */
 const ov=$('ov'), panel=$('panel');
 function showOv(html,mode){ ov.innerHTML=html; ov.className='ov show'+(mode?' '+mode:''); ov.scrollTop=0; }
@@ -4032,10 +4076,12 @@ function synBoard(hl){
 /* =================== 장면: 타이틀 / 모드 선택 / 설정 =================== */
 function showTitle(){
   SC='title'; B=null; VS=null; ctReset(); paused=false; $('mini').style.display='none'; setMusic('town'); setTip('');
-  showOv('<div class="titleUI"><div class="paper tstat" id="tStat"></div><div class="row" style="max-width:560px;gap:12px"><button class="big" id="goStart" style="flex:1.6">시작하기</button><button class="big sm" id="goSet" style="flex:1">설정</button></div></div>','clear');
+  const pw=pwaView();
+  showOv('<div class="titleUI"><div class="paper tstat" id="tStat"></div><div class="row" style="max-width:620px;gap:10px"><button class="big" id="goStart" style="flex:1.6">시작하기</button><button class="big sm" id="goSet" style="flex:1">설정</button>'+(pw.btn?'<button class="big sm" id="goPwa" style="flex:1;background:#c9f0c0">앱 설치</button>':'')+'</div>'+(pw.hint?'<p class="pwaHint" id="pwaHint">'+pw.hint+'</p>':'')+'</div>','clear');
   $('tStat').textContent='금고 $'+Math.floor(save.bank)+' · 캠페인 두목 처치 '+(save.clears||0)+'회 · 최고 '+(save.best||0)+'/9 스테이지 · 대결 승리 '+Object.values(save.vs.wins).reduce((a,b)=>a+b,0)+'회';
   $('goStart').onclick=()=>{ audioInit(); sfx.click(); showModes(); };
   $('goSet').onclick=()=>{ audioInit(); sfx.click(); showSettings(); };
+  pwaBind('title');
 }
 let _vsIcon=null;
 function vsIcon(){ if(_vsIcon) return _vsIcon; const [c,x]=mkCanvas(92,92,2); withCtx(x,()=>{ ctx.beginPath(); ctx.arc(46,46,42,0,6.28); const g=ctx.createRadialGradient(36,32,4,46,46,44); g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#bfe0ff'); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=3.4; ctx.strokeStyle=INK; ctx.stroke();
@@ -4064,6 +4110,7 @@ function showSettings(){
     '<div class="set"><span>효과음</span><button class="chip'+(save.sound?' on':'')+'" id="stSnd">'+(save.sound?'켜짐':'꺼짐')+'</button></div>'+
     '<div class="set"><span>전체화면 + 가로 고정 시도</span><button class="chip" id="stFs">전체화면</button></div>'+
     '<div class="set"><span>저장 데이터</span><button class="chip" id="stWipe">모두 지우기</button></div>'+
+    (pwaView().stand?'<div class="set"><span>홈 화면 앱</span><button class="chip on" disabled>설치됨</button></div>':'<div class="set"><span>이 게임을 앱처럼</span><button class="chip" id="stPwa">앱 설치</button></div>')+
     '<p class="mini" style="text-align:center;margin:4px 0">PC: WASD 이동 · 마우스 조준/클릭 사격 · R 장전 · Space 구르기 · Q/우클릭 다이너마이트 · F 주먹</p>'+
     '<button class="big" id="bClose">닫기</button></div>','center');
   bindAssist(showSettings);
@@ -4071,6 +4118,7 @@ function showSettings(){
   $('stSnd').onclick=()=>{ save.sound=!save.sound; persist(); syncAudioBtns(); sfx.click(); showSettings(); };
   $('stFs').onclick=()=>{ sfx.click(); toggleFS(); };
   $('stWipe').onclick=()=>{ if(confirm('저장 데이터를 모두 지울까요?')){ try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);}catch(e){} location.reload(); } };
+  pwaBind('settings');
   $('bClose').onclick=()=>{ sfx.click(); showTitle(); };
 }
 function drawTitle(t){
