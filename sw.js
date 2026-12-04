@@ -1,9 +1,9 @@
 /* HILL N GUN 서비스 워커
  * 캐시 우선(app shell)으로 오프라인 싱글플레이가 되게 합니다.
- * 게임을 새로 올리면 아래 CACHE 문자열을 반드시 바꾸세요. (예: hng-v8-1 → hng-v8-2)
+ * 게임을 새로 올리면 아래 CACHE 문자열을 반드시 바꾸세요. (예: hng-v10-1 → hng-v10-2)
  * 같은 출처 GET만 처리합니다. PeerJS 브로커·WebRTC·그 밖의 교차 출처 요청은 가로채지 않습니다.
  */
-const CACHE='hng-v8-1';
+const CACHE='hng-v10-1';
 const SHELL=[
   './',
   './index.html',
