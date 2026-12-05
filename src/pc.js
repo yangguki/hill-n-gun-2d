@@ -75,10 +75,10 @@ function noteAimUp(ang){
   const dur=gT-(CT.aimDownAt||gT); const tap=!CT.aimDrag&&dur<TAP_T;
   CT.shotPulse=true; CT.shotTap=tap; CT.shotAng=ang!=null?ang:CT.ang;
 }
-function inPlay(){ return !paused&&((SC==='wild'&&!!WD&&!WD.dead&&!ov.classList.contains('show'))||(SC==='battle'&&B&&B.over<=0&&!B.ended)||(SC==='vs'&&VS&&VS.phase==='fight')||(SC==='tm'&&TM&&TM.phase==='fight'&&TM.F[TM.my].alive&&!TM.F[TM.my].botCtl)); }
-function curHero(){ if(SC==='wild') return WD&&WD.h; return SC==='tm'&&TM?TM.F[TM.my]:(SC==='vs'?VS.p:(B&&B.hero)); }
+function inPlay(){ return !paused&&((SC==='boss'&&!!TB&&!TB.over&&TB.h.hp>0&&!ov.classList.contains('show'))||(SC==='wild'&&!!WD&&!WD.dead&&!ov.classList.contains('show'))||(SC==='battle'&&B&&B.over<=0&&!B.ended)||(SC==='vs'&&VS&&VS.phase==='fight')||(SC==='tm'&&TM&&TM.phase==='fight'&&TM.F[TM.my].alive&&!TM.F[TM.my].botCtl)); }
+function curHero(){ if(SC==='boss') return TB&&TB.h; if(SC==='wild') return WD&&WD.h; return SC==='tm'&&TM?TM.F[TM.my]:(SC==='vs'?VS.p:(B&&B.hero)); }
 function ctBtns(){
-  if(story3()){ const c=jCtl(), L=[]; // v15 스토리: 이동 스틱 + 구르기 + 폭탄 (하나씩 나타나요)
+  if(story3()){ const c=SC==='boss'?{roll:true,dyn:true}:jCtl(), L=[]; // v15 스토리: 이동 스틱 + 구르기 + 폭탄 (하나씩 나타나요)
     if(c.roll) L.push({id:'roll',x:W-88,y:H-84,r:42,key:'Space',txt:'구르기',col:'#bfe4ff'});
     if(c.dyn) L.push({id:'dyn',x:W-196,y:H-56,r:33,key:'Q',txt:'폭탄',col:'#ffc9a0'});
     return L; }
@@ -88,9 +88,9 @@ function ctBtns(){
   {id:'dyn',x:W-86,y:H-190,r:31,key:'Q',txt:'폭탄',col:'#ffc9a0'},
   {id:'punch',x:W-264,y:H-106,r:26,key:'F',txt:'주먹',col:'#ffd6a8'}]; }
 function hitBtn(x,y){ for(const b of ctBtns()) if(Math.hypot(x-b.x,y-b.y)<=b.r+7) return b; return null; }
-function actRoll(){ if(SC==='wild'){ wRoll(); return; } if(SC==='tm'){ tmPress('roll'); return; } if(netPress('roll')) return; if(SC==='battle') doRoll(); else if(SC==='vs'){ const m=ctMove(); if(Math.hypot(m.x,m.y)>0.1) vsRoll(VS.p,m.x,m.y); else vsRoll(VS.p); } }
-function actReload(){ if(SC==='tm'){ tmPress('reload'); return; } if(netPress('reload')) return; if(SC==='battle') startReload(); else if(SC==='vs') vsReload(VS.p); }
-function actDyn(x,y){ if(SC==='wild'){ wDyn(x,y); return; } if(SC==='tm'){ tmPress('dyn',x,y); return; } if(netPress('dyn',x,y)) return; if(SC==='battle') doDyn(x,y); else if(SC==='vs') vsDyn(VS.p,x,y); }
+function actRoll(){ if(SC==='boss'){ if(TB) tbRoll(); return; } if(SC==='wild'){ wRoll(); return; } if(SC==='tm'){ tmPress('roll'); return; } if(netPress('roll')) return; if(SC==='battle') doRoll(); else if(SC==='vs'){ const m=ctMove(); if(Math.hypot(m.x,m.y)>0.1) vsRoll(VS.p,m.x,m.y); else vsRoll(VS.p); } }
+function actReload(){ if(SC==='boss') return; if(SC==='tm'){ tmPress('reload'); return; } if(netPress('reload')) return; if(SC==='battle') startReload(); else if(SC==='vs') vsReload(VS.p); }
+function actDyn(x,y){ if(SC==='boss'){ if(TB) tbDyn(x,y); return; } if(SC==='wild'){ wDyn(x,y); return; } if(SC==='tm'){ tmPress('dyn',x,y); return; } if(netPress('dyn',x,y)) return; if(SC==='battle') doDyn(x,y); else if(SC==='vs') vsDyn(VS.p,x,y); }
 function stickVec(s){ const dx=s.x-s.bx, dy=s.y-s.by, l=Math.hypot(dx,dy); if(l<6) return {x:0,y:0,m:0,l}; const m=Math.min(1,(l-6)/(SR-6)); return {x:dx/l*m,y:dy/l*m,m,l}; }
 function ctMove(){
   let x=0,y=0; if(keys.ArrowLeft||keys.a||keys.A)x--; if(keys.ArrowRight||keys.d||keys.D)x++; if(keys.ArrowUp||keys.w||keys.W)y--; if(keys.ArrowDown||keys.s||keys.S)y++;
@@ -98,7 +98,7 @@ function ctMove(){
   if(CT.mv){ const v=stickVec(CT.mv); return {x:v.x,y:v.y}; }
   return {x:0,y:0};
 }
-function dynTarget(h){ const t=dynTarget0(h); if(t&&SC!=='wild') t.y=Math.max((AR.by0||TOP)+8,Math.min((AR.by1||H-8)-2,t.y)); return t; }
+function dynTarget(h){ const t=dynTarget0(h); if(t&&SC!=='wild'&&SC!=='boss') t.y=Math.max((AR.by0||TOP)+8,Math.min((AR.by1||H-8)-2,t.y)); return t; }
 function dynTarget0(h){
   const d=CT.dyn; if(!d) return null;
   if(d.src==='btn'){ const dx=d.x-d.cx, dy=d.y-d.cy, l=Math.hypot(dx,dy);
@@ -199,6 +199,7 @@ function drawStick(s,gx,gy,label){
   ctx.restore();
 }
 function ctInfo(){
+  if(SC==='boss'&&TB){ const h=TB.h; return {rollP:h.rollCd/0.9,dynP:h.dynCd/4.5,punchP:0,mag:h.mag,magMax:6,reloading:h.reload>0}; }
   if(SC==='wild'&&WD){ const h=WD.h; return {rollP:h.rollCd/0.9,dynP:h.dynCd/4.5,punchP:0,mag:h.mag,magMax:6,reloading:h.reload>0}; }
   if((SC==='vs'&&VS)||(SC==='tm'&&TM)){ const p=curHero(); return {rollP:p.rollCd/p.rollCdMax, dynP:p.dynCd/p.dynMax, punchP:p.punchCd/PUNCH.cd, mag:p.mag, magMax:p.gun.mag, reloading:p.reload>0}; }
   if(B){ const h=B.hero; return {rollP:h.rollCd/rollCd(), dynP:h.dynCd/dynCd(), punchP:(h.punchCd||0)/(PUNCH.cd*0.9), mag:h.mag, magMax:gunStats().mag, reloading:h.reload>0}; }

@@ -306,7 +306,7 @@ function jSetHtml(){ if(!jOn()) return ''; const can=jGate('adv')||save.j.migr, 
 function jBindSet(re){ ov.querySelectorAll('[data-jadv]').forEach(el=>el.onclick=()=>{ const v=el.dataset.jadv==='1'; if(v&&!(jGate('adv')||save.j.migr)) return; save.j.adv=v; persist(); sfx.click(); re(); }); }
 
 /* ---- 전투 안: 3버튼 조작 · 하나씩 알려주기 ---- */
-function story3(){ if(SC==='wild') return !!WD; return SC==='battle'&&!!B&&!window.__classic&&!(save.j&&save.j.adv); }
+function story3(){ if(SC==='boss') return !!TB; if(SC==='wild') return !!WD; return SC==='battle'&&!!B&&!window.__classic&&!(save.j&&save.j.adv); }
 function jReveal(id){ const c=save.j&&save.j.ctl; if(!c||c[id]) return; c[id]=true; persist(); B.jRev=B.jRev||{}; B.jRev[id]=B.t;
   B.banner=id==='roll'?'새 버튼: 구르기!':'새 버튼: 폭탄!'; B.sub=id==='roll'?'누르면 굴러서 피해요 · 구르는 동안 무적':'탭하면 적이 모인 곳에 던져요 · 끌면 직접 조준'; B.bannerT=2.6; sfx.zone(); if(window.__jLog) window.__jLog.push(['reveal',id]); }
 function jTutStep(dt,mx,my){
@@ -325,7 +325,7 @@ function jDrawTut(){
     paperPlate(W/2-170,TOP+20,340,42); T('왼쪽 아래를 끌어서 움직여요',W/2,TOP+34,14,INK,'center',0); T('총은 가까운 적을 알아서 쏴요!',W/2,TOP+51,12,'#2f7a3f','center',0); }
 }
 // 폭탄 자동 목표: 적이 모인 곳 → 부술 상자 → 앞쪽
-function jDynAuto(h){ if(SC==='wild') return wDynAuto(h); const L=B.enemies.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-h.x,e.y-h.y)<DYN_RANGE*(h.dynR||1)); let best=null,bs=0;
+function jDynAuto(h){ if(SC==='boss') return tbDynAuto(h); if(SC==='wild') return wDynAuto(h); const L=B.enemies.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-h.x,e.y-h.y)<DYN_RANGE*(h.dynR||1)); let best=null,bs=0;
   for(const e of L){ const n=L.filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<70).length+(e.boss?2:0); if(n>bs){ bs=n; best=e; } }
   if(best) return {x:best.x,y:best.y};
   const k=jCrate(h,DYN_RANGE); if(k) return {x:k.x,y:k.y};

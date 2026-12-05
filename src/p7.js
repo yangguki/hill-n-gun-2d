@@ -52,8 +52,10 @@ function showModes(){
   showOv('<div class="hdr" style="font-size:22px">게임 모드를 골라요</div><div class="modes">'+
     '<button class="mode" id="mCamp" style="background:linear-gradient(180deg,#fff4d8,#ffd9a0)"><img src="'+iconFor('hat')+'"><b>수배의 길</b><span>'+(save.j&&save.j.started?'수배범을 하나씩 생포하며 길을 따라가요<br>샛길 보물 · 동굴 · 마을 키우기':'수배 전단을 보고 길을 떠나요!<br>조작은 3개뿐 · 총은 알아서 쏴요')+'</span><span style="font-weight:900;color:#2f7a3f">Lv'+jLv()+' · 생포 '+Object.keys(save.j.caught).length+'/'+J_N+' · 금고 $'+Math.floor(save.bank)+'</span></button>'+
     '<button class="mode'+(jGate('vs')?'':' lockd')+'" id="mVs" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)'+(jGate('vs')?'':';filter:grayscale(.7);opacity:.75')+'"><img src="'+iconFor('duel')+'"><b>대전</b><span>1대1부터 3대3까지 · 빈 자리는 AI 봇<br>친구와 온라인 · 방 코드로 연결(P2P)</span><span style="font-weight:900;color:#2f5f9a">'+(!jGate('vs')?'🔒 Lv'+J_GATE.vs+'에 열려요':((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!'))+'</span></button></div>'+
+    '<div class="row" style="max-width:520px;width:100%;gap:8px;margin-bottom:6px"><button class="big sm" id="mBoss" style="flex:1;margin:0;background:linear-gradient(180deg,#fff4d8,#e8d6a6);border-style:dashed">보스전 시험 · 태엽 장군 <span style="font-size:11px;opacity:.75">(시험용 · 이야기와 무관)</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px"><button class="big sm" id="mChar" style="flex:1.3;margin:0;display:flex;align-items:center;justify-content:center;gap:6px"><img src="'+chImg(myCh())+'" style="width:30px;height:36px;border-radius:8px;border:2px solid #3b2a2a">캐릭터: '+chById(myCh()).short+'</button><button class="big sm" id="mBack" style="flex:1;margin:0">← 처음으로</button></div>','center');
   $('mChar').onclick=()=>{ sfx.click(); showChSelect(showModes); };
+  $('mBoss').onclick=()=>{ sfx.click(); audioInit(); tbStart(); };
   $('mCamp').onclick=()=>{ sfx.click(); if(jOn()) jEnter(); else toVillage(); };
   $('mVs').onclick=()=>{ sfx.click(); if(!jGate('vs')){ jLockOv('대전은 Lv'+J_GATE.vs+'에 열려요'); return; } showTmMenu(); };
   $('mBack').onclick=()=>{ sfx.click(); showTitle(); };
@@ -485,7 +487,7 @@ function toResult(win){
 function pt(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*(W/r.width),y:(ev.clientY-r.top)*(H/r.height)}; }
 const ptype=ev=>ev.pointerType==='mouse'?'mouse':'touch';
 cv.addEventListener('pointerdown',ev=>{ ev.preventDefault(); audioInit(); try{cv.setPointerCapture(ev.pointerId);}catch(e){} const p=pt(ev);
-  if(SC==='battle'||SC==='vs'||SC==='tm'||SC==='wild'){ ctDown(ev.pointerId,p.x,p.y,ptype(ev),ev.button); return; }
+  if(SC==='battle'||SC==='vs'||SC==='tm'||SC==='wild'||SC==='boss'){ ctDown(ev.pointerId,p.x,p.y,ptype(ev),ev.button); return; }
   if(SC==='journey'){ jDown(p); return; }
   if(SC==='village') villageTap(p); else if(SC==='map') mapTap(p); else if(SC==='duel') duelShoot();
 });
@@ -524,6 +526,7 @@ function pauseBoard(){
 }
 function togglePause(){
   if(SC==='wild'){ wPause(); return; }
+  if(SC==='boss'){ if(TB&&!paused) tbPause(); else if(paused&&TB){ paused=false; if($('pauseB')) $('pauseB').textContent='II'; hideOv(); } return; }
   if(SC==='tm'&&TM){ tmPauseMenu(); return; }
   if(SC==='vs'&&VS&&VS.net){ netPauseMenu(); return; }
   const inB=SC==='battle'&&B&&!B.ended, inV=SC==='vs'&&VS&&(VS.phase==='fight'||VS.phase==='intro'); if(!inB&&!inV) return;
@@ -561,6 +564,8 @@ function resize(){
   else if(B&&SC==='battle') buildBgArena();
   if(SC==='vs'&&VS) vsBuildBg();
   if(SC==='tm'&&TM&&AR) vsBuildBg();
+  if(SC==='boss'&&TB&&oldW!==W) tbResize(oldW);
+  if(rotOn&&SC==='boss'&&TB&&!paused) tbPause();
 }
 window.addEventListener('resize',resize); window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 let last=performance.now(), gT=0;
@@ -568,7 +573,7 @@ let _bagV=null;
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000); last=now; gT+=dt;
   try{
-    if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepWild(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
+    if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepWild(s); tbStep(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
     if(NET.role) netFrame(dt);
     { const bv=SC==='wild'&&!!WD; if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; } }
     if(TNET.role==='host'&&TM){ tmNetFrame(dt); tmHostPerfFrame(); }
@@ -579,6 +584,7 @@ function frame(now){
     else if(SC==='village') drawVillage(gT);
     else if(SC==='journey') drawJourney(gT);
     else if(SC==='wild') drawWild(gT);
+    else if(SC==='boss'&&TB) tbDrawAll(gT);
     else if(SC==='map') drawMap(gT);
     else if(SC==='duel'&&D) drawDuel(gT);
     else if(SC==='shop'||SC==='camp'||SC==='cards'||SC==='result') drawMap2(gT);
