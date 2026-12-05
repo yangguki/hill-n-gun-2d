@@ -32,7 +32,7 @@ const G_LOOK={hat:[['#f3d98a','#e2c070','#c9a050'],['#a8703e','#8a5a30','#e8c890
   shoe:['#9a6a3a','#6a4428','#7a8a5a','#e0c080','#8fd0ff']};
 const G_WH=40; // 귀환 호루라기 값
 
-function gNew(){ return {v:G_V,eq:{gun:null,hat:null,cloth:null,shoe:null,acc:null},bag:[],mat:[0,0,0,0,0],pity:{r:0,h:0,l:0},last:[],uid:1,auto:false,wh:0,codex:{},shop:{},drops:0,from:''}; }
+function gNew(){ return {v:G_V,eq:{gun:null,hat:null,cloth:null,shoe:null,acc:null},bag:[],mat:[0,0,0,0,0],pity:{r:0,h:0,l:0},last:[],uid:1,auto:false,wh:0,codex:{},shop:{},drops:0,from:'',qs:[null,null,null],qsOn:0,qsAmmo:{}}; }
 function gInit(){
   if(!save) return null; let g=save.gear;
   if(!g||typeof g!=='object'||g.v!==G_V){ g=gNew(); g.from=(save.j||save.story)?'v16':'new'; save.gear=g; if(window.__gLog) window.__gLog.push(['migr',g.from]); }
@@ -40,7 +40,7 @@ function gInit(){
   g.bag=Array.isArray(g.bag)?g.bag.filter(it=>gItemOk(it)):[]; g.mat=Array.isArray(g.mat)&&g.mat.length===5?g.mat.map(v=>Math.max(0,v|0)):[0,0,0,0,0];
   g.pity=Object.assign({r:0,h:0,l:0},g.pity||{}); g.last=Array.isArray(g.last)?g.last.slice(0,2):[]; g.codex=g.codex||{}; g.shop=g.shop||{}; g.wh=Math.max(0,g.wh|0); g.uid=Math.max(g.uid|0,1);
   for(const it of g.bag.concat(G_SLOTS.map(s=>g.eq[s]).filter(Boolean))) if(it.id>=g.uid) g.uid=it.id+1;
-  return g; }
+  gQsFix(g); return g; }
 function gItemOk(it,s){ return !!(it&&typeof it==='object'&&G_SLOTS.includes(it.s)&&(!s||it.s===s)&&it.g>=0&&it.g<=4&&it.t>=1&&it.t<=4&&it.st&&typeof it.n==='string'); }
 function gBagMax(){ return Math.min(40,20+4*(townLv()-1)); }
 function gReq(it){ return G_TLV[(it.t||1)-1]; }
@@ -92,18 +92,23 @@ function gTake(it,quiet){ const G=gInit();
   if(!quiet) jToast(G_GR[it.g].n+' · '+it.n+(it.g>=2?' ✦':''));
   if(window.__gLog) window.__gLog.push(['take',it.s,it.g,it.n]);
   return true; }
-function gEquip(id){ const G=gInit(), i=G.bag.findIndex(q=>q.id===id); if(i<0) return 'none'; const it=G.bag[i];
+function gEquip(id,swap){ const G=gInit(); G.qsHold=G.qsHold||[];
+  let i=G.bag.findIndex(q=>q.id===id), hold=-1, it=null;
+  if(i>=0) it=G.bag[i]; else { hold=G.qsHold.findIndex(q=>q.id===id); if(hold>=0) it=G.qsHold[hold]; }
+  if(!it) return 'none';
   if(jLv()<gReq(it)) return 'lv';
-  const old=G.eq[it.s]; G.bag.splice(i,1); if(old&&!old.bs) G.bag.splice(i,0,old); G.eq[it.s]=it;
-  if(it.s==='gun'){ if(stCarryOk(it.k)) save.story.carry=it.k; G.syncC=(save.story&&stCarryOk(save.story.carry))?save.story.carry:'revolver'; if(WD) WD.h.mag=wGun().g.mag||6; }
+  const old=G.eq[it.s]; if(i>=0) G.bag.splice(i,1); else if(hold>=0) G.qsHold.splice(hold,1);
+  if(old){ const keep=!old.bs||((G.qs||[]).includes(old.id)); if(keep){ if(G.bag.length<gBagMax()){ if(i>=0) G.bag.splice(i,0,old); else G.bag.push(old); } else { if(!G.qsHold.some(q=>q.id===old.id)) G.qsHold.push(old); } } }
+  G.eq[it.s]=it;
+  if(it.s==='gun'){ if(stCarryOk(it.k)) save.story.carry=it.k; G.syncC=(save.story&&stCarryOk(save.story.carry))?save.story.carry:'revolver'; gQsOnEquip(it); if(!arguments[1]&&WD) WD.h.mag=wGun().g.mag||6; gQsSyncPlay(); }
   gDirty(); persist(); if(WD) gHeroSync(); if(window.__gLog) window.__gLog.push(['equip',it.s,it.g]); return 'ok'; }
 function gUnequip(s){ const G=gInit(), it=G.eq[s]; if(!it) return 'none'; if(s==='gun') return 'gun'; if(gBagFull()) return 'full'; G.bag.push(it); G.eq[s]=null; gDirty(); persist(); if(WD) gHeroSync(); return 'ok'; }
-function gSell(id){ const G=gInit(), i=G.bag.findIndex(q=>q.id===id); if(i<0) return 0; const it=G.bag[i], p=gSellP(it); G.bag.splice(i,1); save.bank+=p; persist(); sfx.coin(); if(window.__gLog) window.__gLog.push(['sell',it.s,it.g,p]); return p; }
+function gSell(id){ const G=gInit(), i=G.bag.findIndex(q=>q.id===id); if(i<0) return 0; const it=G.bag[i], p=gSellP(it); G.bag.splice(i,1); if(it.s==='gun') gQsDrop(it.id); save.bank+=p; persist(); sfx.coin(); if(window.__gLog) window.__gLog.push(['sell',it.s,it.g,p]); return p; }
 // 지금 들고 다니는 총(무기 보관함에서 바꾸면 기본 개체로 맞춰요)
 function gEqGun(){ const G=gInit(); if(!G) return null; const c=(save.story&&stCarryOk(save.story.carry))?save.story.carry:'revolver';
   if(G.syncC!==c||!G.eq.gun){ G.syncC=c; if(!G.eq.gun||G.eq.gun.k!==c){ const best=G.bag.filter(q=>q.s==='gun'&&q.k===c&&jLv()>=gReq(q)).sort((a,b)=>b.g-a.g)[0];
       if(G.eq.gun&&!G.eq.gun.bs) G.bag.push(G.eq.gun);
-      if(best){ G.bag.splice(G.bag.indexOf(best),1); G.eq.gun=best; } else { const it=gMkGun(c,0,1); it.bs=1; it.n='기본 '+wName(c); G.eq.gun=it; } gDirty(); } }
+      if(best){ G.bag.splice(G.bag.indexOf(best),1); G.eq.gun=best; } else { const it=gMkGun(c,0,1); it.bs=1; it.n='기본 '+wName(c); G.eq.gun=it; } gDirty(); gQsOnEquip(G.eq.gun); } }
   return G.eq.gun; }
 
 /* ---- 능력치 합산 ---- */
@@ -178,15 +183,93 @@ function gDetail(it,eq){ if(!it) return '<div class="mini" style="padding:6px">�
   return '<div style="display:flex;gap:8px;align-items:center;padding:4px 2px"><img src="'+gIcon(it)+'" style="width:46px;height:46px"><div style="flex:1;text-align:left;min-width:0"><b style="font-size:14.5px">'+it.n+'</b><div>'+gTagHtml(it)+'<span class="tag">착용 Lv'+gReq(it)+'</span></div>'+
     '<div class="mini" style="opacity:.95">'+gStLines(it).join(' · ')+'</div>'+(eq?'':gCmp(it))+'</div><div>'+b+'</div></div>'; }
 function gStatLine(){ const s=gStats(), L=[]; for(const q of['hp','blk','crit','mv','rcd','bcd','bdm','luck']){ if(s[q]) L.push(G_STN[q][0]+(G_STN[q][0].endsWith('-')?'':' +')+s[q]+G_STN[q][1]); } return L.length?L.join(' · '):'아직 장비 능력이 없어요'; }
+
+/* ---- 총 퀵 슬롯 3칸 (대전에서는 안 써요) ---- */
+const QS_CD=0.4;
+let _qsCd=0, _qsFlash=null, G_QSTAP=null, _qsIm={};
+function gQsTick(dt){ if(dt>0) _qsCd=Math.max(0,_qsCd-dt); }
+function gQsGun(id){ const G=save&&save.gear; if(!G||id==null) return null; if(G.eq.gun&&G.eq.gun.id===id) return G.eq.gun; const b=(G.bag||[]).find(q=>q.id===id&&q.s==='gun'); if(b) return b; return (G.qsHold||[]).find(q=>q.id===id)||null; }
+function gQsFix(g){ const G=g||(save&&save.gear); if(!G) return [null,null,null];
+  const migr=!Array.isArray(G.qs)||G.qs.length!==3;
+  if(migr){ G.qs=[null,null,null]; if(G.eq&&G.eq.gun) G.qs[0]=G.eq.gun.id; if(window.__gLog) window.__gLog.push(['qsMigr',G.qs[0]]); }
+  if(!G.qsAmmo||typeof G.qsAmmo!=='object') G.qsAmmo={}; if(!Array.isArray(G.qsHold)) G.qsHold=[];
+  const seen=new Set(); for(let i=0;i<3;i++){ const it=gQsGun(G.qs[i]); if(it&&!seen.has(it.id)){ G.qs[i]=it.id; seen.add(it.id); } else G.qs[i]=null; }
+  const eq=G.eq&&G.eq.gun; if(eq&&!G.qs.includes(eq.id)){ const e=G.qs.indexOf(null); G.qs[e>=0?e:0]=eq.id; }
+  G.qsOn=(eq&&G.qs.indexOf(eq.id)>=0)?G.qs.indexOf(eq.id):(G.qsOn|0)%3;
+  return G.qs; }
+function gQsOnEquip(it){ const G=save.gear; if(!it||it.s!=='gun') return; gQsFix(G);
+  const i=G.qs.indexOf(it.id); if(i>=0){ G.qsOn=i; return; }
+  const e=G.qs.indexOf(null); const a=(e>=0)?e:((G.qsOn|0)%3); G.qs[a]=it.id; G.qsOn=a; }
+function gQsDrop(id){ const G=save.gear; if(!G||!G.qs) return; for(let i=0;i<3;i++) if(G.qs[i]===id) G.qs[i]=null; gQsFix(G); }
+function gQsSet(i,id){ const G=gInit(); i=i|0; if(i<0||i>2) return 'bad'; const it=gQsGun(id); if(!it) return 'none';
+  const from=G.qs.indexOf(it.id); if(from===i) return 'ok';
+  if(from>=0){ const tmp=G.qs[i]; G.qs[i]=it.id; G.qs[from]=tmp; } else G.qs[i]=it.id;
+  if(G.eq.gun&&G.eq.gun.id===it.id) G.qsOn=i; gQsFix(G); persist(); if(window.__gLog) window.__gLog.push(['qsSet',i,it.id]); return 'ok'; }
+function gQsClear(i){ const G=gInit(); i=i|0; if(i<0||i>2||G.qs[i]==null) return 'none';
+  const eq=G.eq.gun, cur=G.qs[i];
+  if(eq&&eq.id===cur){ const other=[0,1,2].find(k=>k!==i&&gQsGun(G.qs[k])&&jLv()>=gReq(gQsGun(G.qs[k]))); if(other==null) return 'eq'; G.qs[i]=null; gQsWear(gQsGun(G.qs[other])); persist(); return 'ok'; }
+  G.qs[i]=null; persist(); if(window.__gLog) window.__gLog.push(['qsClr',i]); return 'ok'; }
+function gQsSwap(a,b){ const G=gInit(); a=a|0; b=b|0; if(a===b||a<0||b<0||a>2||b>2) return 'bad'; const t=G.qs[a]; G.qs[a]=G.qs[b]; G.qs[b]=t; if(G.eq.gun){ const i=G.qs.indexOf(G.eq.gun.id); if(i>=0) G.qsOn=i; } persist(); if(window.__gLog) window.__gLog.push(['qsSwap',a,b]); return 'ok'; }
+function gQsList(){ gQsFix(); const G=save.gear; return G.qs.map((id,i)=>({i,it:gQsGun(id),on:G.eq.gun&&id===G.eq.gun.id})); }
+function gQsShow(){ return !!(save&&save.gear&&((SC==='wild'&&WD&&!WD.dead)||(SC==='battle'&&B&&!VS&&!(B.vs)&&jOn()))); }
+function gQsPos(){ return {x:52,y:H-200,r:22}; } // 왼쪽, 스틱 위 · 오른쪽 위 버튼·3버튼과 떨어짐
+function gQsHit(x,y){ if(!gQsShow()) return false; const p=gQsPos(); return Math.hypot(x-p.x,y-p.y)<=p.r+8; }
+function gQsAmmoOf(h){ return h&&(h===((WD&&WD.h)||null)||h===((B&&B.hero)||null)); }
+function gQsWear(it){ const G=gInit(); if(!it||it.s!=='gun') return 'none'; if(G.eq.gun&&G.eq.gun.id===it.id){ gQsOnEquip(it); return 'same'; } if(jLv()<gReq(it)) return 'lv';
+  const h=(SC==='wild'&&WD)?WD.h:(SC==='battle'&&B?B.hero:null);
+  if(h&&G.eq.gun) G.qsAmmo[G.eq.gun.id]={mag:h.mag|0,reload:h.reload||0};
+  const r=gEquip(it.id,true); if(r!=='ok') return r;
+  const max=(SC==='wild'&&WD)?(wGun().g.mag||6):((typeof gunStats==='function'&&R)?gunStats().mag:6);
+  const a=G.qsAmmo[it.id]; if(h){ h.mag=a?Math.max(0,Math.min(max,a.mag)):(max|0); h.reload=a?a.reload:0; } return 'ok'; }
+function gQsSyncPlay(){ const it=save.gear&&save.gear.eq.gun; if(!it) return;
+  if(SC==='battle'&&R&&!VS&&!(B&&B.vs)){ const cw=it.k; R.gun=stCarryBase(cw); R.carrySp=GUNS[cw]?null:cw;
+    if(B&&B.hero){ if(R.carrySp&&SPG[R.carrySp]&&typeof equipSp==='function') equipSp(B.hero,R.carrySp,null,true); else if(B.hero.sp&&!R.carrySp) B.hero.sp=null; } } }
+function gQsCycle(){ if(!gQsShow()||(ov&&ov.classList.contains('show'))) return 'no';
+  gQsFix(); const G=save.gear, filled=[]; for(let i=0;i<3;i++){ const it=gQsGun(G.qs[i]); if(it&&jLv()>=gReq(it)) filled.push({i,it}); }
+  if(filled.length<=1){ jToast(filled.length?'바꿀 총이 더 없어요 · 가방에서 퀵 슬롯에 등록해요':'가방에서 총을 퀵 슬롯에 등록해요'); sfx.dry&&sfx.dry(); return 'one'; }
+  if(_qsCd>0) return 'cd';
+  const cur=G.eq.gun?filled.findIndex(q=>q.it.id===G.eq.gun.id):-1, nxt=filled[(cur+1)%filled.length];
+  const r=gQsWear(nxt.it); if(r!=='ok'&&r!=='same') return r;
+  _qsCd=QS_CD; _qsFlash={t:gT,n:nxt.it.n,g:nxt.it.g,k:nxt.it.k}; jToast(nxt.it.n); sfx.click();
+  if(window.__gLog) window.__gLog.push(['qsCycle',nxt.i,nxt.it.k,nxt.it.g]); if(window.__wLog) window.__wLog.push(['qsCycle',nxt.i,nxt.it.n]); return 'ok'; }
+function gQsPick(i){ gQsFix(); const it=gQsGun((save.gear.qs||[])[i]); if(!it) return 'none'; if(_qsCd>0) return 'cd'; const r=gQsWear(it); if(r==='ok'){ _qsCd=QS_CD; _qsFlash={t:gT,n:it.n,g:it.g,k:it.k}; jToast(it.n); sfx.click(); } return r; }
+function gQsDraw(){ if(!gQsShow()) return; const p=gQsPos(), G=save.gear; if(!G) return; const it=G.eq&&G.eq.gun, col=it?G_GR[it.g].c:'#b9bec5', cd=_qsCd/QS_CD;
+  ctx.save(); ctx.translate(p.x,p.y);
+  softShadow(ctx,0,p.r*0.85,p.r*1.05,p.r*0.35,0.28);
+  ctx.beginPath(); ctx.arc(0,0,p.r,0,6.28); const gg=ctx.createRadialGradient(-p.r*0.3,-p.r*0.4,2,0,0,p.r*1.1); gg.addColorStop(0,'#fffbe8'); gg.addColorStop(1,'#f3e2b8'); ctx.fillStyle=gg; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=col; ctx.stroke();
+  const src=it?gIcon(it,48):null; let im=src&&_qsIm[src]; if(src&&!im){ im=new Image(); im.ok=false; im.onload=()=>{im.ok=true;}; im.src=src; _qsIm[src]=im; }
+  if(im&&im.ok){ ctx.drawImage(im,-13,-15,26,26); } else { ctx.fillStyle=INK; ctx.strokeStyle=INK; ctx.lineWidth=2; rr(-10,-6,14,8,2); ctx.fill(); ctx.fill(); ctx.beginPath(); ctx.moveTo(4,-2); ctx.lineTo(12,-2); ctx.lineTo(12,2); ctx.lineTo(4,2); ctx.fill(); }
+  if(cd>0){ ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,p.r-2,-1.57,-1.57+6.28*cd); ctx.closePath(); ctx.fillStyle='rgba(60,40,40,.4)'; ctx.fill(); }
+  ctx.restore();
+  const filled=G.qs||[null,null,null]; const on=G.qsOn|0;
+  for(let i=0;i<3;i++){ const x=p.x+(i-1)*10, y=p.y+p.r+8; ctx.beginPath(); ctx.arc(x,y,3.2,0,6.28);
+    ctx.fillStyle=filled[i]==null?'rgba(255,247,208,.25)':(i===on?(G_GR[(gQsGun(filled[i])||{g:0}).g].c):'#fff7d0'); ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke();
+    T(String(i+1),x,y+9,8,'#fff7d0','center',2); }
+  if(_qsFlash&&gT-_qsFlash.t<1.1){ const a=1-Math.max(0,(gT-_qsFlash.t-0.55)/0.55); ctx.save(); ctx.globalAlpha=Math.max(0,a); T(_qsFlash.n,p.x,p.y-p.r-12,12,'#fff7d0','center',3.4); ctx.restore(); }
+  else _qsFlash=null; }
+
+function gBagQsHtml(){ gQsFix(); const G=save.gear;
+  let h='<div id="gQsRow" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">';
+  h+='<b style="font-size:12px;white-space:nowrap">퀵 슬롯</b>';
+  for(let i=0;i<3;i++){ const it=gQsGun(G.qs[i]), on=!!(G.eq.gun&&it&&it.id===G.eq.gun.id), pick=G_QSTAP===i;
+    h+='<button type="button" data-qs="'+i+'" class="cd'+(on||pick?' on':'')+'" style="width:52px;height:52px;padding:2px;flex:0 0 auto;flex-direction:column;gap:0;box-shadow:0 3px 0 #3b2a2a"><img src="'+(it?gIcon(it,40):gEmptyIc('gun'))+'" style="width:32px;height:32px"><small style="font-size:10px">'+(i+1)+(on?' · 착용':'')+'</small></button>'; }
+  h+='<span class="mini" style="flex:1;min-width:110px;text-align:left;opacity:.9">고른 총을 칸에 등록 · 같은 칸을 다시 누르면 해제 · 다른 칸을 누르면 순서를 바꿔요</span></div>';
+  return h; }
+function gBagQsTap(i){ const G=save.gear, cur=gQsGun(G.qs[i]);
+  const selIt=G_SEL&&String(G_SEL).startsWith('e:')?G.eq[String(G_SEL).slice(2)]:G.bag.find(q=>q.id===G_SEL);
+  if(selIt&&selIt.s==='gun'){ if(cur&&cur.id===selIt.id){ const r=gQsClear(i); if(r==='eq') jToast('지금 든 총은 해제할 수 없어요 · 다른 총을 먼저 들어요'); } else gQsSet(i,selIt.id); G_QSTAP=null; gBagOv(G_SEL); return; }
+  if(G_QSTAP!=null&&G_QSTAP!==i){ gQsSwap(G_QSTAP,i); G_QSTAP=null; gBagOv(); return; }
+  if(cur){ G_QSTAP=i; gBagOv(G.eq.gun&&cur.id===G.eq.gun.id?'e:gun':cur.id); return; }
+  if(G.eq.gun){ gQsSet(i,G.eq.gun.id); gBagOv('e:gun'); } }
 function gBagOv(sel){ const G=gInit(); if(sel!==undefined) G_SEL=sel; const D=WD;
   const selIt=G_SEL&&String(G_SEL).startsWith('e:')?G.eq[String(G_SEL).slice(2)]:G.bag.find(q=>q.id===G_SEL);
   const isEq=!!(G_SEL&&String(G_SEL).startsWith('e:'));
-  let L='<div style="flex:0 0 228px;display:flex;flex-direction:column;gap:4px">';
+  let L='<div style="flex:0 0 228px;display:flex;flex-direction:column;gap:3px;overflow:auto">';
   for(const s of G_SLOTS){ const it=s==='gun'?gEqGun():G.eq[s], on=G_SEL==='e:'+s;
-    L+='<button class="cd'+(on?' on':'')+'" data-ge="'+s+'" style="padding:4px 8px;gap:7px;border-width:3px;box-shadow:0 3px 0 #3b2a2a"><img src="'+(it?gIcon(it,40):gEmptyIc(s))+'" style="width:34px;height:34px"><div style="min-width:0"><small style="font-size:10.5px;opacity:.75">'+G_SN[s]+'</small><b style="font-size:12.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(it?it.n:'비어 있음')+'</b>'+(it?'<small style="font-size:10px;color:#3b2a2a">'+'★'.repeat(it.g+1)+' '+G_GR[it.g].n+'</small>':'')+'</div></button>'; }
+    L+='<button class="cd'+(on?' on':'')+'" data-ge="'+s+'" style="padding:3px 8px;gap:6px;border-width:3px;box-shadow:0 3px 0 #3b2a2a;flex:0 0 auto"><img src="'+(it?gIcon(it,40):gEmptyIc(s))+'" style="width:30px;height:30px"><div style="min-width:0"><small style="font-size:10.5px;opacity:.75">'+G_SN[s]+'</small><b style="font-size:12.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(it?it.n:'비어 있음')+'</b>'+(it?'<small style="font-size:10px;color:#3b2a2a">'+'★'.repeat(it.g+1)+' '+G_GR[it.g].n+'</small>':'')+'</div></button>'; }
   L+='</div>';
   const max=gBagMax(); let R='<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div class="mini" style="text-align:left;opacity:1"><b>가방 '+G.bag.length+'/'+max+'</b> · 재료: '+G_MAT.map((n,i)=>n+' '+(G.mat[i]|0)).join(' · ')+'</div>';
-  R+='<div id="gGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px">';
+  R+=gBagQsHtml(); R+='<div id="gGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px">';
   for(let i=0;i<max;i++){ const it=G.bag[i]; if(it) R+='<button data-gb="'+it.id+'" style="padding:0;border:3px solid '+(G_SEL===it.id?'#3b2a2a':'transparent')+';border-radius:12px;background:none;cursor:pointer;aspect-ratio:1"><img src="'+gIcon(it,48)+'" style="width:100%;display:block"></button>'; else R+='<div style="border:2px dashed rgba(59,42,42,.25);border-radius:10px;aspect-ratio:1"></div>'; }
   R+='</div><div class="paper" style="border:3px solid #3b2a2a;border-radius:12px;background:#fff8e0">'+gDetail(selIt,isEq)+'</div>';
   R+='<div class="mini" style="text-align:left;opacity:.9">내 능력: '+gStatLine()+'</div></div>';
@@ -194,8 +277,9 @@ function gBagOv(sel){ const G=gInit(); if(sel!==undefined) G_SEL=sel; const D=WD
   const html='<div class="board paper" id="gBag" style="max-width:820px"><div class="plank wood">장비 · 가방 · Lv'+jLv()+' · $'+Math.floor(save.bank)+'</div><div class="boardIn" style="display:flex;gap:8px;align-items:flex-start">'+L+R+'</div>'+
     '<div class="row boardFoot"><button class="big sm'+(whOk?'':' dis')+'" id="gWh" style="flex:1.2;margin:0;padding:7px;font-size:13.5px">귀환 호루라기 '+G.wh+'개'+(whOk?(cave?' · 불기':' · 불기'):'')+'</button><button class="big sm" id="gAuto" style="flex:1;margin:0;padding:7px;font-size:13.5px">일반 자동 판매: '+(G.auto?'켜짐':'꺼짐')+'</button><button class="big" id="bClose" style="flex:1;margin:0;padding:7px">닫기</button></div></div>';
   showOv(html,'center');
-  ov.querySelectorAll('[data-ge]').forEach(el=>el.onclick=()=>{ sfx.click(); gBagOv('e:'+el.dataset.ge); });
-  ov.querySelectorAll('[data-gb]').forEach(el=>el.onclick=()=>{ sfx.click(); gBagOv(+el.dataset.gb); });
+  ov.querySelectorAll('[data-ge]').forEach(el=>el.onclick=()=>{ sfx.click(); G_QSTAP=null; gBagOv('e:'+el.dataset.ge); });
+  ov.querySelectorAll('[data-gb]').forEach(el=>el.onclick=()=>{ sfx.click(); G_QSTAP=null; gBagOv(+el.dataset.gb); });
+  ov.querySelectorAll('[data-qs]').forEach(el=>el.onclick=()=>{ sfx.click(); gBagQsTap(+el.dataset.qs); });
   const eqB=$('gEq'); if(eqB) eqB.onclick=()=>{ const r=gEquip(selIt.id); if(r==='ok'){ sfx.coin(); jToast(selIt.n+' 장착!'); gBagOv('e:'+selIt.s); } else { sfx.dry&&sfx.dry(); if(r==='lv') jToast('Lv'+gReq(selIt)+'이 되면 낄 수 있어요'); } };
   const unB=$('gUn'); if(unB) unB.onclick=()=>{ const r=gUnequip(selIt.s); if(r==='ok'){ sfx.click(); gBagOv(selIt.id); } else { sfx.dry&&sfx.dry(); if(r==='full') jToast('가방이 가득 찼어요'); } };
   $('gWh').onclick=()=>{ if(!whOk){ sfx.dry&&sfx.dry(); return; } sfx.click(); hideOv(); gWhistle(); };

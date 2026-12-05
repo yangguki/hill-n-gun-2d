@@ -38,8 +38,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-ac
 .pb .f{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(60,40,40,.35);pointer-events:none}
 .pb span{position:relative}
 .tip{display:none}
-#mini{position:absolute;top:6px;right:8px;display:none;gap:5px;z-index:6}
-#mini button{width:32px;height:30px;border:3px solid #3b2a2a;border-radius:10px;background:#fff8e0;font:inherit;font-weight:900;font-size:12px;color:#3b2a2a;box-shadow:0 2px 0 #3b2a2a;padding:0;cursor:pointer;touch-action:manipulation}
+#mini{position:absolute;top:6px;right:8px;display:none;gap:4px;z-index:8;pointer-events:auto;padding:4px;align-items:center;background:rgba(255,248,224,.72);border:3px solid #3b2a2a;border-radius:14px;box-shadow:0 3px 0 #3b2a2a;touch-action:manipulation}
+#mini button{box-sizing:border-box;min-width:var(--miniBtn,44px);min-height:var(--miniBtn,44px);width:var(--miniBtn,44px);height:var(--miniBtn,44px);border:3px solid #3b2a2a;border-radius:12px;background:#fff8e0;font:inherit;font-weight:900;font-size:13px;color:#3b2a2a;box-shadow:0 2px 0 #3b2a2a;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:1;pointer-events:auto;flex:0 0 auto}
+#mini button#bagB{width:auto;min-width:var(--miniBtn,44px);padding:0 8px}
 #mini button.off{background:#d8cfc0;color:#8a7a6a}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:8px 14px;overflow:hidden;background:rgba(70,40,22,.86);z-index:5;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .ov.show{display:flex;animation:fin .18s ease-out}
@@ -141,7 +142,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-ac
 <div id="app">
   <div id="stage">
     <canvas id="c"></canvas>
-    <div id="mini"><button id="pauseB">II</button><button id="musB">음악</button><button id="sndB">소리</button><button id="fxB">효과</button><button id="bagB" style="display:none;width:40px">가방</button></div>
+    <div id="mini"><button id="pauseB">II</button><button id="musB">음악</button><button id="sndB">소리</button><button id="fxB">효과</button><button id="bagB" style="display:none">가방</button></div>
     <div id="ov" class="ov"></div>
   </div>
   <div id="panel" class="wood"></div>

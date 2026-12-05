@@ -112,6 +112,7 @@ function dynTarget0(h){
 function throwDyn(){ const h=curHero(); if(!h||!CT.dyn) return; const t=dynTarget(h); CT.dyn=null; if(t&&inPlay()) actDyn(t.x,t.y); }
 function ctDown(id,x,y,type,btn){
   if(!inPlay()) return false;
+  if(typeof gQsHit==='function'&&gQsHit(x,y)){ if(type!=='mouse'){ CT.touch=true; CT.touchRecent=true; } else { CT.mouse.seen=true; CT.touchRecent=false; } gQsCycle(); return true; }
   if(type==='mouse'){ CT.mouse.x=x; CT.mouse.y=y; CT.mouse.seen=true; CT.touchRecent=false;
     if(btn===2){ if(!CT.dyn) CT.dyn={id,src:'mouse'}; return true; }
     const b=hitBtn(x,y); if(b){ pressBtn(b,id,x,y); return true; }
@@ -225,4 +226,5 @@ function drawControls(){
     ctx.restore();
     if(!touch) T(b.key,b.x,b.y+b.r+10,10,'#fff7d0','center',3);
   }
+  if(typeof gQsDraw==='function') gQsDraw();
 }

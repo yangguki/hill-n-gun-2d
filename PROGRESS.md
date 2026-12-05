@@ -7,3 +7,9 @@
 - [x] 대전 능력 OFF · 모습만 · NET_V 13 / TM_V 17 · v16 저장 이어하기 · 캐시 hng-v17-1
 - [x] 테스트 cave/gear/shop + overlay_exit/wilderness 갱신 · 스크린샷 shots/01~08
 - [x] 전체 회귀 · zip  /workspace/hill-n-gun-v17.zip (루트 v17/, 커밋·푸시·배포 안 함)
+
+## v17-2 퀵 슬롯 · HUD 터치
+- [x] 가방 퀵 슬롯 3칸 등록/해제/순서 · 착용 총 포함 · 예전 v17 저장 마이그레이션
+- [x] 황야/동굴/스토리 왼쪽 아이콘 교체 · 쿨다운 0.4초 · 대전 OFF · 캐시 hng-v17-2
+- [x] 오른쪽 위 버튼 44×44 · 터치 훔침 수정
+- [x] quickslot.js · shots/quick/ · zip (커밋·푸시·배포 안 함)

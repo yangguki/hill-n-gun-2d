@@ -165,3 +165,10 @@
 - 프로토콜: NET_V 13 (`hillngun-v17-`), TM_V 17 (`hillngun-v17t-`) — v16 과 방이 섞이지 않음
 - 스크린샷: `shots/01_cave_clue.png` · `02_cave_floor.png` · `03_boss.png` · `04_loot_drop.png` · `05_gear_screen.png` · `06_shop.png` · `07_phone_cave.png` · `08_versus_look.png`
 - zip: `/workspace/hill-n-gun-v17.zip` (루트 폴더 `v17/`)
+
+## v17-2 — 총 퀵 슬롯 3칸 · 오른쪽 위 버튼 터치 (캐시 hng-v17-2 · 네트워크 버전 그대로)
+실행: `cd test && node quickslot.js` (등록·해제·순서 · 예전 저장 이어하기 · 황야/동굴 교체 · 쿨다운 · 대전 OFF · 스토리 등급 피해 · HUD 44×44 탭, 스크린샷 → shots/quick/) · 기존 회귀
+- 가방에서 가진 총을 퀵 슬롯 1~3에 등록/해제/순서 변경. 지금 든 총은 항상 한 칸을 차지함
+- 황야·동굴·스토리 싸움: 왼쪽(이동 스틱 위) 작은 총 아이콘을 탭하면 다음 총으로 즉시 교체, 이름 안내, 칸 번호 점, 0.4초 쿨다운. 3버튼 조작은 그대로(네 번째 큰 버튼 아님)
+- 대전에서는 퀵 슬롯 없음. NET_V/TM_V 변경 없음
+- 오른쪽 위 일시정지·음악·소리·효과·가방: 예전 32×30이라 놓치기 쉽고, 버튼 사이 틈으로 터치가 캔버스(이동)로 새었음. 44×44 이상, #mini 배경으로 틈을 막고, z-index·pointer-events, touch 기본동작에서 #mini 제외, 작은 지도는 버튼 아래로 내림
