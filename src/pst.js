@@ -53,7 +53,7 @@ function stUnlock(id,src){
   const s=save.story; if(!id||s.wep[id]||!(GUNS[id]||SPG[id])) return false;
   s.wep[id]={src:src||'?',t:Date.now()}; if(GUNS[id]) save.guns[id]=1;
   if(id!=='revolver'&&!s.slots.includes(id)&&s.slots.length<stSlots()) s.slots.push(id);
-  stProsper(5); persist(); if(window.__stLog) window.__stLog.push(['unlock',id,src]); return true;
+  stProsper(5); persist(); jOnUnlock(); if(window.__stLog) window.__stLog.push(['unlock',id,src]); return true;
 }
 function townLv(){ const p=save.story?save.story.prosper:0; let l=1; for(let i=1;i<5;i++) if(p>=TOWN_LV[i]) l=i+1; return l; }
 function stProsper(n){ const s=save.story, l0=townLv(); s.prosper=Math.round(s.prosper+n); const l1=townLv(); for(let l=l0+1;l<=l1;l++) s.pend.push({k:'lv',lv:l}); persist(); }
@@ -117,6 +117,9 @@ function stMkPost(t,name,col,rid,trait){
   let rw=T0.reward*((tr&&tr.reward)||1)*(1+0.1*Math.max(0,bLv('sheriff')-1)); if(done) rw*=0.7; p.reward=Math.round(rw/10)*10;
   p.loot=stLootFor(t,name); return p; }
 function makeBounties(){
+  if(jOn()&&save.j){ // v15: 첫 생포는 길 지도에서 · 수배판은 잡은 현상범 다시 잡기
+    const n=2+Math.max(1,bLv('board')), L=J_LIST.filter(c=>save.j.caught[c.i]).sort(()=>Math.random()-0.5).slice(0,n);
+    return L.map(c=>{ const tr=Math.random()<0.4?pick(Object.keys(TRAITS)):''; const p=stMkPost(c.t,c.name,c.col,c.rid,tr); p.jIdx=c.i; return p; }).sort((a,b)=>a.t-b.t); }
   const s=save.story, n=2+Math.max(1,bLv('board')), open=[1,2,3,4].filter(tierOpen), out=[], used=new Set();
   const poolOf=t=>t===4?LEGENDS:BOUNTY_POOL[BT[t].k];
   const add=t=>{ const L=poolOf(t).filter(e=>!used.has(e[0])); if(!L.length) return false; const fresh=L.filter(e=>!s.bnt.done[e[0]]);
@@ -239,7 +242,7 @@ function caveEnd(ok){
   if(!ok) R.hp=Math.max(1,R.caveHp||1);
   if(C.ok||got.length){ s.ev.caves++; if(C.tut) s.ev.tut=true; s.ev.lastM=C.m; stProsper(20); }
   persist(); SC='cards'; $('mini').style.display='none';
-  const after=()=>{ hideOv(); nextBattle(); };
+  const after=()=>{ hideOv(); if(R&&R.jSide){ jCaveDone(!!(C.ok||got.length)); return; } nextBattle(); };
   const head=ok?(C.ok?'동굴 탐험 성공!':'동굴에서 나왔어요'):'동굴에서 빠져나왔어요';
   const sub=ok?(C.ok?'마을 번영 +20 · 이번 판 코인 $'+Math.floor(R.coins):'다음 동굴에서 다시 도전해요'):'체력은 동굴에 들어가기 전으로 돌아왔어요 (손해 없음)';
   if(got.length) showUnlock(got,head,sub,after);
@@ -271,7 +274,7 @@ function bindArmory(re){
   ov.querySelectorAll('[data-carry]').forEach(el=>el.onclick=ev=>{ if(ev.target.dataset.out) return; s.carry=el.dataset.carry; persist(); sfx.click(); re(); refreshVillagePanel(); });
   ov.querySelectorAll('[data-out]').forEach(el=>el.onclick=ev=>{ ev.stopPropagation(); const id=el.dataset.out; s.slots=s.slots.filter(x=>x!==id); if(s.carry===id) s.carry='revolver'; persist(); sfx.click(); re(); refreshVillagePanel(); });
   ov.querySelectorAll('[data-in]').forEach(el=>el.onclick=()=>{ const id=el.dataset.in; if(s.slots.length>=stSlots()){ sfx.dry&&sfx.dry(); const st=ov.querySelector('.mini'); if(st) st.innerHTML='<b style="color:#b0402a">보관함이 가득 찼어요 · 먼저 하나를 빼요</b>'; return; } s.slots.push(id); persist(); sfx.click(); re(); });
-  const cx=$('toCodex'); if(cx) cx.onclick=()=>{ sfx.click(); showCodex(re); };
+  const cx=$('toCodex'); if(cx){ const row=cx.closest('.row')||cx, inn=row.closest('.boardIn'), b=$('bClose'); if(inn&&b) inn.parentNode.insertBefore(row,b); cx.onclick=()=>{ sfx.click(); showCodex(re); }; }
 }
 function showCodex(back){
   let h='<div class="board paper" style="max-width:800px"><div class="plank wood">무기 도감 '+stCount()+'/'+W_ALL.length+'</div>';
@@ -344,7 +347,7 @@ function tmWrRule(g){ if(!g||!g.wr||g.wr==='base') return null; if(g.wr==='all')
 function tmSetWr(id){ if(TNET.role!=='host') return false; TNET.wr=wrOk(id); save.tmWr=TNET.wr; persist(); if(TNET.st==='lobby') tmLobbySync(); return true; }
 function tmWrNote(){ const wr=wrOk(TNET.wr); if(wr!=='mine') return (WR_LIST.find(x=>x.id===wr)||{}).d||''; const n=TNET.role==='host'?tmWrCommon().length:(TNET.wn||0); return '공통 해금 '+n+'개'+(n<6?' → 6개 미만이라 기본 규칙으로':''); }
 
-stInit(); V.bounties=makeBounties(); V.sel=bestPost(V.bounties);
+stInit(); // v15: 수배판은 pj.js 에서 jInit 다음에
 window.__st={get save(){return save;},dmg:(e,d)=>damageEnemy(e,d,false,'gun'),stInit,stUnlock,stUnlockList,stMkPost,stHas,stCount,stCapture,townLv,stProsper,bLv,bCap,bUpCost,stSlots,stCarryOk,makeBounties,tierOpen,stLootFor,BT,LEGENDS,TRAITS,WFAM,W_ALL,
   curRule,stRule,rollSp:(g)=>rollSp(g),caveIntro,stCaveRoll,caveEnd,CAVE_M,showCodex,showUnlock,tmWrResolve,tmWrCommon,tmWrRule,tmSetWr,ST_GATES,stGateOpen,
   get R(){return R;},get B(){return B;},get V(){return V;},get SC(){return SC;},get TM(){return typeof TM!=='undefined'?TM:null;},get TNET(){return TNET;},get AR(){return AR;}};

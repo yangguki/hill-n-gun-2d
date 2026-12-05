@@ -1,0 +1,208 @@
+{
+ "mode": "full",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 40,
+  "map": "big3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": false,
+  "label": "v11_full_ww2",
+  "era": "ww2"
+ },
+ "peers": 6,
+ "durSec": 122.9,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   1
+  ],
+  "rounds": 3,
+  "st": [
+   {
+    "dmg": 567,
+    "ko": 5
+   },
+   {
+    "dmg": 191,
+    "ko": 1
+   },
+   {
+    "dmg": 257,
+    "ko": 2
+   },
+   {
+    "dmg": 212,
+    "ko": 2
+   },
+   {
+    "dmg": 293,
+    "ko": 2
+   },
+   {
+    "dmg": 341,
+    "ko": 1
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 58.52,
+ "hostDownKBs": 17.3,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 11.72
+  },
+  {
+   "slot": 4,
+   "KBs": 11.71
+  },
+  {
+   "slot": 1,
+   "KBs": 11.67
+  },
+  {
+   "slot": 5,
+   "KBs": 11.67
+  },
+  {
+   "slot": 2,
+   "KBs": 11.76
+  }
+ ],
+ "guestUpKBs": [
+  3.5,
+  3.52,
+  3.43,
+  3.52,
+  3.35
+ ],
+ "snapAvgB": 554,
+ "snapP95B": 1096,
+ "naiveAvgB": 2255,
+ "hostFrameMs": {
+  "n": 6315,
+  "avg": 0.275,
+  "p50": 0.2,
+  "p95": 0.7,
+  "p99": 2.3,
+  "max": 10.5
+ },
+ "ownPredErrPx": {
+  "n": 8471,
+  "p50": 2,
+  "p95": 10.2
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 1567,
+   "p50": 13.4,
+   "p95": 22.1
+  },
+  "others": {
+   "n": 8011,
+   "p50": 20.3,
+   "p95": 27.2
+  }
+ },
+ "hashBad": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "relayed": 32306,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 35.1,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 1,
+   "t": 35.3,
+   "msg": ""
+  },
+  {
+   "round": 3,
+   "win": 0,
+   "t": 38.5,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": [],
+  "G2": [],
+  "G3": [],
+  "G4": [],
+  "G5": []
+ },
+ "sup": {
+  "hostEra": "ww2",
+  "guestEra": {
+   "G1": "ww2",
+   "G2": "ww2",
+   "G3": "ww2",
+   "G4": "ww2",
+   "G5": "ww2"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1,
+   "G2": 1,
+   "G3": 1,
+   "G4": 1,
+   "G5": 1
+  },
+  "match": 15,
+  "mism": 0,
+  "rockMism": 14,
+  "rockMatch": 1226,
+  "loot0": 2,
+  "drops": 5,
+  "guestDrops": 5,
+  "gama": 0,
+  "sp": {},
+  "fired": {
+   "bomb": 18,
+   "match": 10,
+   "whip": 21,
+   "nade": 8,
+   "saber": 15,
+   "coach": 1,
+   "flash": 5,
+   "singi": 25,
+   "shoe": 12,
+   "carbine": 28,
+   "bolt": 11,
+   "smg": 9,
+   "silence": 21,
+   "pistol": 28,
+   "buffalo": 5,
+   "bow": 2,
+   "spear": 7,
+   "shock": 14,
+   "rocket": 11,
+   "mark": 24,
+   "fold": 13,
+   "lasso": 5,
+   "lmg": 12,
+   "derri": 4
+  },
+  "stat": {
+   "start": 1,
+   "era": "ww2",
+   "id": "bolt",
+   "land": 1
+  }
+ }
+}

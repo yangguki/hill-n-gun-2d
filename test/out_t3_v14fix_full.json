@@ -1,0 +1,171 @@
+{
+ "mode": "full",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 40,
+  "map": "big3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": false,
+  "label": "v14fix_full"
+ },
+ "peers": 6,
+ "durSec": 63.1,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 444,
+    "ko": 2
+   },
+   {
+    "dmg": 135,
+    "ko": 3
+   },
+   {
+    "dmg": 141,
+    "ko": 1
+   },
+   {
+    "dmg": 150,
+    "ko": 1
+   },
+   {
+    "dmg": 0,
+    "ko": 0
+   },
+   {
+    "dmg": 144,
+    "ko": 1
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 28.16,
+ "hostDownKBs": 16.99,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 5.58
+  },
+  {
+   "slot": 1,
+   "KBs": 5.71
+  },
+  {
+   "slot": 4,
+   "KBs": 5.56
+  },
+  {
+   "slot": 2,
+   "KBs": 5.58
+  },
+  {
+   "slot": 5,
+   "KBs": 5.73
+  }
+ ],
+ "guestUpKBs": [
+  3.3,
+  3.1,
+  3.46,
+  3.57,
+  3.57
+ ],
+ "snapAvgB": 282,
+ "snapP95B": 589,
+ "naiveAvgB": 2343,
+ "hostFrameMs": {
+  "n": 3126,
+  "avg": 0.265,
+  "p50": 0.2,
+  "p95": 0.7,
+  "p99": 2.3,
+  "max": 10.4
+ },
+ "ownPredErrPx": {
+  "n": 4027,
+  "p50": 2.3,
+  "p95": 13.2
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 762,
+   "p50": 13,
+   "p95": 29.5
+  },
+  "others": {
+   "n": 4029,
+   "p50": 20.4,
+   "p95": 32.8
+  }
+ },
+ "hashBad": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "relayed": 16838,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 23.5,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 30.3,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": [],
+  "G2": [],
+  "G3": [],
+  "G4": [],
+  "G5": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon",
+   "G2": "joseon",
+   "G3": "joseon",
+   "G4": "joseon",
+   "G5": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1,
+   "G2": 1,
+   "G3": 1,
+   "G4": 1,
+   "G5": 1
+  },
+  "match": 45,
+  "mism": 0,
+  "rockMism": 17,
+  "rockMatch": 623,
+  "loot0": 2,
+  "drops": 2,
+  "guestDrops": 2,
+  "gama": 1,
+  "sp": {},
+  "fired": {},
+  "stat": {}
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "mode": "bridge",
+ "opts": {
+  "delay": 60,
+  "jitter": 40,
+  "map": "big",
+  "fmt": 3,
+  "limit": 25,
+  "shots": "",
+  "gunH": "revolver",
+  "gunG": "lever",
+  "perkH": "none",
+  "perkG": "fast",
+  "maxSec": 180,
+  "dropAt": 0,
+  "dropFor": 0,
+  "label": "f_ww2",
+  "era": "ww2"
+ },
+ "durSec": 58,
+ "result": {
+  "hr": {
+   "win": true,
+   "sc": [
+    2,
+    1
+   ],
+   "why": ""
+  },
+  "gr": {
+   "win": false,
+   "sc": [
+    1,
+    2
+   ],
+   "why": ""
+  }
+ },
+ "agree": true,
+ "samples": 253,
+ "ownErr": {
+  "p50": 14.2,
+  "p95": 31.9,
+  "max": 60
+ },
+ "oppErr": {
+  "p50": 28.8,
+  "p95": 63.3,
+  "max": 91.1
+ },
+ "guestRecon": {
+  "ping": 171.04758030473835,
+  "jit": 48.9685878606871,
+  "errs": {
+   "p50": 2.708231208109853,
+   "p95": 7.933615823263956,
+   "max": 15.818383653834413
+  },
+  "snaps": 0,
+  "hashes": 3,
+  "hashBad": 0,
+  "log": [
+   "4427 match start guest"
+  ]
+ },
+ "rounds": [
+  {
+   "rd": 1,
+   "hash": "berg00"
+  },
+  {
+   "rd": 2,
+   "hash": "188xkrd"
+  },
+  {
+   "rd": 3,
+   "hash": "1e6w5w7"
+  }
+ ],
+ "lost": {
+  "seen": false,
+  "resumed": false
+ },
+ "bw": {
+  "host_tx_Bps": 17945,
+  "host_rx_Bps": 4956,
+  "guest_tx_Bps": 4956,
+  "snapAvgB": 944,
+  "byType": {
+   "r": 269,
+   "s": 1040357,
+   "pi": 1628,
+   "po": 1460,
+   "end": 31
+  },
+  "guestByType": {
+   "po": 1628,
+   "i": 285185,
+   "pi": 1426
+  },
+  "msgs": {
+   "host_tx": 1102,
+   "guest_tx": 1847
+  }
+ },
+ "errs": {
+  "host": [],
+  "guest": []
+ },
+ "sup": {
+  "hostEra": "ww2",
+  "guestEra": "ww2",
+  "hostCr": 1,
+  "guestCr": 1,
+  "match": 40,
+  "mism": 0,
+  "guestGama": 0,
+  "hostGama": 0,
+  "fired": {
+   "rocket": 2,
+   "nade": 2,
+   "bow": 3,
+   "shock": 2,
+   "flash": 2,
+   "saber": 1,
+   "bomb": 2,
+   "mark": 5,
+   "match": 2,
+   "carbine": 4,
+   "shoe": 2,
+   "lmg": 27,
+   "fold": 4,
+   "spear": 1
+  },
+  "stat": {
+   "start": 1,
+   "era": "ww2",
+   "id": "lmg",
+   "land": 1
+  }
+ }
+}

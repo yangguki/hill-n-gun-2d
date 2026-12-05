@@ -1,5 +1,5 @@
 const {launch}=require('./lib'); const inject=require('./inject');
-const OUT='/workspace/healngun-western-demo/v14/shots/';
+const OUT='/workspace/healngun-western-demo/v15/shots/';
 (async()=>{
   const {br,pg,errs,W}=await launch({wait:900});
   const S=async(n)=>{ await W(150); await pg.screenshot({path:OUT+n+'.png'}); console.log('shot',n); };

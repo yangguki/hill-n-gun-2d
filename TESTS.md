@@ -104,10 +104,25 @@
 - 캐시 `hng-v13-2`. 스크린샷 `shots/versus/lobby_ai.png` · `lobby_3v3_390.png`
 
 ## v14 — 스토리 1·2단계 (해금 저장 · 4단계 현상수배 · 보관함 · 대전 무기 규칙 · 마을 성장 Lv1~5 · 동굴)
-실행: `cd test && node story.js` (단위+흐름, 스크린샷 → shots/story/) · `node story_net.js` (방장+도전자 브리지, 해금이 다른 두 사람) · 기존 회귀 era/ctl/alien/lowfx/chars/gunplay/flow/pwa/versus/versus_net/net/t3
+실행: `cd test && node story.js` · `node overlay_exit.js` (마을 건물에서 닫기 버튼이 짧은 화면에도 바로 보임, 스크린샷 → shots/fix/) (단위+흐름, 스크린샷 → shots/story/) · `node story_net.js` (방장+도전자 브리지, 해금이 다른 두 사람) · 기존 회귀 era/ctl/alien/lowfx/chars/gunplay/flow/pwa/versus/versus_net/net/t3
 - 기존 테스트는 `lib.js` 가 `window.__wAll=true` 를 넣어 v13 과 같은 무기 풀(해금 무시)로 돌림. `opts.story` 일 때만 스토리 규칙
 - **story.js 40/40, 콘솔 오류 0**: 새 저장(리볼버만), v13 저장 이전(금고·강화 유지, 가진 총 legacy 해금, 번영 계산), ★ 수배 + 튜토리얼 동굴 → 올가미, 첫 ★ 생포 → 샷건, 첫 ★★ → 라이플+강철 레버, 반복 현상금 70%·전리품 없음, ★★★/★★★★ 열림 조건, 전설 9스테이지 끝까지 → 라이벌 해금 + 차원 조각 훅, 동굴 3종(어둠 수색·광차 호위·박쥐 떼) 보상·숨은 상자, 광차 파손/쓰러짐 손해 없음, 랜턴 없으면 동굴 못 감, 보관함 3→6칸·빼기/넣기/들고 가기, 건물 증축 Lv2/Lv3 잠금, 마을 Lv2~5 알림·효과, 무기 도감 43종, 로비 무기 규칙 3종·390px 안·내 해금 6개 미만이면 기본으로, 규칙별 상자 무기
+- **overlay_exit.js 32/32**: 총포상·현상수배·잡화점·대장간·살롱·보안관·전시관·도감·동굴 입구에서 닫기/지나치기가 844x390 화면에 바로 보이고 탭하면 나옴. 배경 클릭·Escape로도 닫힘. 데스크톱 총포상·현상수배도 확인.
 - **story_net.js 11/11**: 도전자 해금 목록(hi.wu) 전달, 교집합 6개 → 내 해금, 도전자 로비 규칙·개수 동기화·칩 잠금, 도전자가 눌러도 안 바뀜, 방장 변경 반영, go 의 wr/wp 두 화면 같음, 방장 상자 무기 교집합 안에서만, 경기 끝까지 결과 일치(2:1), 해시 불일치 0, 콘솔 오류 0
-- 회귀: era 124/0, ctl 19/19, alien 58/0, lowfx 8/8, chars 31/0, gunplay 오류 0, flow 11/11, pwa 18/18 (캐시 `hng-v14-1`), versus 94/94, versus_net 138/138, net.js 1:1 (지연 60±40) 결과 일치·해시 불일치 0·오류 0·보정 p50 11.5px/p95 23.8px (같은 박스에서 v13 도 p50 11.7/p95 24.3 → 차이 없음, 박스 부하), t3 full(big3) T3_PASS
+- 회귀: era 124/0, ctl 19/19, alien 58/0, lowfx 8/8, chars 31/0, gunplay 오류 0, flow 11/11, pwa 18/18 (캐시 `hng-v14-2`), versus 94/94, versus_net 138/138, net.js 1:1 (지연 60±40) 결과 일치·해시 불일치 0·오류 0·보정 p50 11.5px/p95 23.8px (같은 박스에서 v13 도 p50 11.7/p95 24.3 → 차이 없음, 박스 부하), t3 full(big3) T3_PASS
 - 프로토콜: NET_V 10 (`hillngun-v14-`), TM_V 14 (`hillngun-v14t-`) — v13 과 방이 섞이지 않음
 - 스크린샷: `shots/story/` 01~03 마을 Lv1/Lv3/Lv5, 04 ★★ 스테이지, 05 현상수배 게시판, 06/06b 동굴(어둠·광차), 07/07b 지도 동굴 노드·입구, 08 생포 결과, 09 새 무기 해금, 10 총포상 보관함, 11 무기 도감, 12 대전 무기 규칙 로비, 13/13b 온라인 로비 방장/도전자
+
+## v15 — 수배의 길 (가로 모험) · 3버튼 조작 · 수배 사슬 · 샛길 · 내 레벨
+실행: `cd test && node journey.js` (흐름+단위, 스크린샷 → shots/journey/) · 기존 회귀 story/overlay_exit/era/ctl/alien/lowfx/chars/gunplay/flow/pwa/versus/story_net/versus_net/net.js bridge/t3 full
+- 새 파일 `src/pj.js` (build.sh 에서 pst.js 다음). 저장 `save.j` = {started, caught, side, xp, met, ctl(roll/dyn 등장), adv, tut, day, pend}
+- 예전 테스트는 `lib.js` 가 `window.__jAll=true; window.__classic=true` 를 넣어 v14 흐름(마을에서 바로 출발 · 고전 조작 · 레벨 문 없음)으로 돌림. `opts.journey` 일 때만 수배의 길.
+  `__tmBot/__bridge3/__bridge/__netBot` 이 켜진 대전 테스트도 v14 방식(레벨 문 없음)
+- **journey.js 67/67, 콘솔 오류 0**: 모드 화면(수배의 길 + 대전 Lv5 잠김), 새 저장 마을(재수배 없음), 오프닝 전단 → 길을 걸어가서 첫 전투, 처음엔 이동 스틱만·자동 발사·자동 장전,
+  왼쪽 끌기 이동, 자동 발사 명중, 적 총알 → [구르기] 등장·동작, 적이 몰리면 → [폭탄] 등장·탭 자동 투척(조작 3개), 생포 → 결과(경험치·CAUGHT·새 만남) → 길 지도 도장 애니메이션 → 레벨 업 알림,
+  지도 탭/끌기, 샛길 보물(랜턴), 2번째 생포 뒤 샛길 동굴 → 길 지도로·경험치, 동굴 포기 → 길 지도, 차원의 문 자리(Lv7 · 준비 중), 2장 Lv4 문, Lv5 대전 열림 · 친구방 Lv8 · 참가는 항상,
+  3대3 은 예전 조작 · 레벨 효과 없음, 스토리 Lv5 피해 +8%, 주인공 고르기(만난 친구만), 마을 [길 지도] · 수배판 = 재수배, v14 저장 마이그레이션, 844x390 새 창 9종 닫기, 설정 3버튼/고급, PC WASD·Space, 금지어 없음
+- 회귀: story 40/40, overlay_exit 32/32, era 124/0, ctl 19/19, alien 58/0, lowfx 8/8, chars 31/31 (병렬 실행 때 '새로고침 유지' 1건 타이밍 실패 → 단독 재실행 통과), gunplay 오류 0,
+  flow 11/11, pwa 18/18 (캐시 `hng-v15-1`, 오프라인 시작 = 수배의 길로 갱신), versus 94/94, story_net 11/11, versus_net 137/138 (1대1 '경기 끝' 1건 시간 초과 → `versus_net.js 1v1` 재실행 18/18),
+  net.js bridge (지연 60±40) 결과 일치 · 해시 불일치 0, t3 full T3_PASS
+- 프로토콜: NET_V 11 (`hillngun-v15-`), TM_V 15 (`hillngun-v15t-`) — v14 와 방이 섞이지 않음

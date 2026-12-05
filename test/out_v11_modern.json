@@ -1,0 +1,137 @@
+{
+ "mode": "bridge",
+ "opts": {
+  "delay": 60,
+  "jitter": 40,
+  "map": "divide",
+  "fmt": 3,
+  "limit": 25,
+  "shots": "",
+  "gunH": "revolver",
+  "gunG": "lever",
+  "perkH": "none",
+  "perkG": "fast",
+  "maxSec": 180,
+  "dropAt": 0,
+  "dropFor": 0,
+  "label": "v11_modern",
+  "era": "modern"
+ },
+ "durSec": 34,
+ "result": {
+  "hr": {
+   "win": false,
+   "sc": [
+    0,
+    2
+   ],
+   "why": ""
+  },
+  "gr": {
+   "win": true,
+   "sc": [
+    2,
+    0
+   ],
+   "why": ""
+  }
+ },
+ "agree": true,
+ "samples": 143,
+ "ownErr": {
+  "p50": 12,
+  "p95": 24.2,
+  "max": 63.8
+ },
+ "oppErr": {
+  "p50": 14.8,
+  "p95": 35.9,
+  "max": 70.5
+ },
+ "guestRecon": {
+  "ping": 164.0040534626568,
+  "jit": 48.90916713405553,
+  "errs": {
+   "p50": 2.3150404081235094,
+   "p95": 8.996988685534307,
+   "max": 33.66362783484244
+  },
+  "snaps": 0,
+  "hashes": 2,
+  "hashBad": 0,
+  "log": [
+   "4285 match start guest"
+  ]
+ },
+ "rounds": [
+  {
+   "rd": 1,
+   "hash": "n4p3di"
+  },
+  {
+   "rd": 2,
+   "hash": "1eqj5ei"
+  }
+ ],
+ "lost": {
+  "seen": false,
+  "resumed": false
+ },
+ "bw": {
+  "host_tx_Bps": 20818,
+  "host_rx_Bps": 4934,
+  "guest_tx_Bps": 4933,
+  "snapAvgB": 1087,
+  "byType": {
+   "r": 185,
+   "s": 702077,
+   "pi": 988,
+   "po": 967,
+   "end": 31
+  },
+  "guestByType": {
+   "i": 164978,
+   "po": 955,
+   "pi": 934
+  },
+  "msgs": {
+   "host_tx": 646,
+   "guest_tx": 1075
+  }
+ },
+ "errs": {
+  "host": [],
+  "guest": []
+ },
+ "sup": {
+  "hostEra": "modern",
+  "guestEra": "modern",
+  "hostCr": 2,
+  "guestCr": 2,
+  "match": 26,
+  "mism": 0,
+  "guestGama": 0,
+  "hostGama": 0,
+  "fired": {
+   "bomb": 3,
+   "whip": 3,
+   "lasso": 2,
+   "rocket": 2,
+   "nade": 4,
+   "bow": 3,
+   "shock": 3,
+   "mark": 3,
+   "match": 1,
+   "carbine": 5,
+   "coach": 2,
+   "flash": 1,
+   "singi": 1
+  },
+  "stat": {
+   "start": 1,
+   "era": "modern",
+   "id": "silence",
+   "land": 2
+  }
+ }
+}

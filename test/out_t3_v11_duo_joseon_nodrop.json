@@ -1,0 +1,163 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 35,
+  "map": "plaza3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": false,
+  "label": "v11_duo_joseon_nodrop",
+  "era": "joseon"
+ },
+ "peers": 2,
+ "durSec": 71.9,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 279,
+    "ko": 3
+   },
+   {
+    "dmg": 213,
+    "ko": 2
+   },
+   {
+    "dmg": 188,
+    "ko": 0
+   },
+   {
+    "dmg": 104,
+    "ko": 0
+   },
+   {
+    "dmg": 113,
+    "ko": 0
+   },
+   {
+    "dmg": 122,
+    "ko": 1
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 13.25,
+ "hostDownKBs": 3.53,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 13.25
+  }
+ ],
+ "guestUpKBs": [
+  3.54
+ ],
+ "snapAvgB": 662,
+ "snapP95B": 1401,
+ "naiveAvgB": 2131,
+ "hostFrameMs": {
+  "n": 3631,
+  "avg": 0.22,
+  "p50": 0.2,
+  "p95": 0.6,
+  "p99": 1.1,
+  "max": 9.1
+ },
+ "ownPredErrPx": {
+  "n": 658,
+  "p50": 2.7,
+  "p95": 12.7
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 129,
+   "p50": 11.9,
+   "p95": 27.6
+  },
+  "others": {
+   "n": 983,
+   "p50": 20.9,
+   "p95": 27.9
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 3808,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 27.7,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 35,
+   "msg": "시간 종료"
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1
+  },
+  "match": 7,
+  "mism": 0,
+  "rockMism": 4,
+  "rockMatch": 142,
+  "loot0": 2,
+  "drops": 5,
+  "guestDrops": 5,
+  "gama": 1,
+  "sp": {},
+  "fired": {
+   "bow": 28,
+   "lasso": 2,
+   "bomb": 9,
+   "nade": 6,
+   "whip": 2,
+   "shock": 9,
+   "rocket": 7,
+   "mark": 10,
+   "singi": 6,
+   "fold": 4,
+   "carbine": 19,
+   "silence": 53,
+   "smg": 27,
+   "bolt": 10,
+   "pistol": 17,
+   "lmg": 17,
+   "shoe": 9,
+   "match": 7,
+   "flash": 2,
+   "buffalo": 4
+  },
+  "stat": {
+   "start": 1,
+   "era": "joseon",
+   "id": "saber",
+   "land": 1,
+   "gama": 1
+  }
+ }
+}

@@ -286,6 +286,7 @@ function step(dt){
   h.inv=Math.max(0,h.inv-dt); h.hurt=Math.max(0,h.hurt-dt); h.rollCd=Math.max(0,h.rollCd-dt); h.dynCd=Math.max(0,h.dynCd-dt); h.recoil=Math.max(0,h.recoil-dt*8); h.blink-=dt; if(h.blink<-3.2)h.blink=0.14;
   if(h.roll>0){ h.roll-=dt; const sp=400*slowMul(h); tryMove(h,h.x+h.rdx*sp*dt*(1+0.25*cardCount('rollinv'))/1,h.y+h.rdy*sp*dt*(1+0.25*cardCount('rollinv'))/1); if(Math.random()<0.8) puff(h.x-h.rdx*8,h.y+9,1,B.reg.ground[0]); if(Math.random()<0.5) addP({k:'ghost',x:h.x,y:h.y,vx:0,vy:0,life:0.2,max:0.2,c:'#79d9a2',s:14,rot:0,vr:0,g:0}); }
   else if(mx||my){ tryMove(h,h.x+mx*moveSpd()*slowMul(h)*dt,h.y+my*moveSpd()*slowMul(h)*dt); if(Math.abs(mx)>0.1)h.face=mx>0?1:-1; h.step+=dt*Math.hypot(mx,my)*14; if(Math.random()<dt*5) puff(h.x,h.y+12,1,B.reg.ground[0]); }
+  jTutStep(dt,mx,my);
   // 점령
   const zc=AR.zone; B.inZone=!B.boss&&!B.captured&&Math.hypot(h.x-zc.x,h.y-zc.y)<zc.r;
   if(!B.boss&&!B.captured){

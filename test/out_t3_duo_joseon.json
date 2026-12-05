@@ -1,0 +1,165 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 35,
+  "map": "plaza3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": false,
+  "label": "duo_joseon",
+  "era": "joseon"
+ },
+ "peers": 2,
+ "durSec": 68.2,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 235,
+    "ko": 1
+   },
+   {
+    "dmg": 189,
+    "ko": 4
+   },
+   {
+    "dmg": 264,
+    "ko": 1
+   },
+   {
+    "dmg": 40,
+    "ko": 0
+   },
+   {
+    "dmg": 125,
+    "ko": 0
+   },
+   {
+    "dmg": 135,
+    "ko": 0
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 12.9,
+ "hostDownKBs": 3.2,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 12.9
+  }
+ ],
+ "guestUpKBs": [
+  3.2
+ ],
+ "snapAvgB": 737,
+ "snapP95B": 1485,
+ "naiveAvgB": 2092,
+ "hostFrameMs": {
+  "n": 2794,
+  "avg": 0.238,
+  "p50": 0.2,
+  "p95": 0.6,
+  "p99": 1.3,
+  "max": 6.3
+ },
+ "ownPredErrPx": {
+  "n": 562,
+  "p50": 2.8,
+  "p95": 15.8
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 130,
+   "p50": 11.9,
+   "p95": 35.3
+  },
+  "others": {
+   "n": 917,
+   "p50": 18.4,
+   "p95": 31.3
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 3273,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 26.1,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 27.4,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1
+  },
+  "match": 42,
+  "mism": 0,
+  "rockMism": 2,
+  "rockMatch": 137,
+  "loot0": 2,
+  "drops": 3,
+  "guestDrops": 3,
+  "gama": 0,
+  "sp": {},
+  "fired": {
+   "bow": 12,
+   "bomb": 14,
+   "spear": 2,
+   "saber": 17,
+   "match": 4,
+   "nade": 5,
+   "rocket": 7,
+   "flash": 6,
+   "carbine": 7,
+   "singi": 13,
+   "smg": 48,
+   "lmg": 95,
+   "pistol": 9,
+   "buffalo": 7,
+   "whip": 7,
+   "shock": 1,
+   "bolt": 10,
+   "shoe": 9,
+   "fold": 1,
+   "silence": 5,
+   "mark": 3,
+   "coach": 2,
+   "lasso": 2
+  },
+  "stat": {
+   "start": 1,
+   "era": "joseon",
+   "id": "bow",
+   "land": 1
+  }
+ }
+}

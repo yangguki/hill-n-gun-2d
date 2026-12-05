@@ -198,7 +198,7 @@ function drawBattle(){
   if(!dark) drawWarns();
   drawDrops(); drawUfoGround();
   for(const p of B.pickups){ const b=Math.sin(p.t*5)*3; softShadow(ctx,p.x,p.y+8,8,3,0.3); ctx.save(); ctx.globalAlpha=0.5; ctx.beginPath(); ctx.arc(p.x,p.y-4+b,13,0,6.28); ctx.fillStyle='#c8ffd8'; ctx.fill(); ctx.restore(); plusPath(p.x,p.y-4+b,8); outlineFill('#4fcf86',2.2); }
-  const list=[]; for(const e of B.enemies) list.push({y:e.y+(e.boss?30:0)+(e.fly?20:0),f:()=>{ drawEnemy(e); drawCarry(e,B.t); drawStunStars(e,B.t); }}); const hb=bushAt(h); list.push({y:h.y,f:()=>{ drawSpAura(h,B.t); const ho={gun:h.sp?h.sp.id:R.gun,glow:heroGlow(h),ch:myCh()}; if(hb){ ctx.save(); ctx.globalAlpha=0.52; drawHero(h,B.t,ho); ctx.restore(); T('은신 중',h.x,h.y-40,10.5,'#d8ffd0','center',3.2); } else drawHero(h,B.t,ho); drawPunchFx(h); }});
+  const list=[]; for(const e of B.enemies) list.push({y:e.y+(e.boss?30:0)+(e.fly?20:0),f:()=>{ drawEnemy(e); drawCarry(e,B.t); drawStunStars(e,B.t); }}); const hb=bushAt(h); list.push({y:h.y,f:()=>{ drawSpAura(h,B.t); const ho={gun:h.sp?h.sp.id:R.gun,glow:heroGlow(h),ch:jHeroCh()}; if(hb){ ctx.save(); ctx.globalAlpha=0.52; drawHero(h,B.t,ho); ctx.restore(); T('은신 중',h.x,h.y-40,10.5,'#d8ffd0','center',3.2); } else drawHero(h,B.t,ho); drawPunchFx(h); }});
   if(B.deputy) list.push({y:B.deputy.y,f:()=>drawDeputy(B.deputy,B.t)});
   for(const k of AR.rocks) list.push({y:k.y,f:()=>drawCoverObj(k)}); for(const b of AR.bushes) list.push({y:b.y+b.r,f:()=>drawBush(b,b===hb?0.5:1)});
   for(const z of B.haz) if(z.k!=='rock') list.push({y:z.y,f:()=>drawHazObj(z)});
@@ -223,7 +223,7 @@ function drawBattle(){
   if(B.flash>0){ const g=ctx.createRadialGradient(W/2,H/2,H*0.25,W/2,H/2,H*0.75); g.addColorStop(0,'rgba(255,170,120,0)'); g.addColorStop(1,'rgba(255,150,110,'+(B.flash*0.9)+')'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
   if(B.whiteT>0){ ctx.fillStyle='rgba(255,255,255,'+(B.whiteT*2.4)+')'; ctx.fillRect(0,0,W,H); }
   drawBattleHud();
-  drawControls();
+  drawControls(); jDrawTut();
 }
 function drawParts(){
   for(const p of B.parts){ const a=clamp(p.life/p.max,0,1);
@@ -271,7 +271,7 @@ function drawBattleHud(){
   if(B.cave) caveHud();
   else if(!B.boss){ bar(W/2-50,46,100,6,clamp(B.killed/Math.max(1,B.total),0,1),'#8fe3a8');
     if(B.inZone) T('언덕 보너스! 피해 +'+Math.round((0.35+0.15*cardCount('capture'))*100)+'%',W/2,TOP+14,12,'#ffe34c','center',3.5);
-    else if(!B.captured&&B.t<14) T('노란 깃발에 서서 점령!',W/2,TOP+14,12,'#fff7b0','center',3.5);
+    else if(!B.captured&&B.t<14&&!(story3()&&save.j&&!save.j.tut.move&&jOn())) T('노란 깃발에 서서 점령!',W/2,TOP+14,12,'#fff7b0','center',3.5);
     if(heroHigh()&&!B.inZone) T('고지대 ▲',W/2,TOP+30,11,'#ffd0a0','center',3); }
   else if(B.boss_o&&!B.boss_o.dead){ const e=B.boss_o; bar(W/2-130,42,260,10,e.hp/e.maxHp,e.phase===2?'#ff8a5c':'#ffb347'); T(e.name,W/2,TOP+8,11,'#fff','center',3.5); }
   // 활성 시너지

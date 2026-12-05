@@ -1,0 +1,152 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 35,
+  "map": "plaza3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": true,
+  "label": "f_duo"
+ },
+ "peers": 2,
+ "durSec": 49.8,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 299,
+    "ko": 3
+   },
+   {
+    "dmg": 167,
+    "ko": 1
+   },
+   {
+    "dmg": 254,
+    "ko": 2
+   },
+   {
+    "dmg": 15,
+    "ko": 0
+   },
+   {
+    "dmg": 148,
+    "ko": 1
+   },
+   {
+    "dmg": 128,
+    "ko": 0
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 3.82,
+ "hostDownKBs": 2.02,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 3.82
+  }
+ ],
+ "guestUpKBs": [
+  2.93
+ ],
+ "snapAvgB": 273,
+ "snapP95B": 605,
+ "naiveAvgB": 2280,
+ "hostFrameMs": {
+  "n": 2362,
+  "avg": 0.211,
+  "p50": 0.1,
+  "p95": 0.5,
+  "p99": 1,
+  "max": 11
+ },
+ "ownPredErrPx": {
+  "n": 251,
+  "p50": 2.1,
+  "p95": 8.9
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 51,
+   "p50": 11.1,
+   "p95": 22.2
+  },
+  "others": {
+   "n": 384,
+   "p50": 22.1,
+   "p95": 34.7
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 1705,
+ "dropped": 629,
+ "drop": {
+  "botAfterSec": 15.3,
+  "guestSawAI": true,
+  "log": [
+   {
+    "t": 18.2,
+    "round": 1,
+    "slot": 3,
+    "ev": "replaced",
+    "at": 23941.20000000298
+   },
+   {
+    "round": 2,
+    "slot": 3,
+    "ev": "restored"
+   }
+  ]
+ },
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 22.2,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 18.2,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "ww2",
+  "guestEra": {
+   "G1": "ww2"
+  },
+  "hostCr": 0,
+  "guestCr": {
+   "G1": 0
+  },
+  "match": 0,
+  "mism": 0,
+  "rockMism": 1,
+  "rockMatch": 64,
+  "loot0": 2,
+  "drops": 1,
+  "guestDrops": 1,
+  "gama": 0,
+  "sp": {},
+  "fired": {},
+  "stat": {}
+ }
+}

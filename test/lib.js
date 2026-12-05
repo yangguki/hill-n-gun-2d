@@ -5,6 +5,8 @@ exports.launch=async(opts={})=>{
   const errs=[]; pg.on('console',m=>{ if(m.type()==='error'||m.type()==='warning') errs.push(m.text()); }); pg.on('pageerror',e=>errs.push('pageerror '+e.message));
   // v14: 예전 단위 테스트는 무기 메커니즘을 보는 거라 '전체 무기'로 (스토리 해금 필터 끔). story 테스트는 opts.story=true
   if(!opts.story) await pg.evaluateOnNewDocument(()=>{ window.__wAll=true; });
-  await pg.goto('file:///workspace/healngun-western-demo/v14/index.html'); await new Promise(r=>setTimeout(r,opts.wait||900));
+  // v15: 예전 테스트는 v14 흐름(모든 문 열림 · 고전 조작). 수배의 길 테스트는 opts.journey=true
+  if(!opts.journey) await pg.evaluateOnNewDocument(()=>{ window.__jAll=true; window.__classic=true; });
+  await pg.goto('file:///workspace/healngun-western-demo/v15/index.html'); await new Promise(r=>setTimeout(r,opts.wait||900));
   return {br,pg,errs,W:ms=>new Promise(r=>setTimeout(r,ms))};
 };

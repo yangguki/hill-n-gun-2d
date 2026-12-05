@@ -1,0 +1,11 @@
+# v15 진행 메모 (중단 대비)
+- [x] v14 → v15 복사 (v14 손대지 않음 · mtime 확인)
+- [x] 버전: sw.js CACHE hng-v15-1 · NET_V 11 hillngun-v15- · TM_V 15 hillngun-v15t- · 제목 v15 · build.sh 에 pj.js
+- [x] src/pj.js: 수배 사슬 15명(4장) · 길 지도(SC 'journey') · 오프닝 · 샛길 9곳(보물/동굴/차원의 문 자리) · 레벨 Lv1~20 표(해금 문구 Lv2~11) · 마이그레이션 · 3버튼 조작 · 하나씩 등장
+- [x] p7/pc/p4/p6/p3/pst/pt 연결 (대전 Lv5, 친구방 Lv8, 건물 레벨 문, 결과 → 길 지도, 수배판 = 재수배)
+- [x] test/journey.js 67/67 · lib.js 플래그 (__jAll/__classic)
+- [x] 회귀 전부 (TESTS.md v15 참고)
+- [x] 캡처 shots/journey/ 00~20
+- [x] 금지어 검사 (테스트 안에서도 글자 코드로만)
+- [ ] zip /workspace/hill-n-gun-v15.zip  ← 마지막 단계
+- 커밋·푸시·배포 안 함

@@ -1,0 +1,180 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 35,
+  "map": "plaza3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": true,
+  "label": "v11_duo_joseon",
+  "era": "joseon"
+ },
+ "peers": 2,
+ "durSec": 57.6,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 296,
+    "ko": 3
+   },
+   {
+    "dmg": 172,
+    "ko": 2
+   },
+   {
+    "dmg": 252,
+    "ko": 1
+   },
+   {
+    "dmg": 41,
+    "ko": 0
+   },
+   {
+    "dmg": 85,
+    "ko": 0
+   },
+   {
+    "dmg": 113,
+    "ko": 0
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 8.31,
+ "hostDownKBs": 2.31,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 8.31
+  }
+ ],
+ "guestUpKBs": [
+  3.14
+ ],
+ "snapAvgB": 565,
+ "snapP95B": 1180,
+ "naiveAvgB": 2101,
+ "hostFrameMs": {
+  "n": 2669,
+  "avg": 0.333,
+  "p50": 0.2,
+  "p95": 1,
+  "p99": 2.9,
+  "max": 9.2
+ },
+ "ownPredErrPx": {
+  "n": 567,
+  "p50": 3.2,
+  "p95": 16.6
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 112,
+   "p50": 11.1,
+   "p95": 24.9
+  },
+  "others": {
+   "n": 564,
+   "p50": 21.5,
+   "p95": 28
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 2107,
+ "dropped": 626,
+ "drop": {
+  "botAfterSec": 15.2,
+  "guestSawAI": true,
+  "log": [
+   {
+    "t": 18.2,
+    "round": 1,
+    "slot": 3,
+    "ev": "replaced",
+    "at": 23977.59999999404
+   },
+   {
+    "round": 2,
+    "slot": 3,
+    "ev": "restored"
+   }
+  ]
+ },
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 20,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 28.3,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 0
+  },
+  "match": 0,
+  "mism": 0,
+  "rockMism": 5,
+  "rockMatch": 75,
+  "loot0": 2,
+  "drops": 3,
+  "guestDrops": 3,
+  "gama": 0,
+  "sp": {},
+  "fired": {
+   "bow": 5,
+   "bomb": 7,
+   "lasso": 6,
+   "nade": 11,
+   "spear": 1,
+   "saber": 1,
+   "rocket": 9,
+   "mark": 5,
+   "match": 11,
+   "shock": 17,
+   "coach": 11,
+   "fold": 4,
+   "bolt": 11,
+   "smg": 45,
+   "pistol": 19,
+   "derri": 1,
+   "flash": 8,
+   "lmg": 16,
+   "buffalo": 4,
+   "whip": 9,
+   "singi": 2
+  },
+  "stat": {
+   "start": 1,
+   "era": "joseon",
+   "id": "spear",
+   "land": 1
+  }
+ }
+}

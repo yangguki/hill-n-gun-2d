@@ -1,0 +1,171 @@
+{
+ "mode": "full",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 40,
+  "map": "big3",
+  "shots": "../shots/t3",
+  "maxSec": 300,
+  "drop": false,
+  "label": "f_full"
+ },
+ "peers": 6,
+ "durSec": 79.3,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 363,
+    "ko": 4
+   },
+   {
+    "dmg": 205,
+    "ko": 0
+   },
+   {
+    "dmg": 95,
+    "ko": 1
+   },
+   {
+    "dmg": 175,
+    "ko": 0
+   },
+   {
+    "dmg": 171,
+    "ko": 1
+   },
+   {
+    "dmg": 219,
+    "ko": 3
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 27.42,
+ "hostDownKBs": 17.4,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 5.53
+  },
+  {
+   "slot": 4,
+   "KBs": 5.5
+  },
+  {
+   "slot": 1,
+   "KBs": 5.52
+  },
+  {
+   "slot": 5,
+   "KBs": 5.42
+  },
+  {
+   "slot": 2,
+   "KBs": 5.45
+  }
+ ],
+ "guestUpKBs": [
+  3.53,
+  3.55,
+  3.56,
+  3.22,
+  3.57
+ ],
+ "snapAvgB": 265,
+ "snapP95B": 626,
+ "naiveAvgB": 2336,
+ "hostFrameMs": {
+  "n": 4031,
+  "avg": 0.263,
+  "p50": 0.2,
+  "p95": 0.6,
+  "p99": 2.2,
+  "max": 13.3
+ },
+ "ownPredErrPx": {
+  "n": 5054,
+  "p50": 2.3,
+  "p95": 11.7
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 947,
+   "p50": 13.3,
+   "p95": 29.9
+  },
+  "others": {
+   "n": 5046,
+   "p50": 20.6,
+   "p95": 28.2
+  }
+ },
+ "hashBad": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "relayed": 21077,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 40,
+   "msg": "시간 종료"
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 29.8,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": [],
+  "G2": [],
+  "G3": [],
+  "G4": [],
+  "G5": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon",
+   "G2": "joseon",
+   "G3": "joseon",
+   "G4": "joseon",
+   "G5": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1,
+   "G2": 1,
+   "G3": 1,
+   "G4": 1,
+   "G5": 1
+  },
+  "match": 15,
+  "mism": 0,
+  "rockMism": 15,
+  "rockMatch": 790,
+  "loot0": 2,
+  "drops": 2,
+  "guestDrops": 2,
+  "gama": 1,
+  "sp": {},
+  "fired": {},
+  "stat": {}
+ }
+}

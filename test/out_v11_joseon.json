@@ -1,0 +1,142 @@
+{
+ "mode": "bridge",
+ "opts": {
+  "delay": 60,
+  "jitter": 40,
+  "map": "tall",
+  "fmt": 3,
+  "limit": 20,
+  "shots": "",
+  "gunH": "revolver",
+  "gunG": "lever",
+  "perkH": "none",
+  "perkG": "fast",
+  "maxSec": 180,
+  "dropAt": 0,
+  "dropFor": 0,
+  "label": "v11_joseon",
+  "era": "joseon"
+ },
+ "durSec": 44,
+ "result": {
+  "hr": {
+   "win": false,
+   "sc": [
+    0,
+    2
+   ],
+   "why": ""
+  },
+  "gr": {
+   "win": true,
+   "sc": [
+    2,
+    0
+   ],
+   "why": ""
+  }
+ },
+ "agree": true,
+ "samples": 209,
+ "ownErr": {
+  "p50": 11.6,
+  "p95": 19.5,
+  "max": 49.6
+ },
+ "oppErr": {
+  "p50": 26.1,
+  "p95": 63.2,
+  "max": 106.4
+ },
+ "guestRecon": {
+  "ping": 172.283816894088,
+  "jit": 48.85639045874112,
+  "errs": {
+   "p50": 2.3423656392209358,
+   "p95": 7.062620244293109,
+   "max": 21.915890803678383
+  },
+  "snaps": 0,
+  "hashes": 2,
+  "hashBad": 0,
+  "log": [
+   "4294 match start guest"
+  ]
+ },
+ "rounds": [
+  {
+   "rd": 1,
+   "hash": "12tggds"
+  },
+  {
+   "rd": 2,
+   "hash": "5bd41m"
+  }
+ ],
+ "lost": {
+  "seen": false,
+  "resumed": false
+ },
+ "bw": {
+  "host_tx_Bps": 18452,
+  "host_rx_Bps": 4981,
+  "guest_tx_Bps": 4980,
+  "snapAvgB": 968,
+  "byType": {
+   "r": 181,
+   "s": 803700,
+   "pi": 1227,
+   "po": 1218,
+   "end": 31
+  },
+  "guestByType": {
+   "i": 215205,
+   "po": 1227,
+   "pi": 1186
+  },
+  "msgs": {
+   "host_tx": 830,
+   "guest_tx": 1386
+  }
+ },
+ "errs": {
+  "host": [],
+  "guest": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": "joseon",
+  "hostCr": 1,
+  "guestCr": 1,
+  "match": 8,
+  "mism": 0,
+  "guestGama": 1,
+  "hostGama": 1,
+  "fired": {
+   "bomb": 3,
+   "whip": 2,
+   "lasso": 2,
+   "rocket": 3,
+   "bow": 2,
+   "nade": 1,
+   "shock": 3,
+   "spear": 1,
+   "saber": 2,
+   "flash": 6,
+   "mark": 5,
+   "coach": 1,
+   "singi": 2,
+   "shoe": 4,
+   "match": 1,
+   "carbine": 3,
+   "fold": 2
+  },
+  "stat": {
+   "start": 1,
+   "era": "joseon",
+   "id": "bow",
+   "gama": 1,
+   "land": 1
+  }
+ }
+}

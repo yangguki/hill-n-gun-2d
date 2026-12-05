@@ -1,0 +1,135 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 30,
+  "map": "plaza3",
+  "shots": "../shots/t3",
+  "maxSec": 300,
+  "drop": false,
+  "label": "duo_shots"
+ },
+ "peers": 2,
+ "durSec": 68,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 172,
+    "ko": 1
+   },
+   {
+    "dmg": 282,
+    "ko": 1
+   },
+   {
+    "dmg": 149,
+    "ko": 3
+   },
+   {
+    "dmg": 35,
+    "ko": 0
+   },
+   {
+    "dmg": 218,
+    "ko": 2
+   },
+   {
+    "dmg": 75,
+    "ko": 0
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 5.2,
+ "hostDownKBs": 3.24,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 5.2
+  }
+ ],
+ "guestUpKBs": [
+  3.25
+ ],
+ "snapAvgB": 283,
+ "snapP95B": 589,
+ "naiveAvgB": 2190,
+ "hostFrameMs": {
+  "n": 3033,
+  "avg": 0.179,
+  "p50": 0.1,
+  "p95": 0.5,
+  "p99": 0.9,
+  "max": 6.6
+ },
+ "ownPredErrPx": {
+  "n": 453,
+  "p50": 3.2,
+  "p95": 20.5
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 102,
+   "p50": 12.3,
+   "p95": 40.9
+  },
+  "others": {
+   "n": 795,
+   "p50": 22.4,
+   "p95": 43.7
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 3350,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 30,
+   "msg": "시간 종료"
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 23.9,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1
+  },
+  "match": 17,
+  "mism": 0,
+  "rockMism": 3,
+  "rockMatch": 136,
+  "loot0": 2,
+  "drops": 2,
+  "guestDrops": 2,
+  "gama": 1,
+  "sp": {},
+  "fired": {},
+  "stat": {}
+ }
+}

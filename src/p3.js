@@ -127,7 +127,7 @@ function gunStats(){
   const g=GUNS[R.gun], c=R.cards, inZone=!!(B&&B.inZone), high=B?heroHigh():false, lv=gunLv(R.gun);
   const zb=inZone?(1.35+0.15*(c.capture||0)):1, hb=high?(1+0.15*(c.wind||0))*(syn('고지대')?1.4:1):1;
   const s={gun:R.gun,high,
-    dmg:g.dmg*(1+0.15*lv)*(1+0.2*(c.dmg||0))*zb*hb,
+    dmg:g.dmg*(1+0.15*lv)*(1+0.2*(c.dmg||0))*zb*hb*jDmgMul(),
     mag:g.mag+lv*(g.id==='dual'?2:1)+2*(c.mag||0)+perm('mag')+(syn('사격')?2:0),
     rate:g.rate*(1+0.15*(c.rate||0))*(syn('사격')?1.25:1),
     reload:g.reload*Math.pow(0.75,c.fast||0)*(1-0.08*perm('reload')),

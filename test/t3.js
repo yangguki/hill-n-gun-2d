@@ -6,7 +6,7 @@ const mode=process.argv[2]||'full';
 const O=Object.assign({delay:40,jitter:30,limit:40,map:'big3',shots:'',maxSec:300,drop:mode==='duo',label:mode},JSON.parse(process.argv[3]||'{}'));
 const NG=mode==='full'?5:1;
 const W=ms=>new Promise(r=>setTimeout(r,ms));
-const BASE='file:///workspace/healngun-western-demo/v14/index.html';
+const BASE='file:///workspace/healngun-western-demo/v15/index.html';
 const CTL=[['manual','hold'],['auto','aim'],['manual','auto'],['auto','hold'],['manual','aim'],['auto','auto']];
 const GUN=['revolver','shotgun','rifle','lever','dual','revolver'];
 const P={}; const blocked=new Set(); let relayed=0, dropped=0;

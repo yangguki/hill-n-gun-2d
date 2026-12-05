@@ -11,7 +11,7 @@
 <meta name="application-name" content="힐앤건">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>HILL N GUN v14 - 스토리 모드 · 마을 성장 · 수배 4단계 · 동굴 · 대전 1대1~3대3</title>
+<title>HILL N GUN v15 - 수배의 길 · 3버튼 모험 · 내 레벨 · 마을 성장 · 대전 1대1~3대3</title>
 <script>if(location.protocol!=='file:'){var _ml=document.createElement('link');_ml.rel='manifest';_ml.href='manifest.webmanifest';document.head.appendChild(_ml);}if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -41,9 +41,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-ac
 #mini{position:absolute;top:6px;right:8px;display:none;gap:5px;z-index:6}
 #mini button{width:32px;height:30px;border:3px solid #3b2a2a;border-radius:10px;background:#fff8e0;font:inherit;font-weight:900;font-size:12px;color:#3b2a2a;box-shadow:0 2px 0 #3b2a2a;padding:0;cursor:pointer;touch-action:manipulation}
 #mini button.off{background:#d8cfc0;color:#8a7a6a}
-.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:flex-start;flex-direction:column;gap:8px;padding:10px 14px;overflow:auto;background:rgba(70,40,22,.86);z-index:5;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:8px 14px;overflow:hidden;background:rgba(70,40,22,.86);z-index:5;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .ov.show{display:flex;animation:fin .18s ease-out}
-.ov.center{justify-content:center}
 .ov.clear{background:transparent;justify-content:flex-end;padding-bottom:18px}
 @keyframes fin{from{opacity:0}to{opacity:1}}
 @keyframes pop{0%{transform:scale(.8) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
@@ -120,10 +119,11 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-ac
 .titleUI{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 .pwaHint{margin:0;max-width:560px;padding:5px 12px;border:2px solid #3b2a2a;border-radius:12px;background:rgba(255,248,224,.92);font-size:12px;font-weight:800;color:#3b2a2a;text-align:center;line-height:1.4;box-shadow:0 2px 0 #3b2a2a}
 .tstat{padding:4px 16px;border:3px solid #3b2a2a;border-radius:14px;font-size:12.5px;font-weight:800}
-.ov.center{justify-content:flex-start}
-.ov.center>:first-child{margin-top:auto}
-.ov.center>:last-child{margin-bottom:auto}
-.board .big#bClose{position:sticky;bottom:0}
+.ov.center{justify-content:center}
+.board,.card.paper{display:flex;flex-direction:column;max-height:100%;min-height:0;overflow:hidden}
+.boardIn{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.board>.plank,.card.paper>.logo{flex:0 0 auto}
+.board>.big,.board>.row.boardFoot,.card.paper>.big,.card.paper>.row{flex:0 0 auto;position:relative;z-index:2;margin-top:6px}
 .set{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px;font-weight:800;font-size:14px;flex-wrap:wrap}.set>span{flex:1 1 180px;min-width:0}.set .chips{justify-content:flex-end;flex:1 1 220px}
 .chrow{flex-wrap:wrap;gap:4px;justify-content:center}.chc{padding:1px 6px 1px 1px;gap:2px;font-size:11px;border-width:2.5px}.chc img{width:22px;height:26px;border-radius:6px}
 .chgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;max-width:780px}.chcard{padding:3px 2px 4px;border-width:3px}.chcard img{width:40px;height:47px}.chcard b{font-size:12.5px}.chcard small{font-size:10px}.chcard .era{border:2px solid #3b2a2a;border-radius:8px;padding:0 5px;margin-top:1px;opacity:1}

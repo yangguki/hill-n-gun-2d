@@ -1,0 +1,165 @@
+{
+ "mode": "full",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 40,
+  "map": "big3",
+  "shots": "../shots/t3",
+  "maxSec": 300,
+  "drop": false,
+  "label": "full"
+ },
+ "peers": 6,
+ "durSec": 68.6,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 371,
+    "ko": 4
+   },
+   {
+    "dmg": 250,
+    "ko": 2
+   },
+   {
+    "dmg": 99,
+    "ko": 0
+   },
+   {
+    "dmg": 78,
+    "ko": 1
+   },
+   {
+    "dmg": 96,
+    "ko": 0
+   },
+   {
+    "dmg": 213,
+    "ko": 1
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 25.27,
+ "hostDownKBs": 17.91,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 5.01
+  },
+  {
+   "slot": 1,
+   "KBs": 5.08
+  },
+  {
+   "slot": 4,
+   "KBs": 5.07
+  },
+  {
+   "slot": 2,
+   "KBs": 5.02
+  },
+  {
+   "slot": 5,
+   "KBs": 5.1
+  }
+ ],
+ "guestUpKBs": [
+  3.53,
+  3.55,
+  3.58,
+  3.65,
+  3.61
+ ],
+ "snapAvgB": 251,
+ "snapP95B": 448,
+ "naiveAvgB": 2310,
+ "hostFrameMs": {
+  "n": 3392,
+  "avg": 0.27,
+  "p50": 0.2,
+  "p95": 0.7,
+  "p99": 2.1,
+  "max": 12
+ },
+ "ownPredErrPx": {
+  "n": 4450,
+  "p50": 2.4,
+  "p95": 13.7
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 825,
+   "p50": 13.5,
+   "p95": 29.4
+  },
+  "others": {
+   "n": 4357,
+   "p50": 20.2,
+   "p95": 31.9
+  }
+ },
+ "hashBad": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "relayed": 18350,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 35.9,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 23,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": [],
+  "G2": [],
+  "G3": [],
+  "G4": [],
+  "G5": []
+ },
+ "sup": {
+  "hostEra": null,
+  "guestEra": {},
+  "hostCr": 0,
+  "guestCr": {
+   "G1": 0,
+   "G2": 0,
+   "G3": 0,
+   "G4": 0,
+   "G5": 0
+  },
+  "match": 0,
+  "mism": 0,
+  "rockMism": 8,
+  "rockMatch": 692,
+  "loot0": 2,
+  "drops": 2,
+  "guestDrops": 2,
+  "gama": 0,
+  "sp": {},
+  "fired": {},
+  "stat": {}
+ }
+}

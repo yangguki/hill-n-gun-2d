@@ -1,0 +1,142 @@
+{
+ "mode": "bridge",
+ "opts": {
+  "delay": 60,
+  "jitter": 40,
+  "map": "arena",
+  "fmt": 3,
+  "limit": 25,
+  "shots": "",
+  "gunH": "revolver",
+  "gunG": "lever",
+  "perkH": "none",
+  "perkG": "fast",
+  "maxSec": 180,
+  "dropAt": 0,
+  "dropFor": 0,
+  "label": "v11_west",
+  "era": "west"
+ },
+ "durSec": 44,
+ "result": {
+  "hr": {
+   "win": true,
+   "sc": [
+    2,
+    0
+   ],
+   "why": ""
+  },
+  "gr": {
+   "win": false,
+   "sc": [
+    0,
+    2
+   ],
+   "why": ""
+  }
+ },
+ "agree": true,
+ "samples": 213,
+ "ownErr": {
+  "p50": 11.8,
+  "p95": 27,
+  "max": 53.8
+ },
+ "oppErr": {
+  "p50": 27.7,
+  "p95": 56.7,
+  "max": 91.4
+ },
+ "guestRecon": {
+  "ping": 163.10586303410534,
+  "jit": 49.14645576854372,
+  "errs": {
+   "p50": 2.2719417428388278,
+   "p95": 8.16181376635888,
+   "max": 22.102036105300254
+  },
+  "snaps": 0,
+  "hashes": 2,
+  "hashBad": 0,
+  "log": [
+   "4291 match start guest"
+  ]
+ },
+ "rounds": [
+  {
+   "rd": 1,
+   "hash": "1s0d6le"
+  },
+  {
+   "rd": 2,
+   "hash": "8ei02t"
+  }
+ ],
+ "lost": {
+  "seen": false,
+  "resumed": false
+ },
+ "bw": {
+  "host_tx_Bps": 19413,
+  "host_rx_Bps": 5003,
+  "guest_tx_Bps": 5003,
+  "snapAvgB": 1022,
+  "byType": {
+   "r": 183,
+   "s": 847604,
+   "pi": 1217,
+   "po": 1224,
+   "end": 31
+  },
+  "guestByType": {
+   "pi": 1224,
+   "i": 216679,
+   "po": 1217
+  },
+  "msgs": {
+   "host_tx": 829,
+   "guest_tx": 1389
+  }
+ },
+ "errs": {
+  "host": [],
+  "guest": []
+ },
+ "sup": {
+  "hostEra": "west",
+  "guestEra": "west",
+  "hostCr": 1,
+  "guestCr": 1,
+  "match": 9,
+  "mism": 0,
+  "guestGama": 0,
+  "hostGama": 0,
+  "fired": {
+   "bomb": 3,
+   "whip": 1,
+   "lasso": 2,
+   "rocket": 2,
+   "bow": 3,
+   "nade": 2,
+   "spear": 1,
+   "shock": 3,
+   "flash": 6,
+   "saber": 1,
+   "mark": 5,
+   "match": 2,
+   "coach": 2,
+   "singi": 3,
+   "shoe": 3,
+   "lmg": 10,
+   "fold": 1,
+   "carbine": 2
+  },
+  "stat": {
+   "start": 1,
+   "era": "west",
+   "id": "coach",
+   "land": 1
+  }
+ }
+}

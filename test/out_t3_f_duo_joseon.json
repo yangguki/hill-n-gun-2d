@@ -1,0 +1,173 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 35,
+  "map": "plaza3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": false,
+  "label": "f_duo_joseon",
+  "era": "joseon"
+ },
+ "peers": 2,
+ "durSec": 86.8,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   1
+  ],
+  "rounds": 3,
+  "st": [
+   {
+    "dmg": 327,
+    "ko": 2
+   },
+   {
+    "dmg": 301,
+    "ko": 2
+   },
+   {
+    "dmg": 258,
+    "ko": 3
+   },
+   {
+    "dmg": 154,
+    "ko": 1
+   },
+   {
+    "dmg": 88,
+    "ko": 1
+   },
+   {
+    "dmg": 415,
+    "ko": 2
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 14.12,
+ "hostDownKBs": 3.45,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 14.12
+  }
+ ],
+ "guestUpKBs": [
+  3.46
+ ],
+ "snapAvgB": 708,
+ "snapP95B": 1350,
+ "naiveAvgB": 2119,
+ "hostFrameMs": {
+  "n": 3893,
+  "avg": 0.301,
+  "p50": 0.2,
+  "p95": 0.7,
+  "p99": 1.6,
+  "max": 6.8
+ },
+ "ownPredErrPx": {
+  "n": 1147,
+  "p50": 2.5,
+  "p95": 12.5
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 221,
+   "p50": 11.9,
+   "p95": 21.2
+  },
+  "others": {
+   "n": 1175,
+   "p50": 21.1,
+   "p95": 28.8
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 4587,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 28.9,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 1,
+   "t": 26.9,
+   "msg": ""
+  },
+  {
+   "round": 3,
+   "win": 0,
+   "t": 17,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1
+  },
+  "match": 26,
+  "mism": 0,
+  "rockMism": 2,
+  "rockMatch": 174,
+  "loot0": 2,
+  "drops": 5,
+  "guestDrops": 5,
+  "gama": 1,
+  "sp": {},
+  "fired": {
+   "bow": 19,
+   "lasso": 4,
+   "saber": 10,
+   "bomb": 11,
+   "spear": 2,
+   "mark": 9,
+   "match": 10,
+   "rocket": 11,
+   "carbine": 15,
+   "coach": 7,
+   "singi": 16,
+   "smg": 58,
+   "lmg": 73,
+   "bolt": 9,
+   "shoe": 11,
+   "pistol": 19,
+   "silence": 39,
+   "whip": 9,
+   "shock": 7,
+   "buffalo": 4,
+   "derri": 12,
+   "flash": 3,
+   "fold": 1,
+   "nade": 3
+  },
+  "stat": {
+   "start": 1,
+   "era": "joseon",
+   "id": "match",
+   "gama": 1,
+   "land": 1
+  }
+ }
+}

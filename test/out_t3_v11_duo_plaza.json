@@ -1,0 +1,158 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 35,
+  "map": "plaza3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": true,
+  "label": "v11_duo_plaza"
+ },
+ "peers": 2,
+ "durSec": 67.1,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   1
+  ],
+  "rounds": 3,
+  "st": [
+   {
+    "dmg": 257,
+    "ko": 2
+   },
+   {
+    "dmg": 339,
+    "ko": 1
+   },
+   {
+    "dmg": 287,
+    "ko": 3
+   },
+   {
+    "dmg": 96,
+    "ko": 2
+   },
+   {
+    "dmg": 310,
+    "ko": 1
+   },
+   {
+    "dmg": 292,
+    "ko": 0
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 4.4,
+ "hostDownKBs": 2.35,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 4.4
+  }
+ ],
+ "guestUpKBs": [
+  3.19
+ ],
+ "snapAvgB": 285,
+ "snapP95B": 608,
+ "naiveAvgB": 2289,
+ "hostFrameMs": {
+  "n": 2790,
+  "avg": 0.405,
+  "p50": 0.2,
+  "p95": 1.2,
+  "p99": 3.2,
+  "max": 9.4
+ },
+ "ownPredErrPx": {
+  "n": 287,
+  "p50": 2.7,
+  "p95": 11.3
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 108,
+   "p50": 16.3,
+   "p95": 35.8
+  },
+  "others": {
+   "n": 644,
+   "p50": 20.1,
+   "p95": 43.8
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 2590,
+ "dropped": 633,
+ "drop": {
+  "botAfterSec": 15.2,
+  "guestSawAI": true,
+  "log": [
+   {
+    "t": 3.9,
+    "round": 2,
+    "slot": 3,
+    "ev": "replaced",
+    "at": 24259.09999999404
+   },
+   {
+    "round": 3,
+    "slot": 3,
+    "ev": "restored"
+   }
+  ]
+ },
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 9.9,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 1,
+   "t": 21.7,
+   "msg": ""
+  },
+  {
+   "round": 3,
+   "win": 0,
+   "t": 21.3,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "west",
+  "guestEra": {
+   "G1": "west"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1
+  },
+  "match": 11,
+  "mism": 0,
+  "rockMism": 4,
+  "rockMatch": 94,
+  "loot0": 2,
+  "drops": 1,
+  "guestDrops": 1,
+  "gama": 0,
+  "sp": {},
+  "fired": {},
+  "stat": {}
+ }
+}

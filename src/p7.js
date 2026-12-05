@@ -1,8 +1,22 @@
 
 /* =================== UI 도구 =================== */
 const ov=$('ov'), panel=$('panel');
-function showOv(html,mode){ ov.innerHTML=html; ov.className='ov show'+(mode?' '+mode:''); ov.scrollTop=0; }
-function hideOv(){ ov.className='ov'; ov.innerHTML=''; }
+function isOvFoot(el){ return !!(el&&el.nodeType===1&&(el.classList.contains('boardFoot')||el.classList.contains('big')||(el.classList.contains('row')&&el.querySelector('.big')))); }
+function pinBoards(root){
+  root.querySelectorAll('.board,.card').forEach(b=>{
+    if(b.querySelector(':scope > .boardIn')) return;
+    const nodes=[...b.childNodes]; let i=nodes.length-1; const foot=[];
+    while(i>=0){ const n=nodes[i]; if(n.nodeType===3&&!String(n.textContent).trim()){ i--; continue; } if(isOvFoot(n)){ foot.unshift(n); i--; continue; } break; }
+    let j=0;
+    while(j<=i){ const n=nodes[j]; if(n.nodeType===3&&!String(n.textContent).trim()){ j++; continue; } if(n.nodeType===1&&n.classList.contains('plank')){ j++; continue; } break; }
+    const mid=nodes.slice(j,i+1); if(!mid.some(n=>n.nodeType===1)) return;
+    const inn=document.createElement('div'); inn.className='boardIn'; mid.forEach(n=>inn.appendChild(n));
+    b.insertBefore(inn, foot[0]||null);
+  });
+}
+function showOv(html,mode){ ov.innerHTML=html; ov.className='ov show'+(mode?' '+mode:''); ov.scrollTop=0; pinBoards(ov);
+  ov.onclick=e=>{ if(e.target!==ov) return; const b=$('bClose'); if(b) b.click(); }; }
+function hideOv(){ ov.className='ov'; ov.innerHTML=''; ov.onclick=null; }
 function setTip(t){ panel.innerHTML=''; panel.className='off'; panelRefs={}; }
 function setButtons(list){
   panel.innerHTML=''; panel.className=''; panelRefs={};
@@ -24,7 +38,7 @@ function showTitle(){
   SC='title'; B=null; VS=null; ctReset(); paused=false; $('mini').style.display='none'; setMusic('town'); setTip('');
   const pw=pwaView();
   showOv('<div class="titleUI"><div class="paper tstat" id="tStat"></div><div class="row" style="max-width:620px;gap:10px"><button class="big" id="goStart" style="flex:1.6">시작하기</button><button class="big sm" id="goSet" style="flex:1">설정</button>'+(pw.btn?'<button class="big sm" id="goPwa" style="flex:1;background:#c9f0c0">앱 설치</button>':'')+'</div>'+(pw.hint?'<p class="pwaHint" id="pwaHint">'+pw.hint+'</p>':'')+'</div>','clear');
-  $('tStat').textContent='금고 $'+Math.floor(save.bank)+' · '+TOWN_NAME[townLv()-1]+' Lv'+townLv()+' · 무기 '+stCount()+'/'+W_ALL.length+' · 생포 '+Object.values(save.story.bnt.done).reduce((a,b)=>a+b,0)+'회';
+  $('tStat').textContent='Lv'+jLv()+' · 금고 $'+Math.floor(save.bank)+' · '+TOWN_NAME[townLv()-1]+' Lv'+townLv()+' · 무기 '+stCount()+'/'+W_ALL.length+' · 생포 '+Object.values(save.story.bnt.done).reduce((a,b)=>a+b,0)+'회';
   $('goStart').onclick=()=>{ audioInit(); sfx.click(); showModes(); };
   $('goSet').onclick=()=>{ audioInit(); sfx.click(); showSettings(); };
   pwaBind('title');
@@ -36,29 +50,29 @@ function vsIcon(){ if(_vsIcon) return _vsIcon; const [c,x]=mkCanvas(92,92,2); wi
 function showModes(){
   SC='title'; setTip('');
   showOv('<div class="hdr" style="font-size:22px">게임 모드를 골라요</div><div class="modes">'+
-    '<button class="mode" id="mCamp" style="background:linear-gradient(180deg,#fff4d8,#ffd9a0)"><img src="'+iconFor('hat')+'"><b>스토리</b><span>현상범을 생포하고 마을을 키워요<br>수배 ★~★★★★ · 동굴 보물 · 무기 해금</span><span style="font-weight:900;color:#2f7a3f">마을 Lv'+townLv()+' · 무기 '+stCount()+'/'+W_ALL.length+' · 금고 $'+Math.floor(save.bank)+'</span></button>'+
-    '<button class="mode" id="mVs" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)"><img src="'+iconFor('duel')+'"><b>대전</b><span>1대1부터 3대3까지 · 빈 자리는 AI 봇<br>친구와 온라인 · 방 코드로 연결(P2P)</span><span style="font-weight:900;color:#2f5f9a">'+((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!')+'</span></button></div>'+
+    '<button class="mode" id="mCamp" style="background:linear-gradient(180deg,#fff4d8,#ffd9a0)"><img src="'+iconFor('hat')+'"><b>수배의 길</b><span>'+(save.j&&save.j.started?'수배범을 하나씩 생포하며 길을 따라가요<br>샛길 보물 · 동굴 · 마을 키우기':'수배 전단을 보고 길을 떠나요!<br>조작은 3개뿐 · 총은 알아서 쏴요')+'</span><span style="font-weight:900;color:#2f7a3f">Lv'+jLv()+' · 생포 '+Object.keys(save.j.caught).length+'/'+J_N+' · 금고 $'+Math.floor(save.bank)+'</span></button>'+
+    '<button class="mode'+(jGate('vs')?'':' lockd')+'" id="mVs" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)'+(jGate('vs')?'':';filter:grayscale(.7);opacity:.75')+'"><img src="'+iconFor('duel')+'"><b>대전</b><span>1대1부터 3대3까지 · 빈 자리는 AI 봇<br>친구와 온라인 · 방 코드로 연결(P2P)</span><span style="font-weight:900;color:#2f5f9a">'+(!jGate('vs')?'🔒 Lv'+J_GATE.vs+'에 열려요':((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!'))+'</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px"><button class="big sm" id="mChar" style="flex:1.3;margin:0;display:flex;align-items:center;justify-content:center;gap:6px"><img src="'+chImg(myCh())+'" style="width:30px;height:36px;border-radius:8px;border:2px solid #3b2a2a">캐릭터: '+chById(myCh()).short+'</button><button class="big sm" id="mBack" style="flex:1;margin:0">← 처음으로</button></div>','center');
   $('mChar').onclick=()=>{ sfx.click(); showChSelect(showModes); };
-  $('mCamp').onclick=()=>{ sfx.click(); toVillage(); };
-  $('mVs').onclick=()=>{ sfx.click(); showTmMenu(); };
+  $('mCamp').onclick=()=>{ sfx.click(); if(jOn()) jEnter(); else toVillage(); };
+  $('mVs').onclick=()=>{ sfx.click(); if(!jGate('vs')){ jLockOv('대전은 Lv'+J_GATE.vs+'에 열려요'); return; } showTmMenu(); };
   $('mBack').onclick=()=>{ sfx.click(); showTitle(); };
 }
 function assistChips(){ const L=['끔','약 (자석)','강 (자석)']; return '<div class="chips">'+L.map((n,i)=>'<button class="chip'+((save.assist||0)===i?' on':'')+'" data-assist="'+i+'">'+n+'</button>').join('')+'</div>'; }
 function bindAssist(re){ ov.querySelectorAll('[data-assist]').forEach(el=>el.onclick=()=>{ save.assist=+el.dataset.assist; persist(); sfx.click(); re(); }); }
 function showSettings(){
   SC='title'; setTip('');
-  showOv('<div class="board paper" style="max-width:560px;max-height:100%;overflow:auto;padding-bottom:8px"><div class="plank wood">설정</div>'+
-    ctlSets()+
+  showOv('<div class="board paper" style="max-width:560px"><div class="plank wood">설정</div>'+
+    jSetHtml()+ctlSets()+
     '<div class="set"><span>조준 보정<br><span class="mini">기본은 끔 · 총알 판정은 항상 조금 넉넉해요</span></span>'+assistChips()+'</div>'+
     '<div class="set"><span>배경 음악</span><button class="chip'+(save.music?' on':'')+'" id="stMus">'+(save.music?'켜짐':'꺼짐')+'</button></div>'+
     '<div class="set"><span>효과음</span><button class="chip'+(save.sound?' on':'')+'" id="stSnd">'+(save.sound?'켜짐':'꺼짐')+'</button></div>'+
     '<div class="set"><span>전체화면 + 가로 고정 시도</span><button class="chip" id="stFs">전체화면</button></div>'+
     '<div class="set"><span>저장 데이터</span><button class="chip" id="stWipe">모두 지우기</button></div>'+
     (pwaView().stand?'<div class="set"><span>홈 화면 앱</span><button class="chip on" disabled>설치됨</button></div>':'<div class="set"><span>이 게임을 앱처럼</span><button class="chip" id="stPwa">앱 설치</button></div>')+
-    '<p class="mini" style="text-align:center;margin:4px 0">PC: WASD 이동 · 마우스는 발사 모드를 따라요 (조준 발사는 누르고 조준, 떼면 발사 · 짧게 클릭하면 가까운 적) · R 장전 · Space 구르기 · Q/우클릭 다이너마이트 · F 주먹</p>'+
+    '<p class="mini" style="text-align:center;margin:4px 0">'+(jOn()&&!save.j.adv?'수배의 길 PC: WASD 이동 · Space 구르기 · Q 폭탄 (총은 자동) · 아래 장전·발사 설정은 대전과 고급 조작에 써요<br>':'')+'PC: WASD 이동 · 마우스는 발사 모드를 따라요 (조준 발사는 누르고 조준, 떼면 발사 · 짧게 클릭하면 가까운 적) · R 장전 · Space 구르기 · Q/우클릭 다이너마이트 · F 주먹</p>'+
     '<button class="big" id="bClose">닫기</button></div>','center');
-  bindCtl(showSettings); bindAssist(showSettings);
+  bindCtl(showSettings); bindAssist(showSettings); jBindSet(showSettings);
   $('stMus').onclick=()=>{ save.music=!save.music; persist(); syncAudioBtns(); sfx.click(); showSettings(); };
   $('stSnd').onclick=()=>{ save.sound=!save.sound; persist(); syncAudioBtns(); sfx.click(); showSettings(); };
   $('stFs').onclick=()=>{ sfx.click(); toggleFS(); };
@@ -85,7 +99,7 @@ function drawTitle(t){
   const tx=((t*60)%(W+80))-40; ctx.save(); ctx.translate(tx,hz+84-Math.abs(Math.sin(t*4))*14); ctx.rotate(t*5); ctx.beginPath(); ctx.arc(0,0,14,0,6.28); ctx.fillStyle='rgba(200,150,80,.5)'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2.6; ctx.stroke(); ctx.strokeStyle='#a8743c'; ctx.lineWidth=2; for(let k=0;k<6;k++){ ctx.beginPath(); ctx.arc(Math.cos(k)*4,Math.sin(k)*4,8,k,k+3); ctx.stroke(); } ctx.restore();
   // 결투 구도: 주인공 vs 라이벌
   const gy=hz+24, off=Math.min(250,W*0.29), br=(t%3.2)<0.14?0.1:1;
-  ctx.save(); ctx.translate(W/2-off,gy); ctx.scale(1.9,1.9); drawHero({x:0,y:0,aim:Math.sin(t*0.8)*0.06,dx:0,dy:0,roll:0,inv:0,hurt:0,blink:br,recoil:0,step:0},t,{gun:'revolver',ch:myCh()}); ctx.restore();
+  ctx.save(); ctx.translate(W/2-off,gy); ctx.scale(1.9,1.9); drawHero({x:0,y:0,aim:Math.sin(t*0.8)*0.06,dx:0,dy:0,roll:0,inv:0,hurt:0,blink:br,recoil:0,step:0},t,{gun:'revolver',ch:jHeroCh()}); ctx.restore();
   ctx.save(); ctx.translate(W/2+off,gy); ctx.scale(1.9,1.9); drawHero({x:0,y:0,aim:Math.PI-Math.sin(t*0.7)*0.06,dx:0,dy:0,roll:0,inv:0,hurt:0,blink:((t+1)%3.6)<0.14?0.1:1,recoil:0,step:0},t,{gun:'rifle',pal:RIVALS[3].pal,ch:'hat'}); ctx.restore();
   // 로고 간판
   const ly=Math.max(62,H*0.17);
@@ -94,7 +108,7 @@ function drawTitle(t){
   woodPlate(-190,-42,380,92);
   ctx.font='900 52px '+SERIF; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.lineWidth=10; ctx.strokeStyle=INK; ctx.strokeText('HILL N GUN',0,-8);
   const lg=ctx.createLinearGradient(0,-32,0,16); lg.addColorStop(0,'#fff6a0'); lg.addColorStop(1,'#ffb830'); ctx.fillStyle=lg; ctx.fillText('HILL N GUN',0,-8);
-  T('서부 로그라이트 · 힐앤건 · 가로 모드 + 대결',0,30,13.5,'#fff4c8','center',4);
+  T('수배의 길 · 서부 모험 · 대전 1대1~3대3',0,30,13.5,'#fff4c8','center',4);
   ctx.restore();
   for(let i=0;i<6;i++){ const a=t*1.5+i; starPath(W/2+Math.cos(a)*190,ly+Math.sin(a*1.3)*44,3+Math.sin(t*5+i)*1.5,t); ctx.fillStyle='rgba(255,255,220,.9)'; ctx.fill(); }
 }
@@ -103,15 +117,15 @@ function drawTitle(t){
 function toVillage(){
   SC='village'; B=null; R=null; hideOv(); $('mini').style.display='none'; setMusic('town');
   V.bounties=makeBounties(); V.sel=bestPost(V.bounties); if(!stCarryOk(save.story.carry)) save.story.carry='revolver'; V.gun=stCarryBase(save.story.carry);
-  refreshVillagePanel(); stFlushPend();
+  refreshVillagePanel(); if(!stFlushPend()&&jOn()) jFlush();
 }
 function refreshVillagePanel(){
   if(SC!=='village') return;
   setButtons([{id:'title',label:'←',sub:'처음',down:()=>{ sfx.click(); showModes(); }},
-    {id:'board',label:'현상수배',sub:'★'.repeat(V.bounties[V.sel].stars)+' '+V.bounties[V.sel].label,down:()=>{ sfx.click(); openBuilding('board'); }},
+    {id:'board',label:'현상수배',sub:V.bounties[V.sel]?'★'.repeat(V.bounties[V.sel].stars)+' '+V.bounties[V.sel].label:'재수배',down:()=>{ sfx.click(); openBuilding('board'); }},
     {id:'gun',label:'총포상',sub:wName(save.story.carry),down:()=>{ sfx.click(); openBuilding('gunshop'); }},
-    {id:'vs',label:'대결 모드',sub:'NPC 1:1',cls:'roll',down:()=>{ sfx.click(); showVsSelect(); }},
-    {id:'go',label:'출발!',sub:'금고 $'+Math.floor(save.bank),cls:'go',down:()=>{ sfx.click(); startRun(); }}]);
+    {id:'vs',label:'대결 모드',sub:jGate('vs')?'NPC 1:1':'Lv'+J_GATE.vs+'에 열려요',cls:'roll',down:()=>{ sfx.click(); if(!jGate('vs')){ jLockOv('대결 모드는 Lv'+J_GATE.vs+'에 열려요'); return; } showVsSelect(); }},
+    jOn()?{id:'go',label:'길 지도',sub:'수배의 길로',cls:'go',down:()=>{ sfx.click(); toJourney(); }}:{id:'go',label:'출발!',sub:'금고 $'+Math.floor(save.bank),cls:'go',down:()=>{ sfx.click(); startRun(); }}]);
   panelRefs.title.el.style.flex='0 0 64px';
 }
 function villageLayout(){ return {sc:1,ox:0,oy:0}; }
@@ -206,7 +220,8 @@ function drawVillage(t){
   // 출발 준비 카드
   const cy0=206, ch=134; paperPlate(10,cy0,W-20,ch);
   T('출발 준비',70,cy0+14,14,'#7a3b1c','center',0);
-  const bn=V.bounties[V.sel]; const im=posterImg(bn,92,130); const pi=nodeImg2(im); if(pi.complete) ctx.drawImage(pi,24,cy0+22,72,102);
+  const bn=V.bounties[V.sel]; if(!bn){ T('첫 수배는 길 지도에서 시작해요!',W/2,cy0+60,16,INK,'center',0); T('아래 [길 지도] 버튼 · 잡은 현상범은 현상수배 게시판에서 다시 잡을 수 있어요',W/2,cy0+86,12,'#6a4a32','center',0); return; }
+  const im=posterImg(bn,92,130); const pi=nodeImg2(im); if(pi.complete) ctx.drawImage(pi,24,cy0+22,72,102);
   const tx0=112; T('★'.repeat(bn.stars)+' '+bn.label+' · '+bn.name,tx0,cy0+24,14,INK,'left',0);
   T(BT[bn.t].area+' · 적 체력 ×'+bn.hp+' · 수 ×'+bn.cnt+(bn.trait?' · '+TRAITS[bn.trait].n:''),tx0,cy0+44,11.5,'#6a4a32','left',0);
   T('현상금 $'+bn.reward+(bn.repeat?' (재수배 70%)':'')+(bn.loot.length?' · 전리품: 새 무기 '+bn.loot.length+'개':''),tx0,cy0+62,11.5,'#2f7a3f','left',0);
@@ -215,8 +230,8 @@ function drawVillage(t){
   T('장전 '+rlLabel()+' · 발사 '+fireLabel()+' · 조준 보정 '+['끔','약','강'][save.assist||0],tx0,cy0+116,11.5,'#6a4a32','left',0);
   const cw=save.story.carry, gx=Math.round(W*0.5)-20; ctx.save(); ctx.translate(gx,cy0+62); ctx.scale(1.9,1.9); gunSprite(cw); ctx.restore(); T(wName(cw)+(GUNS[cw]&&gunLv(cw)?' +'+gunLv(cw):''),gx+10,cy0+100,14,SPG[cw]?RAR[SPG[cw].rar].c:INK,'center',SPG[cw]?3:0); T(GUNS[cw]?'탄창 '+(GUNS[cw].mag+gunLv(cw)*(cw==='dual'?2:1))+'발':'전투마다 '+SPG[cw].ammo+(SPG[cw].kind==='mel'?'회':'발'),gx+10,cy0+118,11,'#6a4a32','center',0); T('보관함 '+save.story.slots.length+'/'+stSlots(),gx+10,cy0+24,10.5,'#6a4a32','center',0);
   const ix=W-300; ctx.strokeStyle='rgba(120,80,40,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(ix-14,cy0+16); ctx.lineTo(ix-14,cy0+ch-14); ctx.stroke();
-  T('수동 조작',ix+130,cy0+16,12.5,'#7a3b1c','center',0);
-  const tips=['왼쪽 스틱 = 이동 · 오른쪽 스틱 = 발사 모드에 따라 조준/사격','장전: '+rlLabel()+(rlMode()==='manual'?' (노란 구간에서 한 번 더 = PERFECT)':' (빈 탄창·잠시 안 쏘면 자동)'),'발사: '+fireLabel(),'폭탄 버튼을 누른 채 드래그 = 포물선 조준 · 주먹(F) = 특수 총 떨어뜨리기','설정에서 장전·발사 모드를 바꿀 수 있어요','PC: WASD · 마우스 · R · Space · Q / 우클릭 · F'];
+  T(jTips()?'조작 (3버튼)':'수동 조작',ix+130,cy0+16,12.5,'#7a3b1c','center',0);
+  const tips=jTips()||['왼쪽 스틱 = 이동 · 오른쪽 스틱 = 발사 모드에 따라 조준/사격','장전: '+rlLabel()+(rlMode()==='manual'?' (노란 구간에서 한 번 더 = PERFECT)':' (빈 탄창·잠시 안 쏘면 자동)'),'발사: '+fireLabel(),'폭탄 버튼을 누른 채 드래그 = 포물선 조준 · 주먹(F) = 특수 총 떨어뜨리기','설정에서 장전·발사 모드를 바꿀 수 있어요','PC: WASD · 마우스 · R · Space · Q / 우클릭 · F'];
   tips.forEach((s,i)=>T(s,ix,cy0+40+i*20,10.5,'#5a3e2a','left',0));
 }
 const imgCache2={}; function nodeImg2(url){ if(!imgCache2[url]){ const i=new Image(); i.src=url; imgCache2[url]=i; } return imgCache2[url]; }
@@ -226,12 +241,12 @@ function villageTap(p){
   for(const r of V.rects) if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){ sfx.click(); openBuilding(r.id); return; }
   if(p.y>206&&p.y<340){ sfx.click(); openBuilding('board'); }
 }
-function boardWrap(title,inner){ return '<div class="board paper"><div class="plank wood">'+title+'</div>'+inner+'<button class="big" id="bClose">닫기</button></div>'; }
+function boardWrap(title,inner){ return '<div class="board paper"><div class="plank wood">'+title+'</div><div class="boardIn">'+inner+'</div><button class="big" id="bClose">닫기</button></div>'; }
 function openBuilding(id){
   const b=BUILDS.find(q=>q.id===id);
   if(b.cost&&!built(id)){
-    const lock=b.need&&townLv()<b.need, can=!lock&&save.bank>=b.cost;
-    showOv(boardWrap(b.name+' 부지','<p style="text-align:center;font-size:14px">'+b.desc+'</p><p style="text-align:center"><b>건설 비용 $'+b.cost+'</b> (금고 $'+Math.floor(save.bank)+') · 지으면 마을 번영 +30</p><button class="big'+(can?'':' dis')+'" id="doBuild">'+(lock?'마을 Lv'+b.need+'이 되면 지을 수 있어요':(can?'짓기!':'돈이 부족해요'))+'</button>'),'center');
+    const jl=jOn()&&jLv()<jBldNeed(id), lock=jl||(b.need&&townLv()<b.need), can=!lock&&save.bank>=b.cost;
+    showOv(boardWrap(b.name+' 부지','<p style="text-align:center;font-size:14px">'+b.desc+'</p><p style="text-align:center"><b>건설 비용 $'+b.cost+'</b> (금고 $'+Math.floor(save.bank)+') · 지으면 마을 번영 +30</p><button class="big'+(can?'':' dis')+'" id="doBuild">'+(lock?(jl?'내 레벨 Lv'+jBldNeed(id)+'에 지을 수 있어요':'마을 Lv'+b.need+'이 되면 지을 수 있어요'):(can?'짓기!':'돈이 부족해요'))+'</button>'),'center');
     $('doBuild').onclick=()=>{ if(!can) return; save.bank-=b.cost; save.build[id]=true; persist(); stProsper(30); sfx.build(); V.justBuilt=id; V.jbT=3; hideOv(); V.bounties=V.bounties; refreshVillagePanel(); stFlushPend(); };
     $('bClose').onclick=()=>{ sfx.click(); hideOv(); }; return;
   }
@@ -239,8 +254,9 @@ function openBuilding(id){
   if(id==='board'){
     html='<p class="mini" style="text-align:center">★ 황야 · ★★ 협곡 · ★★★ 광산 (각 3스테이지) · ★★★★ 전설 (9스테이지) · 처음 생포하면 전리품 · 생포한 현상범은 70%</p><div class="cards">';
     V.bounties.forEach((bn,i)=>{ html+='<button class="cd'+(V.sel===i?' on':'')+'" data-bn="'+i+'"><img src="'+posterImg(bn,92,130)+'" style="width:62px;height:88px"><div><b>'+'★'.repeat(bn.stars)+' '+bn.label+' · '+bn.name+'</b><span>'+BT[bn.t].area+' · 적 체력 ×'+bn.hp+' · 수 ×'+bn.cnt+'<br>두목 체력 ×'+bn.boss+(bn.elite?' · 정예 '+Math.round(bn.elite*100)+'%':'')+(BT[bn.t].cards?' · 시작 카드 '+BT[bn.t].cards+'장':'')+(bn.trait?'<br><b style="color:#a0503c">'+TRAITS[bn.trait].n+'</b>: '+TRAITS[bn.trait].d:'')+'</span><i>현상금 $'+bn.reward+(bn.repeat?' · 재수배':'')+'</i>'+(bn.loot.length?'<div style="display:flex;gap:3px;align-items:center;margin-top:2px"><span class="mini">전리품</span>'+bn.loot.map(id=>'<img src="'+wIconLock(id)+'" style="width:24px;height:24px" title="처음 생포하면 해금">').join('')+'</div>':'')+'</div></button>'; });
-    for(const t of [2,3,4]) if(!tierOpen(t)) html+='<div class="cd" style="opacity:.55;cursor:default"><img src="'+iconFor('lock')+'" style="width:48px"><div><b>'+'★'.repeat(t)+' '+BT[t].label+'</b><span>'+BT[t].area+'<br>열리는 조건: '+tierLockMsg(t)+'</span></div></div>';
-    html+='</div>';
+    if(jOn()&&!V.bounties.length) html+='<div class="cd" style="cursor:default"><img src="'+iconFor('lock')+'" style="width:48px"><div><b>다시 수배할 현상범이 없어요</b><span>첫 수배는 길 지도에서 시작해요 · 잡은 현상범은 여기서 다시 잡을 수 있어요</span></div></div>';
+    for(const t of [2,3,4]) if(!jOn()&&!tierOpen(t)) html+='<div class="cd" style="opacity:.55;cursor:default"><img src="'+iconFor('lock')+'" style="width:48px"><div><b>'+'★'.repeat(t)+' '+BT[t].label+'</b><span>'+BT[t].area+'<br>열리는 조건: '+tierLockMsg(t)+'</span></div></div>';
+    html+='</div>'+(jOn()&&V.bounties.length?'<button class="big" id="bnGo" style="margin-top:6px">고른 수배로 출발 (재수배)</button>':'');
   } else if(id==='gunshop'){
     html=armoryHtml();
   } else if(id==='store'){
@@ -280,14 +296,15 @@ function openBuilding(id){
   ov.querySelectorAll('[data-craft]').forEach(el=>el.onclick=()=>{ const g=GUNS[el.dataset.craft]; if(save.bank<g.craft) return; save.bank-=g.craft; stUnlock(g.id,'smith'); persist(); sfx.build(); openBuilding('smith'); });
   ov.querySelectorAll('[data-smith]').forEach(el=>el.onclick=()=>{ const g=el.dataset.smith, lv=gunLv(g); if(lv>=smithCap()||save.bank<SMITH_COST[lv]) return; save.bank-=SMITH_COST[lv]; save.gunLv[g]=lv+1; persist(); sfx.coin(); openBuilding('smith'); });
   ov.querySelectorAll('[data-drink]').forEach(el=>el.onclick=()=>{ save.drink=el.dataset.drink; persist(); sfx.click(); openBuilding('saloon'); });
+  const bg=$('bnGo'); if(bg){ const inn=bg.closest('.boardIn'), cl=$('bClose'); if(inn&&cl) inn.parentNode.insertBefore(bg,cl); bg.onclick=()=>{ audioInit(); sfx.click(); startRun(); }; }
   const du=$('depUp'); if(du) du.onclick=()=>{ const lv=save.deputy, c=DEPUTY_COST[lv+1]; if(lv>=3||save.bank<c) return; save.bank-=c; save.deputy=lv+1; persist(); sfx.win(); openBuilding('sheriff'); };
 }
 
 /* =================== 한 판 시작 / 진행 =================== */
-function startRun(){
-  if(!V.bounties||!V.bounties.length) V.bounties=makeBounties(); V.sel=clamp(V.sel|0,0,V.bounties.length-1);
-  const bn=V.bounties[V.sel], cw=stCarryOk(save.story.carry)?save.story.carry:'revolver', base=stCarryBase(cw), bt=BT[bn.t]||BT[1];
-  R={bounty:bn,gun:base,carrySp:GUNS[cw]?null:cw,first:bt.first,last:bt.last,stage:bt.first,coins:0,hp:0,cards:{},cardsTotal:0,drink:built('saloon')?save.drink:'',kills:0,bossKills:0,coinTotal:0,hits:0,gunname:wName(cw),lastStand:false,caveReg:{},cave:null,caveOffer:null};
+function startRun(post){
+  if(!post){ if(!V.bounties||!V.bounties.length) V.bounties=makeBounties(); if(!V.bounties.length) return; V.sel=clamp(V.sel|0,0,V.bounties.length-1); }
+  const bn=post||V.bounties[V.sel], cw=stCarryOk(save.story.carry)?save.story.carry:'revolver', base=stCarryBase(cw), bt=BT[bn.t]||BT[1];
+  R={bounty:bn,gun:base,carrySp:GUNS[cw]?null:cw,first:bt.first,last:bt.last,stage:bt.first,coins:0,hp:0,cards:{},cardsTotal:0,drink:built('saloon')?save.drink:'',kills:0,bossKills:0,coinTotal:0,hits:0,gunname:wName(cw),lastStand:false,caveReg:{},cave:null,caveOffer:null,jIdx:bn.jIdx==null?null:bn.jIdx};
   R.hp=maxHpNow(); save.runs++; persist(); hideOv();
   for(let i=0;i<bt.cards;i++){ const pool=CARDS.filter(c=>cardCount(c.id)<c.max); if(pool.length) pickCard(pick(pool).id); }
   if(R.drink==='milk'){ const c=pick(CARDS); pickCard(c.id); }
@@ -424,7 +441,7 @@ function drawDuel(t){
   const zoom=D.st==='ready'&&!D.res?1+Math.min(0.06,D.t*0.03):1;
   ctx.save(); ctx.translate(W/2,y); ctx.scale(zoom,zoom); ctx.translate(-W/2,-y);
   const hero={x:hxp,y,aim:0,dx:0,dy:0,roll:0,inv:0,hurt:0,blink:1,recoil:D.res==='win'?Math.max(0,1-D.t*5):0};
-  ctx.save(); ctx.translate(hxp,y); ctx.scale(1.5,1.5); ctx.translate(-hxp,-y); drawHero(hero,t,{gun:R.gun,ch:myCh()}); ctx.restore();
+  ctx.save(); ctx.translate(hxp,y); ctx.scale(1.5,1.5); ctx.translate(-hxp,-y); drawHero(hero,t,{gun:R.gun,ch:jHeroCh()}); ctx.restore();
   if(D.res==='win'){ ctx.save(); ctx.translate(ox,y-Math.sin(Math.min(1,D.t*3)*3)*14); ctx.rotate(Math.min(1,D.t*3)*0.9); drawOutlaw(0,0,1.5,R.bounty.col,{eyesClosed:true}); ctx.restore(); if(D.t<0.2){ ctx.strokeStyle='rgba(255,250,200,'+(1-D.t*5)+')'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(hxp+30,y-4); ctx.lineTo(ox-20,y-10); ctx.stroke(); } }
   else drawOutlaw(ox,y,1.5,R.bounty.col);
   if(D.st==='go'||(D.res&&D.res!=='win')){ ctx.save(); ctx.translate(ox-12,y+8); ctx.scale(-1.4,1.4); gunSprite('revolver'); ctx.restore(); }
@@ -446,18 +463,19 @@ function toResult(win){
   const keepR=Math.min(0.9,0.5+0.1*perm('coin'));
   const keep=win?Math.floor(R.coins+R.bounty.reward):Math.floor(R.coins*keepR);
   save.bank+=keep; if(win) save.clears++; persist();
-  const cap=win?stCapture(R.bounty):null, nSt=(R.last-R.first+1)||9, nBoss=Math.round(nSt/3);
+  const cap=win?stCapture(R.bounty):null, jr=win?jOnWin(R.bounty,cap):null, jm=jOn(), nSt=(R.last-R.first+1)||9, nBoss=Math.round(nSt/3);
   const S=STAGES[Math.min(R.stage,8)];
   const cardsHtml=Object.keys(R.cards).map(id=>{ const c=CARDS.find(q=>q.id===id); return '<span class="tag" style="background:'+TAGS[c.tag].col+'">'+c.name+(R.cards[id]>1?'×'+R.cards[id]:'')+'</span>'; }).join('')||'없음';
   const syns=Object.keys(TAGS).filter(t=>syn(t)).map(t=>'★'+TAGS[t].syn).join(', ')||'없음';
   showOv('<div class="card paper"><div class="logo" style="font-size:32px">'+(win?'<b>CLEAR!</b>':'GAME OVER')+'</div><h2 style="margin-top:6px">'+(win?R.bounty.name+' 생포 성공!':'쓰러졌어…')+'</h2>'+
     '<p>'+(win?'현상금 +$'+R.bounty.reward+'! · 마을 번영 +'+cap.pros+(cap.rival?' · 대결 라이벌 해금: '+cap.rival:''):REGIONS[S.r].name+' '+(S.k==='boss'?'두목전':S.n+'구역')+'에서 쓰러졌어요 (손해 없음 · 다시 도전!)')+'</p>'+
     (cap&&cap.got.length?'<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin:2px 0"><b style="color:#7a3b1c">새 무기 해금!</b>'+cap.got.map(id=>'<span style="display:flex;align-items:center;gap:3px"><img src="'+wIcon(id)+'" style="width:40px;height:40px"><b>'+wName(id)+'</b></span>').join('')+'</div>':'')+
-    '<p>처치 '+(R.kills||0)+' · 두목 '+(R.bossKills||0)+'/'+nBoss+' · 진행 '+(win?nSt:R.stage-R.first)+'/'+nSt+'</p>'+
+    jResHtml(jr)+'<p>처치 '+(R.kills||0)+' · 두목 '+(R.bossKills||0)+'/'+nBoss+' · 진행 '+(win?nSt:R.stage-R.first)+'/'+nSt+'</p>'+
     '<p class="stat"><b>금고에 +$'+keep+'</b> (현재 $'+Math.floor(save.bank)+')'+(win?'':'<br><span class="mini">코인의 '+Math.round(keepR*100)+'%를 챙겼어요</span>')+'</p>'+
     '<p class="mini">총: '+R.gunname+' · 시너지: '+syns+'</p><div style="margin:4px 0">'+cardsHtml+'</div>'+
-    '<button class="big" id="toVil">마을로 돌아가기</button></div>','center');
+    (jm?'<div class="row"><button class="big" id="toJ" style="flex:1.5;margin:0">'+(win?'길 지도로 →':'길 지도로 (다시 도전)')+'</button><button class="big sm" id="toVil" style="flex:1;margin:0">마을로</button></div>':'<button class="big" id="toVil">마을로 돌아가기</button>')+'</div>','center');
   $('toVil').onclick=()=>{ sfx.click(); toVillage(); };
+  const tj=$('toJ'); if(tj) tj.onclick=()=>{ sfx.click(); toJourney(); };
 }
 
 /* =================== 입력 (멀티터치 · 마우스 · 키보드) =================== */
@@ -465,10 +483,14 @@ function pt(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.lef
 const ptype=ev=>ev.pointerType==='mouse'?'mouse':'touch';
 cv.addEventListener('pointerdown',ev=>{ ev.preventDefault(); audioInit(); try{cv.setPointerCapture(ev.pointerId);}catch(e){} const p=pt(ev);
   if(SC==='battle'||SC==='vs'||SC==='tm'){ ctDown(ev.pointerId,p.x,p.y,ptype(ev),ev.button); return; }
+  if(SC==='journey'){ jDown(p); return; }
   if(SC==='village') villageTap(p); else if(SC==='map') mapTap(p); else if(SC==='duel') duelShoot();
 });
-cv.addEventListener('pointermove',ev=>{ const p=pt(ev); ctMoveEv(ev.pointerId,p.x,p.y,ptype(ev)); });
+cv.addEventListener('pointermove',ev=>{ const p=pt(ev); if(SC==='journey'){ jMove(p); return; } ctMoveEv(ev.pointerId,p.x,p.y,ptype(ev)); });
+cv.addEventListener('wheel',ev=>{ if(SC!=='journey') return; ev.preventDefault(); J.cx=clamp(J.cx+(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?ev.deltaX:ev.deltaY),0,Math.max(0,J_WW()-W)); },{passive:false});
 function pup(ev){
+  if(SC==='journey'){ jUp(pt(ev)); return; }
+  if(CT.mv&&CT.mv.id===ev.pointerId&&ptype(ev)==='mouse'){ CT.mv=null; for(const k of Object.keys(CT.pressed)) if(CT.pressed[k]===ev.pointerId) delete CT.pressed[k]; if(CT.dyn&&CT.dyn.id===ev.pointerId) throwDyn(); return; }
   if(ptype(ev)==='mouse'){ if(ev.button===2){ if(CT.dyn&&CT.dyn.src==='mouse') throwDyn(); } else { if(CT.mouse.down) releaseAim('mouse',ev.pointerId); CT.mouse.down=false; CT.mouse.id=null; for(const k of Object.keys(CT.pressed)) if(CT.pressed[k]===ev.pointerId) delete CT.pressed[k]; if(CT.dyn&&CT.dyn.src==='btn'&&CT.dyn.id===ev.pointerId) throwDyn(); } return; }
   ctUp(ev.pointerId);
 }
@@ -483,15 +505,15 @@ window.addEventListener('keydown',e=>{ keys[e.key]=true;
   if((e.key==='r'||e.key==='R')&&inPlay()&&!e.repeat) actReload();
   if((e.key==='f'||e.key==='F')&&inPlay()&&!e.repeat) actPunch();
   if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&inPlay()&&!CT.dyn&&!e.repeat) CT.dyn={id:'key',src:'key'};
-  if(e.key==='p'||e.key==='P'||e.key==='Escape') togglePause(); if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault(); });
+  if(e.key==='Escape'||e.key==='p'||e.key==='P'){ const close=$('bClose')||$('toJ')||$('unOk')||$('cvOut')||$('lvOk')||$('cvSkip')||$('pwaClose'); if(e.key==='Escape'&&ov.classList.contains('show')&&close){ e.preventDefault(); close.click(); } else togglePause(); } if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault(); });
 window.addEventListener('keyup',e=>{ keys[e.key]=false; if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&CT.dyn&&CT.dyn.id==='key') throwDyn(); });
 window.addEventListener('blur',()=>{ for(const k of Object.keys(keys)) keys[k]=false; ctReset(); });
 function pauseBoard(){
   const vs=SC==='vs';
   return '<div class="board paper" style="max-width:560px"><div class="plank wood">일시정지</div>'+(vs?'':synBoard())+
-    ctlSets(true)+
+    (story3()?'<p class="mini" style="text-align:center;margin:4px 0">3버튼 조작: 왼쪽 끌기 = 이동 · 구르기 · 폭탄 · 총과 장전은 자동 (설정에서 고급 조작)</p>':ctlSets(true))+
     '<div class="set"><span>조준 보정</span>'+assistChips()+'</div>'+
-    '<div class="row"><button class="big" id="resumeB" style="flex:1.4">계속하기</button><button class="big sm" id="quitB" style="flex:1">'+(vs?'기권하고 나가기':'포기하고 마을로')+'</button></div></div>';
+    '<div class="row"><button class="big" id="resumeB" style="flex:1.4">계속하기</button><button class="big sm" id="quitB" style="flex:1">'+(vs?'기권하고 나가기':(jOn()?'포기하고 길 지도로':'포기하고 마을로'))+'</button></div></div>';
 }
 function togglePause(){
   if(SC==='tm'&&TM){ tmPauseMenu(); return; }
@@ -499,7 +521,7 @@ function togglePause(){
   const inB=SC==='battle'&&B&&!B.ended, inV=SC==='vs'&&VS&&(VS.phase==='fight'||VS.phase==='intro'); if(!inB&&!inV) return;
   paused=!paused; $('pauseB').textContent=paused?'▶':'II'; ctReset();
   if(paused){ const draw=()=>{ showOv(pauseBoard(),'center'); bindCtl(draw); bindAssist(draw); $('resumeB').onclick=togglePause;
-      $('quitB').onclick=()=>{ paused=false; $('pauseB').textContent='II'; if(inV){ vsQuit(); } else { B.note='dead'; toResult(false); } }; }; draw(); }
+      $('quitB').onclick=()=>{ paused=false; $('pauseB').textContent='II'; if(inV){ vsQuit(); } else if(R&&R.jSide){ paused=false; B=null; jCaveDone(false); } else { B.note='dead'; toResult(false); } }; }; draw(); }
   else hideOv();
 }
 function syncAudioBtns(){ $('fxB').className=save.lowfx?'off':''; $('fxB').title=save.lowfx?'효과 줄임 (눌러서 켜기)':'효과 켜짐 (눌러서 줄이기)'; $('musB').className=save.music?'':'off'; $('sndB').className=save.sound?'':'off'; if(musBus) musBus.gain.value=save.music?0.28:0; if(sfxBus) sfxBus.gain.value=save.sound?1:0; }
@@ -540,6 +562,7 @@ function frame(now){
     else if(SC==='vs'&&VS) drawVS(gT);
     else if(SC==='tm'&&TM) drawTM(gT);
     else if(SC==='village') drawVillage(gT);
+    else if(SC==='journey') drawJourney(gT);
     else if(SC==='map') drawMap(gT);
     else if(SC==='duel'&&D) drawDuel(gT);
     else if(SC==='shop'||SC==='camp'||SC==='cards'||SC==='result') drawMap2(gT);

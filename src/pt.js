@@ -1,7 +1,7 @@
 /* =================== v13: 대전 (1대1 ~ 3대3 한 모드) · v10: 3대3 친구 대전 (중계 서버 없음 · 방장 중심 별 모양 P2P) ===================
    방장 1명이 판정(시뮬레이션)을 맡고 친구 최대 5명이 방장에게 직접 연결해요. 빈 자리는 AI 봇.
    1:1 친구 대전(NET)과는 완전히 따로 동작해요. */
-const TM_PREFIX='hillngun-v14t-', TM_V=14, TM_SNAP=0.05, TM_IN=1/30;
+const TM_PREFIX='hillngun-v15t-', TM_V=15, TM_SNAP=0.05, TM_IN=1/30;
 const TEAMS=[
   {name:'보안관단',short:'보안관',col:'#ffc93c',ink:'#7a5208',soft:'rgba(255,201,60,.28)',hats:['#d9a84a','#c98f3a','#e6b860'],pon:['#ffe08a','#f6d27a','#ffe9a8']},
   {name:'무법자단',short:'무법자',col:'#b48cff',ink:'#4a2f8f',soft:'rgba(180,140,255,.28)',hats:['#6f52b8','#5a4496','#8468cc'],pon:['#c9b0ff','#b7a0f0','#d8c6ff']}];
@@ -794,13 +794,13 @@ function showTmMenu(msg){
   const pre=(netParam('room3')||'').toUpperCase().slice(0,6);
   showOv('<div class="board paper" style="max-width:600px"><div class="plank wood">대전</div>'+
     '<p class="mini" style="margin:2px 0 6px;text-align:center">1대1 · 1대2 · 1대3 · 2대2 · 2대3 · 3대3 — 빈 자리는 AI 봇이 채워요<br>친구와 함께라면 방 코드로 연결 (방장 폰이 판정을 맡고, 중계 서버는 없어요)</p>'+
-    '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big" id="tmNew" style="flex:1;margin:0;background:#ffe38a">친구와 · 방 만들기</button></div>'+
+    '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big'+(jGate('room')?'':' dis')+'" id="tmNew" style="flex:1;margin:0;background:#ffe38a">'+(jGate('room')?'친구와 · 방 만들기':'친구방 만들기 · Lv'+J_GATE.room+'에 열려요')+'</button></div>'+
     '<div class="row" style="align-items:center;margin-top:6px"><input id="tmCode" maxlength="6" placeholder="방 코드" value="'+pre+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;font-family:inherit;font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:8px;border-radius:12px;border:3px solid #3b2a2a;background:#fffaf0"><button class="big" id="tmGo" style="flex:0 0 120px;margin:0">참가</button></div>'+
     '<p id="tmSt" class="mini" style="min-height:16px;margin:6px 0 2px;text-align:center;color:'+(msg?'#b0402a':'inherit')+'">'+(msg||'')+'</p>'+
     '<p class="mini" style="margin:0 0 4px;text-align:center">연결 중개: '+netSigLabel()+'</p>'+
     '<button class="big sm" id="tmBack" style="max-width:220px">← 뒤로</button></div>','center');
   $('tmSolo').onclick=()=>{ audioInit(); sfx.click(); tmCreate(true); };
-  $('tmNew').onclick=()=>{ audioInit(); sfx.click(); tmCreate(); };
+  $('tmNew').onclick=()=>{ audioInit(); sfx.click(); if(!jGate('room')){ tmUi('친구방 만들기는 Lv'+J_GATE.room+'에 열려요 · 친구 방 코드로 참가는 지금도 돼요'); return; } tmCreate(); };
   const go=()=>{ audioInit(); sfx.click(); tmJoin($('tmCode').value); };
   $('tmGo').onclick=go; $('tmCode').onkeydown=e=>{ if(e.key==='Enter') go(); e.stopPropagation(); }; $('tmCode').onkeyup=e=>e.stopPropagation();
   $('tmBack').onclick=()=>{ sfx.click(); tmQuit(); showModes(); };
@@ -882,7 +882,7 @@ function tmShowResult(){
     h+='</div>'; }
   h+='</div><p class="mini" id="tmSt" style="text-align:center;margin:6px 0 2px">'+R0.rounds+'라운드 진행 · 모든 기기에 같은 결과가 표시돼요</p>'+
     '<div class="row"><button class="big" id="tmAgain" style="flex:1.4;margin:0">'+(TNET.role==='host'?'로비로 (다시 하기)':'로비로')+'</button><button class="big sm" id="tmOut" style="flex:1;margin:0">나가기</button></div></div>';
-  showOv(h,'center'); if(!TM.saved){ TM.saved=1; if(won) save.tmW=(save.tmW||0)+1; else if(!draw) save.tmL=(save.tmL||0)+1; persist(); }
+  showOv(h,'center'); if(!TM.saved){ TM.saved=1; if(won) save.tmW=(save.tmW||0)+1; else if(!draw) save.tmL=(save.tmL||0)+1; TM.jxp=jOn()?jVsXp(won):0; persist(); } if(TM.jxp){ const e=$('tmSt'); if(e) e.textContent+=' · 내 경험치 +'+TM.jxp; }
   $('tmAgain').onclick=()=>{ sfx.click(); TM=null; if(TNET.role==='host'){ TNET.st='lobby'; tmLobbySync(); showTmLobby(); } else if(TNET.slots) showTmLobby(); else showTmMenu(); };
   $('tmOut').onclick=()=>{ sfx.click(); tmQuit(); showTmMenu(); };
 }

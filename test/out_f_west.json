@@ -1,0 +1,145 @@
+{
+ "mode": "bridge",
+ "opts": {
+  "delay": 60,
+  "jitter": 40,
+  "map": "arena",
+  "fmt": 3,
+  "limit": 25,
+  "shots": "",
+  "gunH": "revolver",
+  "gunG": "lever",
+  "perkH": "none",
+  "perkG": "fast",
+  "maxSec": 180,
+  "dropAt": 0,
+  "dropFor": 0,
+  "label": "f_west",
+  "era": "west"
+ },
+ "durSec": 57,
+ "result": {
+  "hr": {
+   "win": true,
+   "sc": [
+    2,
+    1
+   ],
+   "why": ""
+  },
+  "gr": {
+   "win": false,
+   "sc": [
+    1,
+    2
+   ],
+   "why": ""
+  }
+ },
+ "agree": true,
+ "samples": 266,
+ "ownErr": {
+  "p50": 12.3,
+  "p95": 19.9,
+  "max": 51.9
+ },
+ "oppErr": {
+  "p50": 26.5,
+  "p95": 53.4,
+  "max": 88.9
+ },
+ "guestRecon": {
+  "ping": 171.18377988927944,
+  "jit": 49.2129824344489,
+  "errs": {
+   "p50": 2.3686876485779287,
+   "p95": 6.779343376469525,
+   "max": 18.17376497469685
+  },
+  "snaps": 0,
+  "hashes": 3,
+  "hashBad": 0,
+  "log": [
+   "4338 match start guest"
+  ]
+ },
+ "rounds": [
+  {
+   "rd": 1,
+   "hash": "1qax3yf"
+  },
+  {
+   "rd": 2,
+   "hash": "4uo27o"
+  },
+  {
+   "rd": 3,
+   "hash": "uoe27w"
+  }
+ ],
+ "lost": {
+  "seen": false,
+  "resumed": false
+ },
+ "bw": {
+  "host_tx_Bps": 18765,
+  "host_rx_Bps": 5030,
+  "guest_tx_Bps": 5030,
+  "snapAvgB": 990,
+  "byType": {
+   "r": 274,
+   "s": 1074802,
+   "pi": 1616,
+   "po": 1567,
+   "end": 31
+  },
+  "guestByType": {
+   "i": 285862,
+   "pi": 1567,
+   "po": 1616
+  },
+  "msgs": {
+   "host_tx": 1086,
+   "guest_tx": 1822
+  }
+ },
+ "errs": {
+  "host": [],
+  "guest": []
+ },
+ "sup": {
+  "hostEra": "west",
+  "guestEra": "west",
+  "hostCr": 1,
+  "guestCr": 1,
+  "match": 37,
+  "mism": 0,
+  "guestGama": 0,
+  "hostGama": 0,
+  "fired": {
+   "bomb": 4,
+   "whip": 2,
+   "lasso": 2,
+   "rocket": 2,
+   "bow": 5,
+   "nade": 2,
+   "shock": 2,
+   "flash": 5,
+   "mark": 5,
+   "match": 2,
+   "singi": 3,
+   "shoe": 6,
+   "lmg": 27,
+   "fold": 3,
+   "carbine": 2,
+   "spear": 1,
+   "saber": 1
+  },
+  "stat": {
+   "start": 1,
+   "era": "west",
+   "id": "buffalo",
+   "land": 1
+  }
+ }
+}

@@ -2,7 +2,7 @@
 //  로비에서 자리 고르기 · 인원 바꾸면 도전자 자리 이동 · 시작 → 끝까지 → 두 화면 결과/체력/맵 일치
 // 사용: node versus_net.js [sizes e.g. 1v1,1v2,3v3] [shotsDir]
 const puppeteer=require('puppeteer-core'); const fs=require('fs');
-const BASE=process.env.HNG||'file:///workspace/healngun-western-demo/v14/index.html';
+const BASE=process.env.HNG||'file:///workspace/healngun-western-demo/v15/index.html';
 const SIZES=(process.argv[2]||'1v1,1v2,1v3,2v2,2v3,3v3,2v1,3v1,3v2').split(',').map(s=>s.split('v').map(Number));
 const SH=process.argv[3]||'../shots/versus'; fs.mkdirSync(SH,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));

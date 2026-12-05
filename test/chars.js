@@ -1,7 +1,7 @@
 // v12 캐릭터 테스트: 로스터 11명 · 선택 화면 · 저장 · 대결 적용 · 친구 대전 1:1 동기화 · 3대3 동기화(봇 랜덤) · 스크린샷 → shots/chars/
 const puppeteer=require('puppeteer-core'); const fs=require('fs');
-const BASE='file:///workspace/healngun-western-demo/v14/index.html';
-const OUT='/workspace/healngun-western-demo/v14/shots/chars/'; fs.mkdirSync(OUT,{recursive:true});
+const BASE='file:///workspace/healngun-western-demo/v15/index.html';
+const OUT='/workspace/healngun-western-demo/v15/shots/chars/'; fs.mkdirSync(OUT,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0, fail=0; const ok=(n,c,d)=>{ if(c) pass++; else fail++; console.log((c?'PASS ':'FAIL ')+n+(d!==undefined?' · '+JSON.stringify(d):'')); };
 const ARGS=['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'];
@@ -42,7 +42,7 @@ const IDS=['hero','jwi','sam','ruby','hat','gugu','dutum','narae','mul','hosun',
   const saved=await A.pg.evaluate(()=>JSON.parse(localStorage.getItem('hillNGunWestern.v3')).ch);
   ok('고른 캐릭터가 localStorage 에 저장',saved==='hosun',saved);
   await A.pg.reload(); await W(900);
-  ok('새로고침 뒤에도 유지',await A.pg.evaluate(()=>window.__ch.myCh())==='hosun');
+  { const v=await A.pg.evaluate(()=>[window.__ch.myCh(),JSON.parse(localStorage.getItem('hillNGunWestern.v3')).ch]); ok('새로고침 뒤에도 유지',v[0]==='hosun',v); }
   // 대결 선택 화면 → 시작
   await A.pg.evaluate(()=>window.__cg.showVsSelect()); await W(400);
   ok('대결 화면에 캐릭터 줄 11개',await A.pg.evaluate(()=>document.querySelectorAll('[data-vc]').length)===11);
