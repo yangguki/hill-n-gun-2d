@@ -1,0 +1,142 @@
+{
+ "mode": "bridge",
+ "opts": {
+  "delay": 60,
+  "jitter": 40,
+  "map": "tall",
+  "fmt": 3,
+  "limit": 25,
+  "shots": "",
+  "gunH": "revolver",
+  "gunG": "lever",
+  "perkH": "none",
+  "perkG": "fast",
+  "maxSec": 180,
+  "dropAt": 0,
+  "dropFor": 0,
+  "label": "v12_joseon",
+  "era": "joseon"
+ },
+ "durSec": 47,
+ "result": {
+  "hr": {
+   "win": true,
+   "sc": [
+    2,
+    1
+   ],
+   "why": ""
+  },
+  "gr": {
+   "win": false,
+   "sc": [
+    1,
+    2
+   ],
+   "why": ""
+  }
+ },
+ "agree": true,
+ "samples": 152,
+ "ownErr": {
+  "p50": 16.3,
+  "p95": 31.1,
+  "max": 53.3
+ },
+ "oppErr": {
+  "p50": 27.3,
+  "p95": 44.4,
+  "max": 79
+ },
+ "guestRecon": {
+  "ping": 177.8612528015342,
+  "jit": 48.69821726074665,
+  "errs": {
+   "p50": 2.397868704171032,
+   "p95": 9.978745543132472,
+   "max": 21.082931484971372
+  },
+  "snaps": 0,
+  "hashes": 3,
+  "hashBad": 0,
+  "log": [
+   "4658 match start guest"
+  ]
+ },
+ "rounds": [
+  {
+   "rd": 1,
+   "hash": "wfki7y"
+  },
+  {
+   "rd": 2,
+   "hash": "xif83f"
+  },
+  {
+   "rd": 3,
+   "hash": "1vhxzoj"
+  }
+ ],
+ "lost": {
+  "seen": false,
+  "resumed": false
+ },
+ "bw": {
+  "host_tx_Bps": 16970,
+  "host_rx_Bps": 4982,
+  "guest_tx_Bps": 4981,
+  "snapAvgB": 943,
+  "byType": {
+   "r": 271,
+   "s": 787474,
+   "po": 1303,
+   "pi": 1233,
+   "end": 31
+  },
+  "guestByType": {
+   "i": 229447,
+   "pi": 1271,
+   "po": 1233
+  },
+  "msgs": {
+   "host_tx": 835,
+   "guest_tx": 1479
+  }
+ },
+ "errs": {
+  "host": [],
+  "guest": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": "joseon",
+  "hostCr": 1,
+  "guestCr": 1,
+  "match": 16,
+  "mism": 0,
+  "guestGama": 0,
+  "hostGama": 0,
+  "fired": {
+   "bomb": 2,
+   "whip": 3,
+   "lasso": 2,
+   "rocket": 2,
+   "nade": 4,
+   "bow": 2,
+   "shock": 5,
+   "match": 1,
+   "carbine": 9,
+   "coach": 3,
+   "singi": 2,
+   "flash": 1,
+   "shoe": 2,
+   "mark": 1
+  },
+  "stat": {
+   "start": 1,
+   "era": "joseon",
+   "id": "match",
+   "land": 1
+  }
+ }
+}

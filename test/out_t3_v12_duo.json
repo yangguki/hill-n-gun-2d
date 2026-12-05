@@ -1,0 +1,166 @@
+{
+ "mode": "duo",
+ "opts": {
+  "delay": 40,
+  "jitter": 30,
+  "limit": 35,
+  "map": "plaza3",
+  "shots": "",
+  "maxSec": 300,
+  "drop": false,
+  "label": "v12_duo",
+  "era": "joseon"
+ },
+ "peers": 2,
+ "durSec": 77.5,
+ "result": {
+  "win": 0,
+  "sc": [
+   2,
+   0
+  ],
+  "rounds": 2,
+  "st": [
+   {
+    "dmg": 271,
+    "ko": 1
+   },
+   {
+    "dmg": 257,
+    "ko": 2
+   },
+   {
+    "dmg": 196,
+    "ko": 3
+   },
+   {
+    "dmg": 126,
+    "ko": 0
+   },
+   {
+    "dmg": 25,
+    "ko": 0
+   },
+   {
+    "dmg": 115,
+    "ko": 0
+   }
+  ]
+ },
+ "resultsMatch": true,
+ "hostUpKBs": 10.03,
+ "hostDownKBs": 2.94,
+ "perGuestUpKBs": [
+  {
+   "slot": 3,
+   "KBs": 10.03
+  }
+ ],
+ "guestUpKBs": [
+  2.94
+ ],
+ "snapAvgB": 651,
+ "snapP95B": 1167,
+ "naiveAvgB": 2172,
+ "hostFrameMs": {
+  "n": 1771,
+  "avg": 0.792,
+  "p50": 0.4,
+  "p95": 3.1,
+  "p99": 7.3,
+  "max": 19.5
+ },
+ "ownPredErrPx": {
+  "n": 588,
+  "p50": 3.3,
+  "p95": 20.4
+ },
+ "viewVsHostPx": {
+  "own": {
+   "n": 130,
+   "p50": 15.3,
+   "p95": 53.6
+  },
+  "others": {
+   "n": 881,
+   "p50": 19.2,
+   "p95": 31.6
+  }
+ },
+ "hashBad": [
+  0
+ ],
+ "relayed": 3371,
+ "dropped": 0,
+ "drop": null,
+ "roundLog": [
+  {
+   "round": 1,
+   "win": 0,
+   "t": 20.5,
+   "msg": ""
+  },
+  {
+   "round": 2,
+   "win": 0,
+   "t": 33.1,
+   "msg": ""
+  }
+ ],
+ "consoleErrors": 0,
+ "errs": {
+  "H": [],
+  "G1": []
+ },
+ "sup": {
+  "hostEra": "joseon",
+  "guestEra": {
+   "G1": "joseon"
+  },
+  "hostCr": 1,
+  "guestCr": {
+   "G1": 1
+  },
+  "match": 28,
+  "mism": 0,
+  "rockMism": 2,
+  "rockMatch": 155,
+  "loot0": 2,
+  "drops": 4,
+  "guestDrops": 4,
+  "gama": 1,
+  "sp": {},
+  "fired": {
+   "bow": 15,
+   "lasso": 7,
+   "bomb": 2,
+   "saber": 1,
+   "spear": 1,
+   "shock": 10,
+   "rocket": 6,
+   "match": 3,
+   "carbine": 14,
+   "singi": 5,
+   "smg": 28,
+   "shoe": 17,
+   "lmg": 17,
+   "pistol": 5,
+   "silence": 50,
+   "buffalo": 9,
+   "bolt": 6,
+   "derri": 5,
+   "whip": 4,
+   "mark": 7,
+   "flash": 2,
+   "coach": 4,
+   "fold": 3
+  },
+  "stat": {
+   "start": 1,
+   "era": "joseon",
+   "id": "match",
+   "gama": 1,
+   "land": 1
+  }
+ }
+}
