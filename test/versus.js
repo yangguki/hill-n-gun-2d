@@ -4,7 +4,7 @@
 //  3) 로비 높이: 390px 화면에서 넘치지 않는지 (혼자 / 온라인 방장, 3대3 포함) + 스크린샷
 // 사용: node versus.js [shotsDir]
 const puppeteer=require('puppeteer-core'); const fs=require('fs');
-const BASE=process.env.HNG||'file:///workspace/healngun-western-demo/v15/index.html';
+const BASE=process.env.HNG||'file:///workspace/healngun-western-demo/v16/index.html';
 const SH=process.argv[2]||'../shots/versus'; fs.mkdirSync(SH,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0; const ok=(c,m,x)=>{ if(c){ pass++; console.log('PASS',m,x!==undefined?'· '+(typeof x==='string'?x:JSON.stringify(x)):''); } else { fail++; console.log('FAIL',m,x!==undefined?'· '+(typeof x==='string'?x:JSON.stringify(x)):''); } };

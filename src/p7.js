@@ -125,7 +125,7 @@ function refreshVillagePanel(){
     {id:'board',label:'현상수배',sub:V.bounties[V.sel]?'★'.repeat(V.bounties[V.sel].stars)+' '+V.bounties[V.sel].label:'재수배',down:()=>{ sfx.click(); openBuilding('board'); }},
     {id:'gun',label:'총포상',sub:wName(save.story.carry),down:()=>{ sfx.click(); openBuilding('gunshop'); }},
     {id:'vs',label:'대결 모드',sub:jGate('vs')?'NPC 1:1':'Lv'+J_GATE.vs+'에 열려요',cls:'roll',down:()=>{ sfx.click(); if(!jGate('vs')){ jLockOv('대결 모드는 Lv'+J_GATE.vs+'에 열려요'); return; } showVsSelect(); }},
-    jOn()?{id:'go',label:'길 지도',sub:'수배의 길로',cls:'go',down:()=>{ sfx.click(); toJourney(); }}:{id:'go',label:'출발!',sub:'금고 $'+Math.floor(save.bank),cls:'go',down:()=>{ sfx.click(); startRun(); }}]);
+    jOn()?{id:'go',label:wOn()?'황야로':'길 지도',sub:wOn()?'넓은 황야 모험':'수배의 길로',cls:'go',down:()=>{ sfx.click(); toJourney(); }}:{id:'go',label:'출발!',sub:'금고 $'+Math.floor(save.bank),cls:'go',down:()=>{ sfx.click(); startRun(); }}]);
   panelRefs.title.el.style.flex='0 0 64px';
 }
 function villageLayout(){ return {sc:1,ox:0,oy:0}; }
@@ -328,10 +328,10 @@ function toCards(){
   SC='cards'; $('mini').style.display='none'; setTip('카드를 한 장 골라요 · 같은 태그를 모으면 시너지!');
   const pool=CARDS.filter(c=>cardCount(c.id)<c.max); const picks=[];
   while(picks.length<3&&pool.length){ let tot=0; const ws=pool.map(c=>{ const w=1+(tagN(c.tag)>0?0.8:0)+(syn(c.tag)?-0.4:0); tot+=w; return w; }); let r=Math.random()*tot, i=0; for(;i<pool.length-1;i++){ r-=ws[i]; if(r<=0) break; } picks.push(pool.splice(i,1)[0]); }
-  let html='<div class="hdr">강화 카드 · 하나를 골라요</div>'+synBoard()+'<div class="cards">';
+  let html='<div class="board paper" style="max-width:720px"><div class="plank wood">강화 카드 · 하나를 골라요</div><div class="boardIn">'+synBoard()+'<div class="cards">';
   for(const c of picks){ const n=cardCount(c.id), tn=tagN(c.tag), need=TAGS[c.tag].n; const willSyn=tn+1>=need&&tn<need;
     html+='<button class="cd" data-card="'+c.id+'"><img src="'+iconFor(c.icon)+'"><div><b>'+c.name+'</b>'+tagChip(c.tag)+'<span>'+c.desc+'</span><i>'+(n?'보유 '+n+' → '+(n+1)+' · ':'NEW · ')+c.tag+' '+Math.min(tn+1,need)+'/'+need+(willSyn?' → ★'+TAGS[c.tag].syn+' 발동!':'')+'</i></div></button>'; }
-  html+='</div>'; showOv(html,'center');
+  html+='</div></div></div>'; showOv(html,'center');
   ov.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{ const had=syn(CARDS.find(c=>c.id===b.dataset.card).tag); pickCard(b.dataset.card); const t=CARDS.find(c=>c.id===b.dataset.card).tag; if(!had&&syn(t)){ sfx.synergy(); M.toast='★ 시너지 발동: '+TAGS[t].syn+'!'; M.toastT=3; } else sfx.card(); hideOv(); toMap(); });
 }
 function pickCard(id){ R.cards[id]=(R.cards[id]||0)+1; R.cardsTotal++; if(id==='vest') R.hp=Math.min(maxHpNow(),R.hp+1); }
@@ -389,27 +389,30 @@ function mapTap(p){ const NL=mapNodes(); for(let i=0;i<NL.length;i++){ const q=m
 function runEvent(id){ $('mini').style.display='none'; if(id==='shop') showShop(); else if(id==='camp') showCamp(); else if(id==='cave') caveIntro(); else startDuel(); }
 
 /* =================== 이벤트: 상점 / 모닥불 =================== */
+function leaveEvent(){ sfx.click(); hideOv(); EV=null; setTip(''); nextBattle(); }
 function showShop(){
   SC='shop'; if(!EV||EV.type!=='shop') EV={type:'shop',bought:{}};
-  setButtons([{id:'leave',label:'마차를 떠난다',cls:'go',down:()=>{ sfx.click(); hideOv(); EV=null; nextBattle(); }}]);
+  setTip(''); // 떠나기는 오버레이 버튼으로 (패널 버튼은 오버레이에 가려져요)
   const rm=1+0.2*STAGES[R.stage].r, pm=shopMul(), P=c=>Math.round(c*rm*pm);
   const topTag=Object.keys(TAGS).sort((a,b)=>tagN(b)-tagN(a))[0];
   const items=[
-    {id:'heal',name:'치유 약초',desc:'체력 +2 회복',cost:P(35),icon:'vest',ok:()=>R.hp<maxHpNow(),fn:()=>{ R.hp=Math.min(maxHpNow(),R.hp+2); }},
+    {id:'heal',name:'치유 약초',desc:'체력 +2 회복',cost:P(35),icon:'herb',ok:()=>R.hp<maxHpNow(),fn:()=>{ R.hp=Math.min(maxHpNow(),R.hp+2); }},
     {id:'card',name:'수상한 카드 팩',desc:'랜덤 강화 카드 1장',cost:P(70),icon:'card',ok:()=>true,fn:()=>{ const pool=CARDS.filter(c=>cardCount(c.id)<c.max); if(pool.length) pickCard(pick(pool).id); }},
     {id:'tag',name:topTag+' 부적',desc:topTag+' 태그 카드 1장 (시너지 모으기)',cost:P(90),icon:CARDS.find(c=>c.tag===topTag).icon,ok:()=>CARDS.some(c=>c.tag===topTag&&cardCount(c.id)<c.max),fn:()=>{ const pool=CARDS.filter(c=>c.tag===topTag&&cardCount(c.id)<c.max); pickCard(pick(pool).id); }},
     {id:'dmg',name:'특제 탄약',desc:'총 피해 +20% (단단한 탄)',cost:P(60),icon:'dmg',ok:()=>cardCount('dmg')<5,fn:()=>pickCard('dmg')}
   ];
-  let html='<div class="board paper"><div class="plank wood">상점 마차</div><div class="mini" style="text-align:center">보유 $'+Math.floor(R.coins)+' · 체력 '+R.hp+'/'+maxHpNow()+(pm<1?' · 할인 중!':'')+'</div><div class="cards">';
+  let html='<div class="board paper" style="max-width:640px"><div class="plank wood">상점 마차</div><div class="boardIn"><div class="mini" style="text-align:center">보유 $'+Math.floor(R.coins)+' · 체력 '+R.hp+'/'+maxHpNow()+(pm<1?' · 할인 중!':'')+'</div><div class="cards">';
   for(const it of items){ const bought=EV.bought[it.id]; const can=!bought&&R.coins>=it.cost&&it.ok(); html+='<button class="cd'+(can?'':' no')+'" data-shop="'+it.id+'"><img src="'+iconFor(it.icon)+'"><div><b>'+it.name+'</b><span>'+it.desc+'</span></div><div class="price">'+(bought?'품절':'$'+it.cost)+'</div></button>'; }
-  html+='</div>'+synBoard()+'</div>'; showOv(html,'center');
+  html+='</div>'+synBoard()+'</div><button class="big" id="bClose">떠나기</button></div>'; showOv(html,'center');
+  $('bClose').onclick=leaveEvent;
   ov.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{ const it=items.find(q=>q.id===b.dataset.shop); if(EV.bought[it.id]||R.coins<it.cost||!it.ok()) return; R.coins-=it.cost; EV.bought[it.id]=1; it.fn(); sfx.coin(); showShop(); });
 }
 function showCamp(){
-  SC='camp'; setTip('모닥불 앞에서 한숨 돌려요');
-  showOv('<div class="board paper"><div class="plank wood">모닥불</div><div style="text-align:center"><img src="'+iconFor('camp')+'" style="width:76px"><p>따뜻한 불 앞에서 잠깐 쉬어가요. 체력 '+R.hp+'/'+maxHpNow()+'</p></div><div class="cards"><button class="cd" id="campRest"><img src="'+iconFor('vest')+'"><div><b>푹 쉬기</b><span>체력 3칸 회복</span></div></button><button class="cd" id="campGun"><img src="'+iconFor('dmg')+'"><div><b>총 손질</b><span>총 피해 +20% (단단한 탄)</span></div></button></div></div>','center');
+  SC='camp'; setTip('');
+  showOv('<div class="board paper" style="max-width:560px"><div class="plank wood">모닥불</div><div class="boardIn"><div style="text-align:center"><img src="'+iconFor('camp')+'" style="width:76px"><p>따뜻한 불 앞에서 잠깐 쉬어가요. 체력 '+R.hp+'/'+maxHpNow()+'</p></div><div class="cards"><button class="cd" id="campRest"><img src="'+iconFor('herb')+'"><div><b>푹 쉬기</b><span>체력 3칸 회복</span></div></button><button class="cd" id="campGun"><img src="'+iconFor('dmg')+'"><div><b>총 손질</b><span>총 피해 +20% (단단한 탄)</span></div></button></div></div><button class="big" id="bClose">떠나기</button></div>','center');
   $('campRest').onclick=()=>{ R.hp=Math.min(maxHpNow(),R.hp+3); sfx.win(); hideOv(); nextBattle(); };
   $('campGun').onclick=()=>{ pickCard('dmg'); sfx.win(); hideOv(); nextBattle(); };
+  $('bClose').onclick=leaveEvent;
 }
 
 /* =================== 이벤트: 결투 =================== */
@@ -473,7 +476,7 @@ function toResult(win){
     jResHtml(jr)+'<p>처치 '+(R.kills||0)+' · 두목 '+(R.bossKills||0)+'/'+nBoss+' · 진행 '+(win?nSt:R.stage-R.first)+'/'+nSt+'</p>'+
     '<p class="stat"><b>금고에 +$'+keep+'</b> (현재 $'+Math.floor(save.bank)+')'+(win?'':'<br><span class="mini">코인의 '+Math.round(keepR*100)+'%를 챙겼어요</span>')+'</p>'+
     '<p class="mini">총: '+R.gunname+' · 시너지: '+syns+'</p><div style="margin:4px 0">'+cardsHtml+'</div>'+
-    (jm?'<div class="row"><button class="big" id="toJ" style="flex:1.5;margin:0">'+(win?'길 지도로 →':'길 지도로 (다시 도전)')+'</button><button class="big sm" id="toVil" style="flex:1;margin:0">마을로</button></div>':'<button class="big" id="toVil">마을로 돌아가기</button>')+'</div>','center');
+    (jm?'<div class="row"><button class="big" id="toJ" style="flex:1.5;margin:0">'+(wOn()?(win?'황야로 →':'황야로 (다시 도전)'):(win?'길 지도로 →':'길 지도로 (다시 도전)'))+'</button><button class="big sm" id="toVil" style="flex:1;margin:0">마을로</button></div>':'<button class="big" id="toVil">마을로 돌아가기</button>')+'</div>','center');
   $('toVil').onclick=()=>{ sfx.click(); toVillage(); };
   const tj=$('toJ'); if(tj) tj.onclick=()=>{ sfx.click(); toJourney(); };
 }
@@ -482,7 +485,7 @@ function toResult(win){
 function pt(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*(W/r.width),y:(ev.clientY-r.top)*(H/r.height)}; }
 const ptype=ev=>ev.pointerType==='mouse'?'mouse':'touch';
 cv.addEventListener('pointerdown',ev=>{ ev.preventDefault(); audioInit(); try{cv.setPointerCapture(ev.pointerId);}catch(e){} const p=pt(ev);
-  if(SC==='battle'||SC==='vs'||SC==='tm'){ ctDown(ev.pointerId,p.x,p.y,ptype(ev),ev.button); return; }
+  if(SC==='battle'||SC==='vs'||SC==='tm'||SC==='wild'){ ctDown(ev.pointerId,p.x,p.y,ptype(ev),ev.button); return; }
   if(SC==='journey'){ jDown(p); return; }
   if(SC==='village') villageTap(p); else if(SC==='map') mapTap(p); else if(SC==='duel') duelShoot();
 });
@@ -516,6 +519,7 @@ function pauseBoard(){
     '<div class="row"><button class="big" id="resumeB" style="flex:1.4">계속하기</button><button class="big sm" id="quitB" style="flex:1">'+(vs?'기권하고 나가기':(jOn()?'포기하고 길 지도로':'포기하고 마을로'))+'</button></div></div>';
 }
 function togglePause(){
+  if(SC==='wild'){ wPause(); return; }
   if(SC==='tm'&&TM){ tmPauseMenu(); return; }
   if(SC==='vs'&&VS&&VS.net){ netPauseMenu(); return; }
   const inB=SC==='battle'&&B&&!B.ended, inV=SC==='vs'&&VS&&(VS.phase==='fight'||VS.phase==='intro'); if(!inB&&!inV) return;
@@ -554,7 +558,7 @@ let last=performance.now(), gT=0;
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000); last=now; gT+=dt;
   try{
-    if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
+    if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepWild(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
     if(NET.role) netFrame(dt);
     if(TNET.role==='host'&&TM){ tmNetFrame(dt); tmHostPerfFrame(); }
     ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
@@ -563,6 +567,7 @@ function frame(now){
     else if(SC==='tm'&&TM) drawTM(gT);
     else if(SC==='village') drawVillage(gT);
     else if(SC==='journey') drawJourney(gT);
+    else if(SC==='wild') drawWild(gT);
     else if(SC==='map') drawMap(gT);
     else if(SC==='duel'&&D) drawDuel(gT);
     else if(SC==='shop'||SC==='camp'||SC==='cards'||SC==='result') drawMap2(gT);
@@ -575,7 +580,7 @@ function touchSim(type,id,x,y,pty){ const r=cv.getBoundingClientRect(); const ev
 /* 테스트용 훅 (플레이엔 영향 없음) */
 window.__net={NET,netCreate,netJoin,netQuit,showNetMenu,netSend,netMirrorAR,mapHash,netLost,get VS(){return VS;},get AR(){return AR;},get B(){return B;},get SC(){return SC;},get CAM(){return CAM;},mP:(x,y)=>mP(x,y),mA:a=>mA(a),get NM(){return NM;}};
 window.__cg={HE,ERA,ERA_IDS,ERA_ALL,isEra,eraFire,eraHold,exStep,exBoom,exFx,supStep,supStart,supPlanTM,supPickEra,supWeights,supMapKind,supScatter,supHits,eAddRock,tmFire,tmNewRound,slowMul,fullMag,get eFire(){return eraFire;},vsPunch,campPunch,actPunch,spawnDrop,stepDrops,equipSp,revertSp,wantSp,rollSp,maybeLoot,SPG,RAR,PUNCH,spGun,vsBeginRound,vsFire,vsSeen,navDir,navPath,bushAt,vsGenMap,vsBreak,vsDestroyAt,vsExplode,segFree,vsBuildBg,VMAPS,mapById,get CAM(){return CAM;},get SC(){return SC;},get R(){return R;},get B(){return B;},get D(){return D;},get V(){return V;},get M(){return M;},get AR(){return AR;},get VS(){return VS;},get W(){return W;},get CT(){return CT;},RIVALS,VG,step,stepDuel,stepVS,keys,save,persist,PERMS,CARDS,TAGS,STAGES,REGIONS,GUNS,doRoll,doDyn,startRun,nextBattle,openBuilding,duelShoot,toVillage,toMap,showVsSelect,showModes,showSettings,vsStart,vsDyn,vsRoll,vsReload,rlMode,fireMode,setRlMode,setFireMode,ctlIntent,visibleFoe,tickAutoReload,markShot,ctlSets,
-  stepAlien,alienFire,alB,ufoPlan,stepUfo,ALIEN_IDS,isAlien,fireGun,swatDrone,alWell,alPuddle,alSwat,slowMul,visGun,ufoStart,HW,aiCrateTarget2,runEvent,pickCard,gunStats,maxHpNow,areaAt,connAt,navTo,tagN,syn,heroHigh,hurt:(d)=>hurtHero(d),setPaused:(v)=>{paused=v;},showTitle,toResult,touchSim,startReload,inPlay,ctDown,ctUp,ctMoveEv,throwDyn,resize,togglePause,setCT:(o)=>Object.assign(CT,o),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='battle'&&B) drawBattle(); else if(SC==='vs'&&VS) drawVS(gT); else if(SC==='tm'&&TM) drawTM(gT); else if(SC==='village') drawVillage(gT); else drawTitle(gT); }};
+  stepAlien,alienFire,alB,ufoPlan,stepUfo,ALIEN_IDS,isAlien,fireGun,swatDrone,alWell,alPuddle,alSwat,slowMul,visGun,ufoStart,HW,aiCrateTarget2,runEvent,showShop,showCamp,toCards,leaveEvent,pickCard,gunStats,maxHpNow,areaAt,connAt,navTo,tagN,syn,heroHigh,hurt:(d)=>hurtHero(d),setPaused:(v)=>{paused=v;},showTitle,toResult,touchSim,startReload,inPlay,ctDown,ctUp,ctMoveEv,throwDyn,resize,togglePause,setCT:(o)=>Object.assign(CT,o),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='battle'&&B) drawBattle(); else if(SC==='vs'&&VS) drawVS(gT); else if(SC==='tm'&&TM) drawTM(gT); else if(SC==='village') drawVillage(gT); else drawTitle(gT); }};
 window.__tm={TNET,TEAMS,TM_MAPS,get TM(){return TM;},get AR(){return AR;},get SC(){return SC;},get CAM(){return CAM;},get B(){return B;},tmCreate,tmGoOnline,tmResize,tmSavedSz,tmBal,tmMapsFor,tmRange,tmSetAi,tmAi,tmRv,TM_AI,tmJoin,tmQuit,tmStartGame,tmPick,tmSel,tmReady,showTmMenu,showTmLobby,tmShowResult,mapHash,tmVisTeam,tmFArr,stepTM:(dt)=>stepTM(dt),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='tm'&&TM) drawTM(gT); else drawTitle(gT); }};
 syncAudioBtns(); resize(); showTitle(); if(!netAutoJoin()) tmAutoJoin(); requestAnimationFrame(frame);
 })();

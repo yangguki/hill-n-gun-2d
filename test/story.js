@@ -1,7 +1,7 @@
 // v14 스토리 모드 테스트 — 해금 저장/마이그레이션 · 수배 4단계 · 보관함 · 마을 성장 · 동굴 · 대전 무기 규칙(혼자)
 // 사용: node story.js   (스크린샷 → ../shots/story/)
 const L=require('./lib.js'), H=require('./story_lib.js'), fs=require('fs');
-const SH='/workspace/healngun-western-demo/v15/shots/story/'; fs.mkdirSync(SH,{recursive:true});
+const SH='/workspace/healngun-western-demo/v16/shots/story/'; fs.mkdirSync(SH,{recursive:true});
 let pass=0,fail=0; const ok=(c,m,x)=>{ if(c){ pass++; console.log('PASS',m,x!==undefined?'· '+JSON.stringify(x):''); } else { fail++; console.log('FAIL',m,x!==undefined?'· '+JSON.stringify(x):''); } };
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 async function fresh(pre){ const o=await L.launch({story:true}); if(pre){ await o.pg.evaluate(pre); await o.pg.reload(); await W(900); } await o.pg.evaluate(H.helpers); return o; }

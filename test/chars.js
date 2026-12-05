@@ -1,7 +1,7 @@
 // v12 캐릭터 테스트: 로스터 11명 · 선택 화면 · 저장 · 대결 적용 · 친구 대전 1:1 동기화 · 3대3 동기화(봇 랜덤) · 스크린샷 → shots/chars/
 const puppeteer=require('puppeteer-core'); const fs=require('fs');
-const BASE='file:///workspace/healngun-western-demo/v15/index.html';
-const OUT='/workspace/healngun-western-demo/v15/shots/chars/'; fs.mkdirSync(OUT,{recursive:true});
+const BASE='file:///workspace/healngun-western-demo/v16/index.html';
+const OUT='/workspace/healngun-western-demo/v16/shots/chars/'; fs.mkdirSync(OUT,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0, fail=0; const ok=(n,c,d)=>{ if(c) pass++; else fail++; console.log((c?'PASS ':'FAIL ')+n+(d!==undefined?' · '+JSON.stringify(d):'')); };
 const ARGS=['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'];

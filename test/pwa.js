@@ -101,7 +101,7 @@ function ok(n,c,x){ R.push([n,!!c]); console.log((c?'PASS ':'FAIL ')+n+(x!==unde
     for(const n of names){ const c=await caches.open(n); for(const r of await c.keys()) urls.push(new URL(r.url).pathname); }
     return {names,urls:urls.sort()};
   });
-  ok('버전 캐시 이름 hng-v15-1', (cached.names||[]).includes('hng-v15-1'),cached.names);
+  ok('버전 캐시 이름 hng-v16-1', (cached.names||[]).includes('hng-v16-1'),cached.names);
   ok('셸에 index.html · manifest · 아이콘', (cached.urls||[]).some(u=>u.endsWith('/index.html')||u.endsWith('/'))&&(cached.urls||[]).some(u=>u.endsWith('manifest.webmanifest')),cached.urls);
 
   // 3) 오프라인에서도 로드 + 싱글플레이 시작
@@ -122,7 +122,7 @@ function ok(n,c,x){ R.push([n,!!c]); console.log((c?'PASS ':'FAIL ')+n+(x!==unde
   await pg.click('#mCamp');
   await W(700);
   const village=await pg.evaluate(()=>({sc:window.__cg&&window.__cg.SC,err:null}));
-  ok('오프라인에서 수배의 길(스토리) 시작 · v15 는 오프닝 전단 / 길 지도',village.sc==='journey'||village.sc==='village',village);
+  ok('오프라인에서 수배의 길(스토리) 시작 · v16 은 오프닝 전단 / 넓은 황야',village.sc==='wild'||village.sc==='journey'||village.sc==='village',village);
   await pg.screenshot({path:path.join(SHOT,'04_offline_village.png')});
   await pg.setOfflineMode(false);
 

@@ -126,3 +126,19 @@
   flow 11/11, pwa 18/18 (캐시 `hng-v15-1`, 오프라인 시작 = 수배의 길로 갱신), versus 94/94, story_net 11/11, versus_net 137/138 (1대1 '경기 끝' 1건 시간 초과 → `versus_net.js 1v1` 재실행 18/18),
   net.js bridge (지연 60±40) 결과 일치 · 해시 불일치 0, t3 full T3_PASS
 - 프로토콜: NET_V 11 (`hillngun-v15-`), TM_V 15 (`hillngun-v15t-`) — v14 와 방이 섞이지 않음
+
+### v15-2 — 상점 마차 떠나기 (짧은 가로 화면에서 갇힘 수정)
+실행: `cd test && node overlay_exit.js` · `node journey.js` · 기존 회귀
+- 원인: 상점 마차의 '마차를 떠난다'가 오버레이가 아니라 아래 패널에만 있었음. 오버레이(z-index 5)가 패널(z-index 4)을 가리고, `#bClose`가 없어 배경·Escape도 안 닫힘. 돈이 부족하면($29) 살 물건이 없어 완전히 갇힘.
+- overlay_exit 가 놓친 이유: 마을 건물·도감·동굴 입구만 열고, 한 판 중의 추적 지도 이벤트(상점 마차·모닥불·강화 카드)는 열지 않음. journey.js 의 `__autoRun` 은 모닥불만 자동 클릭하고 상점 창은 안 봄.
+- 수정: 상점 마차·모닥불에 화면 아래 고정 '떠나기'(#bClose), 안쪽 `.boardIn` 스크롤, 배경·Escape로도 떠나며 다음 전투로 이어짐. 강화 카드는 판 안에 스크롤되고 고르면 추적 지도로. 치유 약초 아이콘을 초록 십자에서 잎사귀로 바꿈. 캐시 `hng-v15-2`.
+- **overlay_exit.js 50/50**, **journey.js 75/75**, story 40/40, era 124/0, ctl 19/19, alien 58/0 (한두 번 캠페인 타이밍 실패 뒤 단독 재실행 통과), lowfx·gunplay 통과, chars 31/31 (단독), flow 11/11, pwa 18/18 (캐시 `hng-v15-2`), versus 94/94, story_net 11/11, versus_net 138/138, net.js bridge 결과 일치, t3 full T3_PASS
+- 스크린샷: `shots/fix/phone_shop_before.png` · `phone_shop_after.png` · `phone_camp_after.png` · `phone_cards_after.png` · `phone_result_after.png` · `desk_shop_after.png` · `desk_camp_after.png` · `desk_cards_after.png` · `journey_shop_after.png` · `desk_shop_journey.png`
+
+## v16 — 넓은 황야 (자유 이동) + 차원의 문 · 별나라 (캐시 hng-v16-1 · NET_V 12 · TM_V 16)
+실행: `cd test && node wilderness.js` (흐름+단위, 스크린샷 → shots/wild/) · `node overlay_exit.js` (황야 새 판 11종 × 탭/바깥/Escape, 스크린샷 → shots/fix/wild_*.png) · `node journey.js` (예전 길 지도, `jMap:true` → `window.__jMap`) · 기존 회귀
+- 테스트 훅: `window.__jMap=true` 면 v15 길 지도 장면 그대로 (lib.js `opts.jMap`). `__jAll`(예전 테스트) 이면 황야도 꺼져요.
+- wilderness.js: 오프닝 → 황야 · 지도 크기 · 스틱 이동/카메라 · 목표 화살표 · 무법자 무리(나타남 · 자동 사격 · 코인) · 구르기/폭탄 등장 · Space/Q ·
+  은신처 → 출발 → 생포 → [황야로] → CAUGHT · 다음 은신처 · 보물/상점(약초 · 바깥/Escape)/모닥불/마을 ↔ 황야 · 동굴 입구 → 예전 동굴 → 황야 ·
+  숨은 문(3명 전 없음 · 소문 · 가까이 가야 발견) · 별나라(외계 꼬마 · 두목 코메트 패턴 · 생포 → 수정 메아리총 · 바로 들기) · 돌아가는 문 ·
+  쓰러짐 → 모닥불 · 일시정지(Escape · 주인공 바꾸기) · Lv5 대전 · 그리기 성능 · v15 저장 이어하기 · PC WASD

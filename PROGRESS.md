@@ -1,11 +1,11 @@
-# v15 진행 메모 (중단 대비)
-- [x] v14 → v15 복사 (v14 손대지 않음 · mtime 확인)
-- [x] 버전: sw.js CACHE hng-v15-1 · NET_V 11 hillngun-v15- · TM_V 15 hillngun-v15t- · 제목 v15 · build.sh 에 pj.js
-- [x] src/pj.js: 수배 사슬 15명(4장) · 길 지도(SC 'journey') · 오프닝 · 샛길 9곳(보물/동굴/차원의 문 자리) · 레벨 Lv1~20 표(해금 문구 Lv2~11) · 마이그레이션 · 3버튼 조작 · 하나씩 등장
-- [x] p7/pc/p4/p6/p3/pst/pt 연결 (대전 Lv5, 친구방 Lv8, 건물 레벨 문, 결과 → 길 지도, 수배판 = 재수배)
-- [x] test/journey.js 67/67 · lib.js 플래그 (__jAll/__classic)
-- [x] 회귀 전부 (TESTS.md v15 참고)
-- [x] 캡처 shots/journey/ 00~20
-- [x] 금지어 검사 (테스트 안에서도 글자 코드로만)
-- [ ] zip /workspace/hill-n-gun-v15.zip  ← 마지막 단계
-- 커밋·푸시·배포 안 함
+# v16 진행 메모 (중단 대비)
+범위: 넓은 황야 1곳(자유 이동) + 차원 1곳(별나라). v15(hng-v15-2) 복사본에서 시작. v15 는 손대지 않음.
+- [x] v15 → v16 복사
+- [x] src/pwild.js 작성 (황야 4200x2400 · 별나라 2600x1800 · 무리 전투 · 은신처 · 상점/모닥불/보물/동굴 · 숨은 문 · 두목 코메트 · 미니맵 · 화살표)
+- [x] 배선: build.sh(pwild.js) · pj.js(toJourney→toWild, jGo 직행, jOpening→wOpening, story3/jDynAuto) · pc.js(inPlay/curHero/actRoll/actDyn/ctInfo/dynTarget) · p7.js(frame/입력/일시정지/라벨)
+- [x] 버전: hng-v16-1 · NET_V 12 hillngun-v16- · TM_V 16 hillngun-v16t- · 제목 v16
+- [ ] test/wilderness.js · journey.js __jMap · overlay_exit 확장 · 전체 테스트 · 캡처 · zip
+- [x] test/wilderness.js 58/58 · journey.js(__jMap) 75/75
+- [x] overlay_exit.js 황야 판 11종 × (탭·바깥·Escape) 추가 → 94/94
+- [x] 전체 회귀: story 40 · era 124 · ctl 19 · alien 58 · lowfx · chars 31 · gunplay 오류 0 · flow 11 · pwa 18 (hng-v16-1) · versus 94 · story_net 11 · versus_net 138 · net bridge 해시 불일치 0 · t3 full T3_PASS · journey 75 · overlay_exit 94 · wilderness 58
+- [x] 금지어 검사 0건 · 캡처 shots/wild/ · zip /workspace/hill-n-gun-v16.zip

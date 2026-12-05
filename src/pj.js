@@ -91,7 +91,7 @@ function jOnWin(bn,cap){
   const r=jXp(out.xp,'capture'); out.lv1=r.lv1; J.stampPend=out.stamp; persist(); return out; }
 function jResHtml(o){ if(!o) return ''; const b=jXpBar();
   let h='<div style="display:flex;gap:8px;align-items:center;justify-content:center;margin:2px 0"><b style="background:#ffe34c;border:2.5px solid #3b2a2a;border-radius:12px;padding:1px 8px">Lv'+o.lv1+'</b><span><b>경험치 +'+o.xp+'</b>'+(o.lv1>o.lv0?' · <b style="color:#2f7a3f">레벨 업! Lv'+o.lv0+' → Lv'+o.lv1+'</b>':' · 다음 레벨까지 '+Math.max(0,b.z-b.cur))+'</span></div>';
-  if(o.first) h+='<p class="mini" style="margin:0">수배 전단에 <b>CAUGHT</b> 도장 · '+(o.stamp+1<J_N?'다음 길이 열려요!':'수배의 길 1막 끝!')+'</p>';
+  if(o.first) h+='<p class="mini" style="margin:0">수배 전단에 <b>CAUGHT</b> 도장 · '+(o.stamp+1<J_N?(wOn()?'다음 은신처가 황야 지도에 나타나요!':'다음 길이 열려요!'):'수배의 길 1막 끝!')+'</p>';
   if(o.met){ const c=chById(o.met); h+='<div style="display:flex;gap:6px;align-items:center;justify-content:center"><img src="'+chImg(o.met)+'" style="width:34px;height:40px"><span class="mini"><b>새 만남: '+c.short+'</b> — 이제 주인공으로 고를 수 있어요</span></div>'; }
   return h; }
 
@@ -106,6 +106,7 @@ function jSideOpen(sd){ return !!save.j.caught[sd.after]; }
 function jCam(x){ J.cx=clamp(x-W*0.45,0,Math.max(0,J_WW()-W)); }
 function jEnter(){ jInit(); if(!save.j.started) jOpening(); else toJourney(); }
 function toJourney(o){
+  if(wOn()){ toWild(o&&o.wild||{heal:true}); return; } // v16: 넓은 황야
   o=o||{}; jInit(); SC='journey'; B=null; R=null; VS=null; paused=false; ctReset(); hideOv(); $('mini').style.display='none'; setMusic('town');
   const i=jIdx(); J.walk=null;
   if(J.stampPend>=0){ const s=J.stampPend; J.stampPend=-1; J.anim={k:'stamp',i:s,t:0}; jCam(jX(s)+80); J.hx=jX(s)+74; }
@@ -217,7 +218,8 @@ function jUp(p){ const d=J.drag; J.drag=null; if(d&&!d.mv&&!J.walk&&!ov.classLis
 function jTap(x,y){ const r=jHitAt({x,y}); if(r){ r.act(); return true; } return false; }
 // 출발: 주인공이 길을 따라 걸어간 뒤 전투
 function jWalkTo(x,cb,fast){ if(fast||window.__jFast){ J.hx=x; if(cb) cb(); return; } J.walk={x0:J.hx==null?70:J.hx,x1:x,t:0,d:clamp(Math.abs(x-(J.hx||70))/200,0.9,1.6),cb}; }
-function jGo(i,fast){ const c=J_LIST[i]; if(!c) return false; if(!jChOpen(c.ci)){ jGateMsg(c.ci); return false; } hideOv(); jWalkTo(jX(i)-36,()=>startRun(jPost(i)),fast); return true; }
+function jGo(i,fast){ const c=J_LIST[i]; if(!c) return false; if(!jChOpen(c.ci)){ jGateMsg(c.ci); return false; } hideOv();
+  if(SC==='wild'){ wStash(); if(W_HIDE[i]){ save.w.x=W_HIDE[i][0]; save.w.y=Math.min(WMAPS.wild.h-40,W_HIDE[i][1]+95); } startRun(jPost(i)); return true; } jWalkTo(jX(i)-36,()=>startRun(jPost(i)),fast); return true; }
 function jPosterTap(i){ const j=save.j, idx=jIdx();
   if(j.caught[i]||i===idx){ jBountyOv(i); return; }
   showOv('<div class="card paper" style="max-width:420px"><h2 style="margin:4px 0">아직 모르는 수배범</h2><p>앞의 수배범을 먼저 잡으면 이 전단이 보여요.</p><button class="big" id="bClose">닫기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); hideOv(); }; }
@@ -238,6 +240,7 @@ function jBountyOv(i){
 function jEndOv(){ showOv('<div class="card paper" style="max-width:460px"><div class="logo" style="font-size:26px"><b>수배의 길 1막 끝!</b></div><p>잡은 수배범은 언제든 다시 잡을 수 있어요. 차원의 문 너머 모험은 다음 업데이트에서 이어져요.</p><button class="big" id="bClose">닫기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); hideOv(); }; }
 // 오프닝: 게시판의 수배 전단 → 길을 떠난다
 function jOpening(){
+  if(wOn()){ wOpening(); return; }
   jInit(); SC='journey'; B=null; R=null; hideOv(); $('mini').style.display='none'; setMusic('town'); J.hx=70; jCam(70); jPanel();
   const bn=jPost(0);
   showOv('<div class="board paper" style="max-width:600px"><div class="plank wood">마을 게시판에 새 전단!</div><div class="boardIn"><div style="display:flex;gap:12px;align-items:center"><img src="'+posterImg(bn,92,130)+'" style="width:80px;height:113px"><div style="flex:1;text-align:left">'+
@@ -283,7 +286,7 @@ function jFlush(){ const j=save.j; if(!j||!j.pend.length||ov.classList.contains(
   const L=J_UNL[l]||['스토리에서 조금 더 세져요 (피해 +2%)'];
   showOv('<div class="card paper" style="max-width:480px"><div class="logo" style="font-size:30px"><b>레벨 업!</b></div><div style="display:flex;justify-content:center;margin:2px 0"><b style="font-size:26px;background:#ffe34c;border:3px solid #3b2a2a;border-radius:16px;padding:0 14px">Lv'+l+'</b></div>'+
     '<div style="text-align:left;margin:6px auto;max-width:360px">'+L.map(s=>'<div style="font-size:14px;font-weight:800;margin:2px 0">★ '+s+'</div>').join('')+'<div class="mini">스토리 총 피해 +'+((l-1)*2)+'% (대전에는 적용 안 돼요)</div></div><button class="big" id="lvOk">좋아요!</button></div>','center'); sfx.win();
-  $('lvOk').onclick=()=>{ sfx.click(); hideOv(); if(!jFlush()){ if(SC==='journey') jPanel(); else if(SC==='village') refreshVillagePanel(); } };
+  $('lvOk').onclick=()=>{ sfx.click(); hideOv(); if(!jFlush()){ if(SC==='journey') jPanel(); else if(SC==='village') refreshVillagePanel(); else if(SC==='wild'&&WD) WD.flushAt=gT+0.3; } };
   return true; }
 // 주인공 고르기 (만난 캐릭터만)
 function jHeroPick(){
@@ -303,7 +306,7 @@ function jSetHtml(){ if(!jOn()) return ''; const can=jGate('adv')||save.j.migr, 
 function jBindSet(re){ ov.querySelectorAll('[data-jadv]').forEach(el=>el.onclick=()=>{ const v=el.dataset.jadv==='1'; if(v&&!(jGate('adv')||save.j.migr)) return; save.j.adv=v; persist(); sfx.click(); re(); }); }
 
 /* ---- 전투 안: 3버튼 조작 · 하나씩 알려주기 ---- */
-function story3(){ return SC==='battle'&&!!B&&!window.__classic&&!(save.j&&save.j.adv); }
+function story3(){ if(SC==='wild') return !!WD; return SC==='battle'&&!!B&&!window.__classic&&!(save.j&&save.j.adv); }
 function jReveal(id){ const c=save.j&&save.j.ctl; if(!c||c[id]) return; c[id]=true; persist(); B.jRev=B.jRev||{}; B.jRev[id]=B.t;
   B.banner=id==='roll'?'새 버튼: 구르기!':'새 버튼: 폭탄!'; B.sub=id==='roll'?'누르면 굴러서 피해요 · 구르는 동안 무적':'탭하면 적이 모인 곳에 던져요 · 끌면 직접 조준'; B.bannerT=2.6; sfx.zone(); if(window.__jLog) window.__jLog.push(['reveal',id]); }
 function jTutStep(dt,mx,my){
@@ -322,7 +325,7 @@ function jDrawTut(){
     paperPlate(W/2-170,TOP+20,340,42); T('왼쪽 아래를 끌어서 움직여요',W/2,TOP+34,14,INK,'center',0); T('총은 가까운 적을 알아서 쏴요!',W/2,TOP+51,12,'#2f7a3f','center',0); }
 }
 // 폭탄 자동 목표: 적이 모인 곳 → 부술 상자 → 앞쪽
-function jDynAuto(h){ const L=B.enemies.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-h.x,e.y-h.y)<DYN_RANGE*(h.dynR||1)); let best=null,bs=0;
+function jDynAuto(h){ if(SC==='wild') return wDynAuto(h); const L=B.enemies.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-h.x,e.y-h.y)<DYN_RANGE*(h.dynR||1)); let best=null,bs=0;
   for(const e of L){ const n=L.filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<70).length+(e.boss?2:0); if(n>bs){ bs=n; best=e; } }
   if(best) return {x:best.x,y:best.y};
   const k=jCrate(h,DYN_RANGE); if(k) return {x:k.x,y:k.y};

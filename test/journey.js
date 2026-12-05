@@ -1,6 +1,6 @@
 // v15 수배의 길 테스트 — 오프닝 · 3버튼 조작(하나씩 등장) · 수배 사슬(CAUGHT 도장 → 다음 길) · 샛길 · 내 레벨 · 대전 Lv5 · 마이그레이션 · 닫기
 const L=require('./lib.js'), H=require('./story_lib.js'), fs=require('fs');
-const SH='/workspace/healngun-western-demo/v15/shots/journey/'; fs.mkdirSync(SH,{recursive:true});
+const SH='/workspace/healngun-western-demo/v16/shots/journey/'; fs.mkdirSync(SH,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0; const ok=(c,m,x)=>{ if(c){ pass++; console.log('PASS',m,x!==undefined?'· '+JSON.stringify(x):''); } else { fail++; console.log('FAIL',m,x!==undefined?'· '+JSON.stringify(x):''); } };
 function closeInfo(){ // 닫기 버튼이 화면 안에 다 보이고 눌리는지
@@ -12,7 +12,7 @@ function closeInfo(){ // 닫기 버튼이 화면 안에 다 보이고 눌리는�
 }
 async function fresh(pg){ await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await W(900); await pg.evaluate(H.helpers); await pg.evaluate(()=>{ window.__jFast=true; window.__jLog=[]; }); }
 (async()=>{
-  const A=await L.launch({journey:true,story:true}); const pg=A.pg; let r;
+  const A=await L.launch({journey:true,story:true,jMap:true}); const pg=A.pg; let r;
   await fresh(pg);
   // 1) 첫 화면: 수배의 길 · 대전 잠김
   r=await pg.evaluate(()=>{ __cg.showModes(); const c=document.getElementById('mCamp'), v=document.getElementById('mVs'); return {camp:c.innerText, vs:v.innerText, lv:__j.jLv()}; });
@@ -190,12 +190,25 @@ async function fresh(pg){ await pg.evaluate(()=>localStorage.clear()); await pg.
   // 지도 전체 캡처 (2장 근처)
   await pg.evaluate(()=>{ __j.toJourney(); __j.J.cx=__j.jX(3)-300; }); await W(300); await pg.screenshot({path:SH+'17_journey_ch2.png'});
   await pg.evaluate(()=>{ __j.J.cx=__j.jX(10)-300; }); await W(300); await pg.screenshot({path:SH+'18_journey_legend.png'});
+  // 12b) 추적 지도 이벤트: 상점 마차 · 모닥불 · 강화 카드 (수배 한 판 중간)
+  r=await pg.evaluate(()=>{ window.__jFast=true; __j.jGo(0,true); const st=__st.R.stage; __st.R.coins=29; __st.R.hp=__cg.maxHpNow(); __cg.showShop();
+    return {sc:__st.SC,st,leave:(document.getElementById('bClose')||{}).innerText,ji:__st.R.jIdx}; });
+  ok(r.sc==='shop'&&/떠나기/.test(r.leave||''),'수배의 길 상점 마차: 돈이 부족해도 떠나기가 있어요',r);
+  { const c=await pg.evaluate(closeInfo); ok(c.btn==='bClose'&&c.full&&c.hit,'수배의 길 상점 마차 떠나기 화면 안',c); }
+  await W(250); await pg.screenshot({path:'/workspace/healngun-western-demo/v16/shots/fix/journey_shop_after.png'});
+  r=await pg.evaluate(()=>{ const st=__st.R.stage; document.getElementById('ov').click(); return {show:document.getElementById('ov').classList.contains('show'),sc:__st.SC,st,st1:__st.R.stage,ji:__st.R.jIdx}; });
+  ok(!r.show&&r.sc==='battle'&&r.st1===r.st+1&&r.ji===0,'수배의 길 상점 배경 클릭 → 같은 수배의 다음 전투',r);
+  r=await pg.evaluate(()=>{ const st=__st.R.stage; __cg.showCamp(); const vis=!!document.getElementById('bClose'); document.getElementById('bClose').click(); return {vis,sc:__st.SC,ok:__st.R.stage===st+1}; });
+  ok(r.vis&&r.sc==='battle'&&r.ok,'수배의 길 모닥불 떠나기 → 다음 전투',r);
+  r=await pg.evaluate(()=>{ __cg.toCards(); const n=document.querySelectorAll('[data-card]').length; document.querySelector('[data-card]').click(); return {n,sc:__st.SC,show:document.getElementById('ov').classList.contains('show')}; });
+  ok(r.n>=1&&r.sc==='map'&&!r.show,'수배의 길 강화 카드 고르기 → 추적 지도로',r);
+
   // 13) 금지어
-  const html=fs.readFileSync('/workspace/healngun-western-demo/v15/index.html','utf8'); const BAN=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)]; ok(!BAN.some(w=>html.includes(w)),'금지어 없음');
+  const html=fs.readFileSync('/workspace/healngun-western-demo/v16/index.html','utf8'); const BAN=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)]; ok(!BAN.some(w=>html.includes(w)),'금지어 없음');
   ok(A.errs.filter(e=>!/favicon|manifest|serviceWorker|Failed to load resource|ERR_FILE/.test(e)).length===0,'콘솔 에러 없음',A.errs.slice(0,5));
   await A.br.close();
   // 14) 데스크톱 1280x720: 지도 · 3버튼 (키보드)
-  const D=await L.launch({journey:true,story:true,vp:{width:1280,height:720,deviceScaleFactor:1,isMobile:false,hasTouch:false}}); const dp=D.pg;
+  const D=await L.launch({journey:true,story:true,jMap:true,vp:{width:1280,height:720,deviceScaleFactor:1,isMobile:false,hasTouch:false}}); const dp=D.pg;
   await fresh(dp);
   r=await dp.evaluate(()=>{ __cg.showModes(); document.getElementById('mCamp').click(); document.getElementById('jGo').click(); window.__freeze=true; const S=__st; S.save.j.ctl.roll=true; S.save.j.ctl.dyn=true; return {sc:S.SC,btn:__j.ctBtns().length}; });
   await dp.keyboard.down('d'); await dp.evaluate(()=>{ const x0=__st.B.hero.x; for(let i=0;i<10;i++) __cg.step(0.05); window.__dx=__st.B.hero.x-x0; }); await dp.keyboard.up('d');
@@ -203,8 +216,14 @@ async function fresh(pg){ await pg.evaluate(()=>localStorage.clear()); await pg.
   ok(r.sc==='battle'&&r.btn===2&&r.dx>20&&r.roll,'PC: WASD 이동 · Space 구르기 (3버튼 모드)',r);
   await dp.evaluate(()=>{ for(let i=0;i<4;i++) __cg.step(0.05); }); await W(200); await dp.screenshot({path:SH+'19_desktop_battle.png'});
   await dp.evaluate(()=>{ __st.SC='title'; __j.toJourney(); }); await W(300); await dp.screenshot({path:SH+'20_desktop_journey.png'});
+  r=await dp.evaluate(()=>{ window.__jFast=true; __j.jGo(0,true); __st.R.coins=29; __cg.showShop(); return {leave:(document.getElementById('bClose')||{}).innerText}; });
+  ok(/떠나기/.test(r.leave||''),'PC 상점 마차 떠나기 버튼',r);
+  { const c=await dp.evaluate(closeInfo); ok(c.full&&c.hit,'PC 상점 마차 떠나기 화면 안',c); }
+  await W(200); await dp.screenshot({path:'/workspace/healngun-western-demo/v16/shots/fix/desk_shop_journey.png'});
+  await dp.evaluate(()=>document.getElementById('bClose').click());
+  ok(await dp.evaluate(()=>__st.SC==='battle'),'PC 상점 떠나기 → 다음 전투');
   await D.br.close();
   console.log('\nRESULT',pass,'pass',fail,'fail');
-  fs.writeFileSync('/workspace/healngun-western-demo/v15/test/out_journey.json',JSON.stringify({pass,fail}));
+  fs.writeFileSync('/workspace/healngun-western-demo/v16/test/out_journey.json',JSON.stringify({pass,fail}));
   process.exit(fail?1:0);
 })();

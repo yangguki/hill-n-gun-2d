@@ -1,7 +1,7 @@
 /* =================== v13: 대전 (1대1 ~ 3대3 한 모드) · v10: 3대3 친구 대전 (중계 서버 없음 · 방장 중심 별 모양 P2P) ===================
    방장 1명이 판정(시뮬레이션)을 맡고 친구 최대 5명이 방장에게 직접 연결해요. 빈 자리는 AI 봇.
    1:1 친구 대전(NET)과는 완전히 따로 동작해요. */
-const TM_PREFIX='hillngun-v15t-', TM_V=15, TM_SNAP=0.05, TM_IN=1/30;
+const TM_PREFIX='hillngun-v16t-', TM_V=16, TM_SNAP=0.05, TM_IN=1/30;
 const TEAMS=[
   {name:'보안관단',short:'보안관',col:'#ffc93c',ink:'#7a5208',soft:'rgba(255,201,60,.28)',hats:['#d9a84a','#c98f3a','#e6b860'],pon:['#ffe08a','#f6d27a','#ffe9a8']},
   {name:'무법자단',short:'무법자',col:'#b48cff',ink:'#4a2f8f',soft:'rgba(180,140,255,.28)',hats:['#6f52b8','#5a4496','#8468cc'],pon:['#c9b0ff','#b7a0f0','#d8c6ff']}];

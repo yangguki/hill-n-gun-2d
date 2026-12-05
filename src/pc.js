@@ -75,8 +75,8 @@ function noteAimUp(ang){
   const dur=gT-(CT.aimDownAt||gT); const tap=!CT.aimDrag&&dur<TAP_T;
   CT.shotPulse=true; CT.shotTap=tap; CT.shotAng=ang!=null?ang:CT.ang;
 }
-function inPlay(){ return !paused&&((SC==='battle'&&B&&B.over<=0&&!B.ended)||(SC==='vs'&&VS&&VS.phase==='fight')||(SC==='tm'&&TM&&TM.phase==='fight'&&TM.F[TM.my].alive&&!TM.F[TM.my].botCtl)); }
-function curHero(){ return SC==='tm'&&TM?TM.F[TM.my]:(SC==='vs'?VS.p:(B&&B.hero)); }
+function inPlay(){ return !paused&&((SC==='wild'&&!!WD&&!WD.dead&&!ov.classList.contains('show'))||(SC==='battle'&&B&&B.over<=0&&!B.ended)||(SC==='vs'&&VS&&VS.phase==='fight')||(SC==='tm'&&TM&&TM.phase==='fight'&&TM.F[TM.my].alive&&!TM.F[TM.my].botCtl)); }
+function curHero(){ if(SC==='wild') return WD&&WD.h; return SC==='tm'&&TM?TM.F[TM.my]:(SC==='vs'?VS.p:(B&&B.hero)); }
 function ctBtns(){
   if(story3()){ const c=jCtl(), L=[]; // v15 스토리: 이동 스틱 + 구르기 + 폭탄 (하나씩 나타나요)
     if(c.roll) L.push({id:'roll',x:W-88,y:H-84,r:42,key:'Space',txt:'구르기',col:'#bfe4ff'});
@@ -88,9 +88,9 @@ function ctBtns(){
   {id:'dyn',x:W-86,y:H-190,r:31,key:'Q',txt:'폭탄',col:'#ffc9a0'},
   {id:'punch',x:W-264,y:H-106,r:26,key:'F',txt:'주먹',col:'#ffd6a8'}]; }
 function hitBtn(x,y){ for(const b of ctBtns()) if(Math.hypot(x-b.x,y-b.y)<=b.r+7) return b; return null; }
-function actRoll(){ if(SC==='tm'){ tmPress('roll'); return; } if(netPress('roll')) return; if(SC==='battle') doRoll(); else if(SC==='vs'){ const m=ctMove(); if(Math.hypot(m.x,m.y)>0.1) vsRoll(VS.p,m.x,m.y); else vsRoll(VS.p); } }
+function actRoll(){ if(SC==='wild'){ wRoll(); return; } if(SC==='tm'){ tmPress('roll'); return; } if(netPress('roll')) return; if(SC==='battle') doRoll(); else if(SC==='vs'){ const m=ctMove(); if(Math.hypot(m.x,m.y)>0.1) vsRoll(VS.p,m.x,m.y); else vsRoll(VS.p); } }
 function actReload(){ if(SC==='tm'){ tmPress('reload'); return; } if(netPress('reload')) return; if(SC==='battle') startReload(); else if(SC==='vs') vsReload(VS.p); }
-function actDyn(x,y){ if(SC==='tm'){ tmPress('dyn',x,y); return; } if(netPress('dyn',x,y)) return; if(SC==='battle') doDyn(x,y); else if(SC==='vs') vsDyn(VS.p,x,y); }
+function actDyn(x,y){ if(SC==='wild'){ wDyn(x,y); return; } if(SC==='tm'){ tmPress('dyn',x,y); return; } if(netPress('dyn',x,y)) return; if(SC==='battle') doDyn(x,y); else if(SC==='vs') vsDyn(VS.p,x,y); }
 function stickVec(s){ const dx=s.x-s.bx, dy=s.y-s.by, l=Math.hypot(dx,dy); if(l<6) return {x:0,y:0,m:0,l}; const m=Math.min(1,(l-6)/(SR-6)); return {x:dx/l*m,y:dy/l*m,m,l}; }
 function ctMove(){
   let x=0,y=0; if(keys.ArrowLeft||keys.a||keys.A)x--; if(keys.ArrowRight||keys.d||keys.D)x++; if(keys.ArrowUp||keys.w||keys.W)y--; if(keys.ArrowDown||keys.s||keys.S)y++;
@@ -98,7 +98,7 @@ function ctMove(){
   if(CT.mv){ const v=stickVec(CT.mv); return {x:v.x,y:v.y}; }
   return {x:0,y:0};
 }
-function dynTarget(h){ const t=dynTarget0(h); if(t) t.y=Math.max((AR.by0||TOP)+8,Math.min((AR.by1||H-8)-2,t.y)); return t; }
+function dynTarget(h){ const t=dynTarget0(h); if(t&&SC!=='wild') t.y=Math.max((AR.by0||TOP)+8,Math.min((AR.by1||H-8)-2,t.y)); return t; }
 function dynTarget0(h){
   const d=CT.dyn; if(!d) return null;
   if(d.src==='btn'){ const dx=d.x-d.cx, dy=d.y-d.cy, l=Math.hypot(dx,dy);
@@ -198,6 +198,7 @@ function drawStick(s,gx,gy,label){
   ctx.restore();
 }
 function ctInfo(){
+  if(SC==='wild'&&WD){ const h=WD.h; return {rollP:h.rollCd/0.9,dynP:h.dynCd/4.5,punchP:0,mag:h.mag,magMax:6,reloading:h.reload>0}; }
   if((SC==='vs'&&VS)||(SC==='tm'&&TM)){ const p=curHero(); return {rollP:p.rollCd/p.rollCdMax, dynP:p.dynCd/p.dynMax, punchP:p.punchCd/PUNCH.cd, mag:p.mag, magMax:p.gun.mag, reloading:p.reload>0}; }
   if(B){ const h=B.hero; return {rollP:h.rollCd/rollCd(), dynP:h.dynCd/dynCd(), punchP:(h.punchCd||0)/(PUNCH.cd*0.9), mag:h.mag, magMax:gunStats().mag, reloading:h.reload>0}; }
   return {rollP:0,dynP:0,mag:0,magMax:0,reloading:false};
@@ -209,7 +210,7 @@ function drawControls(){
   else if(touch){ const lab=fireMode()==='auto'?'탭 사격':(fireMode()==='aim'?'조준 · 떼서 발사':'조준 · 사격'); drawStick(CT.mv,112,H-88,'이동'); drawStick(CT.aim,W-98,H-92,lab); }
   for(const b of ctBtns()){
     const down=CT.pressed[b.id]!=null||(b.id==='dyn'&&CT.dyn), cdp=b.id==='roll'?inf.rollP:(b.id==='dyn'?inf.dynP:(b.id==='punch'?inf.punchP:0));
-    const rv=s3&&B&&B.jRev&&B.jRev[b.id]!=null?B.t-B.jRev[b.id]:99;
+    const RV=SC==='wild'?WD:B, rv=s3&&RV&&RV.jRev&&RV.jRev[b.id]!=null?RV.t-RV.jRev[b.id]:99;
     if(rv<6){ const pu=0.5+0.5*Math.sin(gT*8); ctx.save(); ctx.beginPath(); ctx.arc(b.x,b.y,b.r+8+pu*6,0,6.28); ctx.lineWidth=4; ctx.strokeStyle='rgba(255,230,80,'+(0.5+0.5*pu)+')'; ctx.stroke(); ctx.restore();
       const ax=b.x-b.r-30-pu*8; ctx.save(); ctx.translate(ax,b.y-b.r-8); ctx.rotate(0.7); ctx.beginPath(); ctx.moveTo(18,0); ctx.lineTo(0,-10); ctx.lineTo(0,-4); ctx.lineTo(-14,-4); ctx.lineTo(-14,4); ctx.lineTo(0,4); ctx.lineTo(0,10); ctx.closePath(); outlineFill('#ffe34c',2.4); ctx.restore(); }
     const pop=rv<0.45?1+0.6*Math.sin(rv/0.45*Math.PI):1;

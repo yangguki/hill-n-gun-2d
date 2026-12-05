@@ -4,7 +4,7 @@
    - 방장은 초당 20회 상태(스냅샷)를 보내고, 도전자는 내 움직임은 예측 + 상대는 보간해서 그려요.
    - 도전자 화면은 맵을 뒤집어서 언제나 "내가 아래쪽"이에요 (점대칭 맵: 180° / 협곡: 위아래).
    - 신호(연결 중개): 기본은 공용 PeerJS 서버, ?sig=ws://내서버:9000 으로 직접 띄운 서버 사용. */
-const NET_V=11, NET_PREFIX='hillngun-v15-', CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const NET_V=12, NET_PREFIX='hillngun-v16-', CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const NET_PAL={pon:'#8fb8ff',cape:'#3f6fb8',scarf:'#fff4c8',hair:'#4a3a2a',brim:'#34507e',hat:'#5f86c8',band:'#ffd45a',skin:'#ffdcc0'};
 const NET={role:null,st:'off',peer:null,conn:null,tr:null,code:'',sid:'',me:{gun:'revolver',perk:'none',ready:false,ch:'hero'},op:null,cfg:{map:'arena',fmt:3},
   ping:0,lastRx:0,lastPing:0,hold:false,lostAt:0,evq:[],tag:0,depth:0,cap:false,sq:0,ack:0,kt:0,inp:null,done:{roll:0,reload:0,dyn:0,punch:0,shot:0},
