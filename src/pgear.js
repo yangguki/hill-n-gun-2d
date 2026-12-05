@@ -212,7 +212,7 @@ function gQsClear(i){ const G=gInit(); i=i|0; if(i<0||i>2||G.qs[i]==null) return
 function gQsSwap(a,b){ const G=gInit(); a=a|0; b=b|0; if(a===b||a<0||b<0||a>2||b>2) return 'bad'; const t=G.qs[a]; G.qs[a]=G.qs[b]; G.qs[b]=t; if(G.eq.gun){ const i=G.qs.indexOf(G.eq.gun.id); if(i>=0) G.qsOn=i; } persist(); if(window.__gLog) window.__gLog.push(['qsSwap',a,b]); return 'ok'; }
 function gQsList(){ gQsFix(); const G=save.gear; return G.qs.map((id,i)=>({i,it:gQsGun(id),on:G.eq.gun&&id===G.eq.gun.id})); }
 function gQsShow(){ return !!(save&&save.gear&&((SC==='boss'&&TB&&!TB.over&&TB.h.hp>0)||(SC==='wild'&&WD&&!WD.dead)||(SC==='battle'&&B&&!VS&&!(B.vs)&&jOn()))); }
-function gQsPos(){ return {x:52,y:H-200,r:22}; } // 왼쪽, 스틱 위 · 오른쪽 위 버튼·3버튼과 떨어짐
+function gQsPos(){ return {x:34,y:100,r:21}; } // 왼쪽 위 나무 HUD 아래 (시안)
 function gQsHit(x,y){ if(!gQsShow()) return false; const p=gQsPos(); return Math.hypot(x-p.x,y-p.y)<=p.r+8; }
 function gQsAmmoOf(h){ return h&&((TB&&h===TB.h)||h===((WD&&WD.h)||null)||h===((B&&B.hero)||null)); }
 function gQsWear(it){ const G=gInit(); if(!it||it.s!=='gun') return 'none'; if(G.eq.gun&&G.eq.gun.id===it.id){ gQsOnEquip(it); return 'same'; } if(jLv()<gReq(it)) return 'lv';
@@ -236,7 +236,7 @@ function gQsPick(i){ gQsFix(); const it=gQsGun((save.gear.qs||[])[i]); if(!it) r
 function gQsDraw(){ if(!gQsShow()) return; const p=gQsPos(), G=save.gear; if(!G) return; const it=G.eq&&G.eq.gun, col=it?G_GR[it.g].c:'#b9bec5', cd=_qsCd/QS_CD;
   ctx.save(); ctx.translate(p.x,p.y);
   softShadow(ctx,0,p.r*0.85,p.r*1.05,p.r*0.35,0.28);
-  ctx.beginPath(); ctx.arc(0,0,p.r,0,6.28); const gg=ctx.createRadialGradient(-p.r*0.3,-p.r*0.4,2,0,0,p.r*1.1); gg.addColorStop(0,'#fffbe8'); gg.addColorStop(1,'#f3e2b8'); ctx.fillStyle=gg; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=col; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,0,p.r,0,6.28); const gg=ctx.createRadialGradient(-p.r*0.3,-p.r*0.4,2,0,0,p.r*1.1); gg.addColorStop(0,'#fffbe8'); gg.addColorStop(1,'#f3e2b8'); ctx.fillStyle=gg; ctx.fill(); ctx.lineWidth=3.4; ctx.strokeStyle=INK; ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,p.r-2,0,6.28); ctx.lineWidth=2.2; ctx.strokeStyle=col; ctx.stroke();
   const src=it?gIcon(it,48):null; let im=src&&_qsIm[src]; if(src&&!im){ im=new Image(); im.ok=false; im.onload=()=>{im.ok=true;}; im.src=src; _qsIm[src]=im; }
   if(im&&im.ok){ ctx.drawImage(im,-13,-15,26,26); } else { ctx.fillStyle=INK; ctx.strokeStyle=INK; ctx.lineWidth=2; rr(-10,-6,14,8,2); ctx.fill(); ctx.fill(); ctx.beginPath(); ctx.moveTo(4,-2); ctx.lineTo(12,-2); ctx.lineTo(12,2); ctx.lineTo(4,2); ctx.fill(); }
   if(cd>0){ ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,p.r-2,-1.57,-1.57+6.28*cd); ctx.closePath(); ctx.fillStyle='rgba(60,40,40,.4)'; ctx.fill(); }
@@ -245,7 +245,7 @@ function gQsDraw(){ if(!gQsShow()) return; const p=gQsPos(), G=save.gear; if(!G)
   for(let i=0;i<3;i++){ const x=p.x+(i-1)*10, y=p.y+p.r+8; ctx.beginPath(); ctx.arc(x,y,3.2,0,6.28);
     ctx.fillStyle=filled[i]==null?'rgba(255,247,208,.25)':(i===on?(G_GR[(gQsGun(filled[i])||{g:0}).g].c):'#fff7d0'); ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke();
     T(String(i+1),x,y+9,8,'#fff7d0','center',2); }
-  if(_qsFlash&&gT-_qsFlash.t<1.1){ const a=1-Math.max(0,(gT-_qsFlash.t-0.55)/0.55); ctx.save(); ctx.globalAlpha=Math.max(0,a); T(_qsFlash.n,p.x,p.y-p.r-12,12,'#fff7d0','center',3.4); ctx.restore(); }
+  if(_qsFlash&&gT-_qsFlash.t<1.1){ const a=1-Math.max(0,(gT-_qsFlash.t-0.55)/0.55); ctx.save(); ctx.globalAlpha=Math.max(0,a); T(_qsFlash.n,p.x+p.r+8,p.y,12,'#fff7d0','left',3.4); ctx.restore(); }
   else _qsFlash=null; }
 
 function gBagQsHtml(){ gQsFix(); const G=save.gear;
@@ -273,7 +273,7 @@ function gBagOv(sel){ const G=gInit(); if(sel!==undefined) G_SEL=sel; const D=WD
   for(let i=0;i<max;i++){ const it=G.bag[i]; if(it) R+='<button data-gb="'+it.id+'" style="padding:0;border:3px solid '+(G_SEL===it.id?'#3b2a2a':'transparent')+';border-radius:12px;background:none;cursor:pointer;aspect-ratio:1"><img src="'+gIcon(it,48)+'" style="width:100%;display:block"></button>'; else R+='<div style="border:2px dashed rgba(59,42,42,.25);border-radius:10px;aspect-ratio:1"></div>'; }
   R+='</div><div class="paper" style="border:3px solid #3b2a2a;border-radius:12px;background:#fff8e0">'+gDetail(selIt,isEq)+'</div>';
   R+='<div class="mini" style="text-align:left;opacity:.9">내 능력: '+gStatLine()+'</div></div>';
-  const cave=D&&cvF(D.map), whOk=G.wh>0&&D&&!D.dead;
+  const cave=D&&cvF(D.map), whOk=G.wh>0&&SC==='wild'&&D&&!D.dead;
   const html='<div class="board paper" id="gBag" style="max-width:820px"><div class="plank wood">장비 · 가방 · Lv'+jLv()+' · $'+Math.floor(save.bank)+'</div><div class="boardIn" style="display:flex;gap:8px;align-items:flex-start">'+L+R+'</div>'+
     '<div class="row boardFoot"><button class="big sm'+(whOk?'':' dis')+'" id="gWh" style="flex:1.2;margin:0;padding:7px;font-size:13.5px">귀환 호루라기 '+G.wh+'개'+(whOk?(cave?' · 불기':' · 불기'):'')+'</button><button class="big sm" id="gAuto" style="flex:1;margin:0;padding:7px;font-size:13.5px">일반 자동 판매: '+(G.auto?'켜짐':'꺼짐')+'</button><button class="big" id="bClose" style="flex:1;margin:0;padding:7px">닫기</button></div></div>';
   showOv(html,'center');

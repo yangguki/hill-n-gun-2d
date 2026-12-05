@@ -177,3 +177,23 @@
 실행: `cd test && node boss.js` (모드 메뉴 입장 · 고정 카메라 · 자동 사격 · 3버튼 · 대포 연발/쿵쿵/복엽기 경고→명중 · 구르기 무적 · 2단계(5발·빨라짐·증기 구멍) · 일시정지 닫기 · 승리/보상/다시/나가기 · 쓰러짐 · Escape · 퀵 슬롯 · lowfx · 데스크톱 · 금지어, 스크린샷 → shots/boss/) · 기존 회귀
 - 모드 메뉴 아래 「보스전 시험 · 태엽 장군 (시험용 · 이야기와 무관)」 → 수배의 길 진행·저장 위치는 바뀌지 않음 (보상: 금고·경험치만)
 - 스크린샷: `0_modes_menu` · `1_arena_intro` · `2_telegraph_volley` · `3_explosion` · `4_telegraph_stomp` · `5_telegraph_plane` · `6_phase2` · `7_pause_phone` · `8_win` · `9_phone_844x390` · `10_desktop` · `11_compare_scene` · `12_compare_concept` (시안과 나란히)
+
+## v17-4 — 초반 5분 안내 (캐시 hng-v17-4 · 네트워크 버전 그대로)
+실행: `cd test && node onboarding.js` (약한 무리 · 예고 원+구르기 · 힌트 넘기기/한 번만 · 상자+새 총+공격력 상승 · 폭탄 첫 사용 큰 한 방 · 저장 후 반복 안 함 · 예전 저장 건너뜀 · 서 있어도 안 막힘 · 일시정지 안내 끄기 · NET_V/TM_V · 844×390 · 데스크톱, 스크린샷 → shots/onboard/) · 기존 회귀
+- 스크린샷: `1_roam_kill` · `2_telegraph_roll_hint` · `3_chest` · `4_stronger_gun` · `5_skill_hint` · `6_big_boom` · `7_pause_phone` · `8_phone_844x390` · `9_desktop`
+- 보증 총 등급은 `src/ponb.js` 맨 위 `ONB_GR` (지금 2 = 희귀 · 설계서 기본은 1 = 고급)
+
+## v18-1 — 재디자인 1·2단계 (캐시 hng-v18-1 · 네트워크 버전 그대로)
+실행: `cd test && node restyle.js [tag]` (총 버튼 조건/동작 · 오른쪽 위 5버튼 44px · 퀵 슬롯 위치 · 전투/보스 가방 · 전투 중 가방 일시정지/재개 · NET_V/TM_V · 캐시 · 금지 단어 · 폰 844×390 + 데스크톱 1280×720 스크린샷 → shots/restyle/<tag>/)
+- 캐릭터 줄: `node restyle_lineup.js <index.html> <out.png>` (shots/restyle/lineup_before.png · lineup_after.png)
+- 시안 나란히: shots/restyle/sbs_*_phone.png · sbs_*_desktop.png (왼쪽 시안 · 오른쪽 v18-1)
+- 바뀐 기존 테스트: quickslot.js (아이콘 위치 → 왼쪽 위 HUD 아래) · pwa.js/onboarding.js (캐시 이름)
+
+## v18-2 — 재디자인 3·4단계 (캐시 hng-v18-2)
+- `node restyle.js v182` → 29개: 기존 21 + 큰 들판 = 전시 테마 · 세로 길 = 조선 테마 · 폭발 효과 · 저사양 모드 오류 없음 등 · 스크린샷 5_war · 6_joseon · 7_fx_boom 추가
+- 시안 나란히: shots/restyle/sbs2_*_{phone,desktop}.png (1_wild 2_battle 3_boss 4_versus 5_war 6_joseon 7_fx_boom)
+- 바뀐 기존 테스트: pwa.js/onboarding.js/restyle.js 캐시 이름만
+
+## v18-3 — 미니맵·하늘 겹침 (캐시 hng-v18-3)
+- `node restyle.js v183` 에 검사 추가: 복엽기·비행선이 미니맵 화면 칸과 안 겹침
+- 지나가는 장면 전/후: shots/restyle/v183/before_war_{phone,desktop}.png · after_war_{phone,desktop}.png · after_war_mid_{phone,desktop}.png

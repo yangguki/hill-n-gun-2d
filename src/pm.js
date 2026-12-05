@@ -139,12 +139,12 @@ function vsBuildBg(){
 }
 function vsDrawStatic(){
   const reg=REGIONS[AR.ri], rnd=seeded(97+AR.ri*5+AR.mid.length*3), x0=AR.bx0, x1=AR.bx1, y0=AR.by0, y1=AR.by1, ww=AR.ww, wh=AR.wh, cx=AR.cx, cy=AR.cy;
-  const g=ctx.createLinearGradient(0,54,0,wh); g.addColorStop(0,reg.ground[0]); g.addColorStop(1,reg.ground[1]); ctx.fillStyle=g; ctx.fillRect(0,54,ww,wh-54);
+  const th=terrTheme(), GC=th==='west'?reg.ground:TH_G[th]; const g=ctx.createLinearGradient(0,54,0,wh); g.addColorStop(0,GC[0]); g.addColorStop(1,GC[1]); ctx.fillStyle=g; ctx.fillRect(0,54,ww,wh-54);
   ctx.beginPath(); ctx.moveTo(0,55); ctx.lineTo(ww,55); ctx.lineWidth=3; ctx.strokeStyle=INK; ctx.stroke();
   const area=ww*wh/(W*H), nd=Math.round(90*area);
   for(let i=0;i<nd;i++){ const x=rnd()*ww,y=62+rnd()*(wh-66); ctx.fillStyle='rgba(150,100,50,.16)'; ctx.beginPath(); ctx.ellipse(x,y,1.5+rnd()*2.5,1+rnd()*1.5,0,0,6.28); ctx.fill(); }
   // 아레나 바닥
-  const ag=ctx.createLinearGradient(0,y0,0,wh); ag.addColorStop(0,'rgba(255,248,214,.55)'); ag.addColorStop(1,'rgba(255,236,180,.3)'); ctx.fillStyle=ag; ctx.fillRect(x0,y0-2,x1-x0,wh-y0+2);
+  const ag=ctx.createLinearGradient(0,y0,0,wh); if(th==='west'){ ag.addColorStop(0,'rgba(255,244,206,.42)'); ag.addColorStop(1,'rgba(255,232,176,.24)'); } else { ag.addColorStop(0,th==='war'?'rgba(222,226,160,.2)':'rgba(236,230,196,.24)'); ag.addColorStop(1,th==='war'?'rgba(200,206,140,.12)':'rgba(226,218,180,.16)'); } ctx.fillStyle=ag; ctx.fillRect(x0,y0-2,x1-x0,wh-y0+2);
   ctx.strokeStyle='rgba(180,130,70,.45)'; ctx.lineWidth=2.4; ctx.setLineDash([4,9]);
   if(AR.mid==='arena'){ ctx.beginPath(); ctx.arc(cx,cy,96,0,6.28); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx,y0+6); ctx.lineTo(cx,y1); ctx.stroke(); }
   else if(AR.mid==='big'){ ctx.beginPath(); ctx.arc(cx,cy,150,0,6.28); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx,y0+6); ctx.lineTo(cx,y1); ctx.moveTo(x0+8,cy); ctx.lineTo(x1-8,cy); ctx.stroke(); ctx.beginPath(); ctx.arc(cx,cy,300,0,6.28); ctx.stroke(); }
@@ -155,6 +155,8 @@ function vsDrawStatic(){
   // 키 큰 풀 장식 (은폐와 무관한 장식)
   for(let i=0,n=Math.round(16*area);i<n;i++){ const x=x0+14+rnd()*(x1-x0-28), y=y0+14+rnd()*(wh-y0-40); ctx.strokeStyle='rgba(110,160,70,.55)'; ctx.lineWidth=1.8; for(let q=-1;q<=1;q++){ ctx.beginPath(); ctx.moveTo(x+q*3,y); ctx.quadraticCurveTo(x+q*5,y-5,x+q*7,y-9); ctx.stroke(); } }
   if(AR.div) drawRavine();
+  terrArenaDeco(th,rnd,x0,x1,y0,y1,ww,wh,cx,cy,area);
+  if(th==='west'){
   // 관중석 (양 옆) + 울타리
   for(const side of[-1,1]){ const fx=side<0?x0:x1; const ox=side<0?0:x1; const w=side<0?x0:ww-x1; if(w<30) continue;
     ctx.fillStyle='rgba(90,50,30,.28)'; ctx.fillRect(ox,56,w,wh-56);
@@ -163,9 +165,12 @@ function vsDrawStatic(){
   ctx.fillStyle='#c98f5a'; ctx.strokeStyle=INK; ctx.lineWidth=2; for(const fx of[x0,x1]){ for(const yy of[y0+4,y0+18,wh-10]){ ctx.beginPath(); ctx.rect(fx-3,yy,6,6); } }
   for(const fx of[x0,x1]){ rr(fx-4,y0-4,8,wh-y0+4,3); ctx.fillStyle='rgba(185,122,72,.95)'; ctx.fill(); ctx.lineWidth=2.4; ctx.strokeStyle=INK; ctx.stroke(); }
   if(AR.wh>H+1){ rr(x0-4,y1+6,x1-x0+8,9,3); ctx.fillStyle='rgba(185,122,72,.95)'; ctx.fill(); ctx.lineWidth=2.4; ctx.strokeStyle=INK; ctx.stroke(); }
+  } else { terrArenaSides(th,rnd,x0,x1,y0,wh,ww); terrArenaRails(th,x0,x1,y0,y1,wh); }
+  if(th==='west'){
   // 깃발 줄
   ctx.strokeStyle=INK; ctx.lineWidth=1.8; ctx.beginPath(); ctx.moveTo(x0,y0+2); ctx.quadraticCurveTo(cx,y0+24,x1,y0+2); ctx.stroke();
   const nf=Math.max(12,Math.round(24*(x1-x0)/660)); for(let i=1;i<nf;i++){ const q=i/nf, x=x0+(x1-x0)*q, y=y0+2+Math.sin(q*Math.PI)*11; ctx.beginPath(); ctx.moveTo(x-6,y); ctx.lineTo(x+6,y); ctx.lineTo(x,y+11); ctx.closePath(); ctx.fillStyle=['#ff8f7a','#ffe34c','#8fe3a8','#9fd0ff'][i%4]; ctx.fill(); ctx.lineWidth=1.4; ctx.stroke(); }
+  } else terrArenaTop(th,x0,x1,y0);
   if(AR.mid==='arena') for(const [x,y,s] of[[x0-60,y0+120,1],[x1+64,y0+90,1.1],[x0-34,wh-44,0.9]]) if(x>20&&x<ww-20) cactusProp(x,y,s);
 }
 
@@ -173,7 +178,7 @@ function vsDrawStatic(){
 function drawCoverObj(k){
   if(k.hit>0){ ctx.save(); ctx.translate(rand(-1.6,1.6),rand(-1,1)); }
   const dmg=k.k==='rock'?k.blast/2:1-k.hp/k.maxHp;
-  if(k.k==='rock'||!k.k){ drawRock(k); if(k.blast>=1){ ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(k.x-k.r*0.1,k.y-k.r*0.9); ctx.lineTo(k.x+k.r*0.15,k.y-k.r*0.3); ctx.lineTo(k.x-k.r*0.2,k.y+k.r*0.1); ctx.lineTo(k.x+k.r*0.1,k.y+k.r*0.6); ctx.moveTo(k.x+k.r*0.15,k.y-k.r*0.3); ctx.lineTo(k.x+k.r*0.6,k.y-k.r*0.1); ctx.stroke(); } if(k.hit>0) ctx.restore(); return; }
+  if(k.k==='rock'||!k.k){ if(terrTheme()==='war') drawSandPile(k); else drawRock(k); if(k.blast>=1){ ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(k.x-k.r*0.1,k.y-k.r*0.9); ctx.lineTo(k.x+k.r*0.15,k.y-k.r*0.3); ctx.lineTo(k.x-k.r*0.2,k.y+k.r*0.1); ctx.lineTo(k.x+k.r*0.1,k.y+k.r*0.6); ctx.moveTo(k.x+k.r*0.15,k.y-k.r*0.3); ctx.lineTo(k.x+k.r*0.6,k.y-k.r*0.1); ctx.stroke(); } if(k.hit>0) ctx.restore(); return; }
   if(k.alien){ drawAlienCrateObj(k); if(k.hit>0) ctx.restore(); return; }
   if(k.sup){ supDrawCrateObj(k); if(k.hit>0) ctx.restore(); return; }
   if(k.gama){ HE.drawGamaRest(ctx,k.x,k.y-2,1,k.hit); if(k.hit>0) ctx.restore(); return; }
@@ -239,9 +244,9 @@ function drawRavine(){
 function drawRiverShimmer(){ const d=AR.div; if(!d) return; ctx.save(); ctx.globalAlpha=0.4; for(let i=0;i<9;i++){ const x=AR.bx0+((i*83+B.t*22)%Math.max(20,AR.bx1-AR.bx0)), y=d.cy+Math.sin(B.t*1.3+i*1.1)*7; ctx.beginPath(); ctx.ellipse(x,y,6,2.2,0,0,6.28); ctx.fillStyle='rgba(200,170,120,.55)'; ctx.fill(); } ctx.restore(); }
 
 /* ---- 미니맵 · 화면 밖 적 표시 ---- */
+function vsMiniRect(){ if(SC!=='vs'||!AR||(AR.ww<=W+1&&AR.wh<=H+1)) return null; const sc=Math.min(96/AR.ww,92/AR.wh); return {x:6,y:60,w:Math.round(AR.ww*sc),h:Math.round(AR.wh*sc),sc}; }
 function drawMinimap(p,a){
-  if(AR.ww<=W+1&&AR.wh<=H+1) return;
-  const sc=Math.min(96/AR.ww,92/AR.wh), w=Math.round(AR.ww*sc), h=Math.round(AR.wh*sc), x=6, y=60;
+  const M=vsMiniRect(); if(!M) return; const {x,y,w,h,sc}=M;
   ctx.save(); ctx.globalAlpha=0.9; rr(x-2,y-2,w+4,h+4,6); ctx.fillStyle='rgba(60,36,20,.55)'; ctx.fill(); rr(x,y,w,h,4); ctx.fillStyle='#f3dfb0'; ctx.fill();
   ctx.save(); rr(x,y,w,h,4); ctx.clip();
   ctx.fillStyle='rgba(255,248,214,.9)'; ctx.fillRect(x+AR.bx0*sc,y+AR.by0*sc,(AR.bx1-AR.bx0)*sc,(AR.by1-AR.by0)*sc);

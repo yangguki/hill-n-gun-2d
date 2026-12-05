@@ -314,12 +314,12 @@ function drawFighterTag(f,name,col){
   const w=34; bar(f.x-w/2,f.y-52,w,5,f.hp/f.hpMax,f.id===0?'#8fe3a8':'#ff9a7a'); T(name,f.x,f.y-62,10.5,col||'#fff','center',3.2);
 }
 function vsPlate(x,y,w,f,name,flip,wins){
-  paperPlate(x,y,w,50); const bx=x+8, bw=w-16;
-  T(name,flip?x+w-10:x+10,y+11,12,INK,flip?'right':'left',0); for(let i=0;i<VS.need;i++){ const sx=flip?x+10+i*13:x+w-10-i*13; starPath(sx,y+11,5,0); ctx.fillStyle=i<wins?'#ffcf1f':'rgba(120,90,50,.28)'; ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); }
+  uiWood(x,y,w,52); const bx=x+8, bw=w-16;
+  T(name,flip?x+w-10:x+10,y+12,12,'#fff4c8',flip?'right':'left',3); for(let i=0;i<VS.need;i++){ const sx=flip?x+10+i*13:x+w-10-i*13; starPath(sx,y+11,5,0); ctx.fillStyle=i<wins?'#ffcf1f':'rgba(120,90,50,.28)'; ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); }
   const hp=f.hp/f.hpMax; rr(bx-2,y+19,bw+4,12,6); ctx.fillStyle=INK; ctx.fill(); rr(bx,y+21,bw,8,4); ctx.fillStyle='#fff'; ctx.fill();
   if(hp>0){ const fw=Math.max(8,bw*hp); const gx=flip?bx+bw-fw:bx; rr(gx,y+21,fw,8,4); const gg=ctx.createLinearGradient(0,y+21,0,y+29); gg.addColorStop(0,hp>0.5?'#b6f0a0':(hp>0.25?'#ffe27a':'#ffb09a')); gg.addColorStop(1,hp>0.5?'#5fc86a':(hp>0.25?'#ffb02a':'#ff6a4a')); ctx.fillStyle=gg; ctx.fill(); }
-  const mg=Math.min(f.gun.mag,12); for(let i=0;i<mg;i++){ const px=flip?x+w-12-i*9:x+12+i*9, py=y+41; rr(px-2.5,py-6,5,11,2.5); ctx.fillStyle=i<f.mag?(f.sp?RAR[SPG[f.sp.id].rar].c:'#ffcf4a'):'rgba(200,180,160,.45)'; ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); }
-  const tx=flip?x+10:x+w-10; T(f.reload>0?'장전…':f.mag+'/'+(f.sp?f.sp.ammo:f.gun.mag),tx,y+41,f.reload>0?11:14,f.mag<=0&&f.reload<=0?'#d8402a':INK,flip?'left':'right',0);
+  const mg=Math.min(f.gun.mag,12); for(let i=0;i<mg;i++){ const px=flip?x+w-12-i*9:x+12+i*9, py=y+41; rr(px-2.5,py-6,5,11,2.5); ctx.fillStyle=i<f.mag?(f.sp?RAR[SPG[f.sp.id].rar].c:'#ffcf4a'):'rgba(255,240,210,.45)'; ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); }
+  const tx=flip?x+10:x+w-10; T(f.reload>0?'장전…':f.mag+'/'+(f.sp?f.sp.ammo:f.gun.mag),tx,y+41,f.reload>0?11:14,f.mag<=0&&f.reload<=0?'#ffd27a':'#fff4c8',flip?'left':'right',3);
 }
 function drawVS(t){
   ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
@@ -345,7 +345,7 @@ function drawVS(t){
   drawAimLine(p,p.gun.range);
   ctx.lineCap='round';
   drawBulletsFx(VS.bullets,true); drawMuzzles(); drawAlien(); drawUfoSky();
-  drawParts(); drawDynPreview(p,p.dynCd);
+  drawParts(); if(terrTheme()==='war') terrSky(gT,CAM.x,CAM.y,W,H); drawDynPreview(p,p.dynCd);
   drawHeroOverlay(p,p.mag,p.reload,p.reloadMax,p.rlBase,p.rlTried);
   if(a.reload>0&&aSeen) { T('장전 중…',a.x,a.y-82,11,'#fff','center',3); }
   ctx.restore();

@@ -31,6 +31,8 @@ const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ con
   ok(r.t&&r.t.i===0&&/쥐돌이/.test(r.t.n),'목표 = 첫 은신처 (화살표 · 미니맵)',r);
   await pg.evaluate(()=>{ __w.tp(560,1260); __ws(0.3); }); await W(350);
   await pg.screenshot({path:SH+'01_wild_overview_minimap.png'});
+  // (초반 안내는 test/onboarding.js 에서 따로 검사 — 여기서는 끄고 자연 무리만 본다)
+  await pg.evaluate(()=>{ __j.save.j.onb={skip:1}; const D=__w.WD; D.en=D.en.filter(e=>e.g!==-2); D.esh=[]; D.ob=null; });
   // 3) 무법자 무리와 싸움 → 코인 · 경험치 · 구르기/폭탄 등장
   r=await pg.evaluate(()=>{ const D=__w.WD, g=D.groups[0]; __w.tp(g.x+420,g.y); __ws(0.3); const on=g.on, n=D.en.filter(e=>e.g===0).length; __w.tp(g.x+250,g.y); const b0=__j.save.bank, k0=D.kills; let shot=0;
     __ws(6,()=>{ D.h.hp=Math.max(D.h.hp,3); if(D.sh.length) shot++; }); return {on,n,kills:D.kills-k0,bank:Math.round(__j.save.bank-b0),shot,roll:__j.save.j.ctl.roll,esh:D.esh.length}; });

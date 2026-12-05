@@ -538,7 +538,7 @@ function togglePause(){
 function syncAudioBtns(){ $('fxB').className=save.lowfx?'off':''; $('fxB').title=save.lowfx?'효과 줄임 (눌러서 켜기)':'효과 켜짐 (눌러서 줄이기)'; $('musB').className=save.music?'':'off'; $('sndB').className=save.sound?'':'off'; if(musBus) musBus.gain.value=save.music?0.28:0; if(sfxBus) sfxBus.gain.value=save.sound?1:0; }
 $('mini').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); });
 $('pauseB').addEventListener('click',()=>{ audioInit(); togglePause(); });
-$('bagB').addEventListener('click',()=>{ audioInit(); if(SC!=='wild') return; sfx.click(); if(ov.classList.contains('show')&&$('gBag')){ hideOv(); return; } gOpenBag(); });
+$('bagB').addEventListener('click',()=>{ audioInit(); if(!uiBagAvail()) return; sfx.click(); if(ov.classList.contains('show')&&$('gBag')){ hideOv(); uiBagTick(); return; } uiBagOpen(); });
 $('fxB').addEventListener('click',()=>{ save.lowfx=!save.lowfx; persist(); syncAudioBtns(); const T0=save.lowfx?'효과 줄임 (가벼운 모드)':'효과 켜짐'; if(B) text(B.hero?B.hero.x:(VS?VS.p.x:0),(B.hero?B.hero.y:(VS?VS.p.y:0))-52,T0,'#fff',13,1.0); });
 $('musB').addEventListener('click',()=>{ audioInit(); save.music=!save.music; persist(); syncAudioBtns(); });
 $('sndB').addEventListener('click',()=>{ audioInit(); save.sound=!save.sound; persist(); syncAudioBtns(); });
@@ -575,7 +575,7 @@ function frame(now){
   try{
     if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepWild(s); tbStep(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
     if(NET.role) netFrame(dt);
-    { const bv=SC==='wild'&&!!WD; if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; } }
+    uiBagTick(); { const bv=uiBagAvail(); if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; } }
     if(TNET.role==='host'&&TM){ tmNetFrame(dt); tmHostPerfFrame(); }
     ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
     if(SC==='battle'&&B){ drawBattle(); }

@@ -745,7 +745,7 @@ function drawTM(t){
   for(const d of TM.dyn) if(d.fuse<50||d.t<d.dur) drawDyn(d);
   if(me.alive&&!me.botCtl&&TM.phase==='fight') drawAimLine(me,me.gun.range);
   for(const b of TM.bullets) b.own=b.team===myT?0:1;
-  ctx.lineCap='round'; drawBulletsFx(TM.bullets,true); drawMuzzles(); drawAlien(); drawUfoSky(); drawParts();
+  ctx.lineCap='round'; drawBulletsFx(TM.bullets,true); drawMuzzles(); drawAlien(); drawUfoSky(); drawParts(); if(terrTheme()==='war') terrSky(gT,CAM.x,CAM.y,W,H);
   if(me.alive&&!me.botCtl){ drawDynPreview(me,me.dynCd); drawHeroOverlay(me,me.mag,me.reload,me.reloadMax,me.rlBase,me.rlTried); }
   ctx.restore();
   for(const tx of B.texts){ const age=tx.max-tx.life; const pop=1+0.6*clamp(1-age/0.12,0,1); ctx.save(); ctx.globalAlpha=clamp(tx.life/tx.max*1.8,0,1); ctx.translate(tx.x-CAM.x,tx.y-CAM.y); ctx.scale(pop,pop); T(tx.s,0,0,tx.size,tx.col,'center',4); ctx.restore(); }

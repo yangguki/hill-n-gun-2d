@@ -7,9 +7,9 @@ const HC=(()=>{
 let NOGUN=false;
 const INK='#3b2a2a';
 function rr(ctx,x,y,w,h,r){ r=Math.min(r||0,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function outlineFill(ctx,fill,lw){ ctx.lineJoin='round'; ctx.lineCap='round'; ctx.lineWidth=lw||3; ctx.strokeStyle=INK; ctx.fillStyle=fill; ctx.fill(); ctx.stroke(); }
-function ell(ctx,x,y,rx,ry,fill,lw,rot){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,6.2832); if(lw===0){ ctx.fillStyle=fill; ctx.fill(); } else outlineFill(ctx,fill,lw); }
-function softShadow(ctx,x,y,rx,ry,a){ ctx.save(); ctx.translate(x,y); ctx.scale(1,ry/rx); const g=ctx.createRadialGradient(0,0,0,0,0,rx); g.addColorStop(0,'rgba(20,10,8,'+(a||0.32)+')'); g.addColorStop(0.7,'rgba(20,10,8,'+((a||0.32)*0.5)+')'); g.addColorStop(1,'rgba(20,10,8,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,rx,0,6.28); ctx.fill(); ctx.restore(); }
+function outlineFill(ctx,fill,lw){ ctx.lineJoin='round'; ctx.lineCap='round'; ctx.lineWidth=(lw||3)*1.14; ctx.strokeStyle=INK; ctx.fillStyle=muteCol(fill); ctx.fill(); ctx.stroke(); }
+function ell(ctx,x,y,rx,ry,fill,lw,rot){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,6.2832); if(lw===0){ ctx.fillStyle=muteCol(fill); ctx.fill(); } else outlineFill(ctx,fill,lw); }
+function softShadow(ctx,x,y,rx,ry,a){ ctx.save(); ctx.translate(x,y); ctx.scale(1,ry/rx); const g=ctx.createRadialGradient(0,0,0,0,0,rx); g.addColorStop(0,'rgba(20,10,8,'+(a||0.36)+')'); g.addColorStop(0.7,'rgba(20,10,8,'+((a||0.32)*0.5)+')'); g.addColorStop(1,'rgba(20,10,8,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,rx,0,6.28); ctx.fill(); ctx.restore(); }
 function starPath(ctx,x,y,r,rot){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=(rot||0)+i*Math.PI/5-Math.PI/2, q=i%2?r*0.45:r; ctx[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);} ctx.closePath(); }
 const ERA={
   west:{n:'서부',sub:'마차 보급',c:'#e8c36a'},
@@ -697,7 +697,7 @@ function drawChorong(ctx,o){
 }
 
 const DRAW={jwi:drawJwi,sam:drawSam,ruby:drawRuby,hat:drawHat,gugu:drawGugu,dutum:drawDutum,narae:drawNarae,mul:drawMul,hosun:drawHosun,chorong:drawChorong};
-function draw(c,id,opt){ const fn=DRAW[id]; if(!fn) return; NOGUN=!!(opt&&opt.noGun); try{ fn(c,opt||{}); } finally { NOGUN=false; } }
+function draw(c,id,opt){ const fn=DRAW[id]; if(!fn) return; NOGUN=!!(opt&&opt.noGun); MUTE++; try{ fn(c,opt||{}); } finally { NOGUN=false; MUTE--; } }
 return {CHARS,CMAP,ERA,has:id=>!!DRAW[id],draw,gunSprite};
 })();
 

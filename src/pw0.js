@@ -388,8 +388,8 @@ function drawBullet(ctx,x,y,ang,r,col,acc,kind){
     ell(ctx,0,2,r*1.5,r*0.55,'#c8d0e8',2);
     ell(ctx,0,-1,r*0.7,r*0.6,'#b8f0ff',1.8);
   } else {
-    glow(ctx,0,0,r*2.4, (acc==='#ffc93a'||acc==='#ffe34c')?'255,200,60':'255,245,170',0.5);
-    ell(ctx,0,0,r,r*0.75,col,2);
+    glow(ctx,0,0,r*2.6, (acc==='#ffc93a'||acc==='#ffe34c')?'255,200,60':'255,245,170',0.5);
+    ell(ctx,0,0,r*1.45,r*0.78,col,2.4); ell(ctx,-r*0.35,-r*0.25,r*0.5,r*0.22,'rgba(255,255,255,.75)',0); // v18: 시안처럼 노란 타원 탄
   }
   ctx.restore();
 }

@@ -339,10 +339,9 @@ function tbDrawVent(v,t){ const s=tbPS(v.y), pop=v.st==='hide'?0:1; if(!pop) ret
   ctx.beginPath(); ctx.ellipse(0,0,20,8,0,0,6.28); outlineFill('#6a6f76',2.6); ctx.beginPath(); ctx.ellipse(0,0,14,5,0,0,6.28); ctx.fillStyle='#2f2b28'; ctx.fill();
   for(const xx of[-8,-3,2,7]){ ctx.beginPath(); ctx.moveTo(xx,-4); ctx.lineTo(xx+1,4); ctx.lineWidth=1.8; ctx.strokeStyle='#8d939a'; ctx.stroke(); }
   ctx.restore(); if(v.st==='tele'){ tbRing(v.x,v.y,34*s,clamp(v.t/0.85,0,1)); if(Math.floor(t*10)%3===0&&!lowfx()) tbFx({k:'smoke',x:v.x+rand(-6,6),y:v.y-4,vx:0,vy:-30,t:0,life:0.4,r:3,grow:5,col:'#ffffff'}); } }
-function tbDrawHud(t){ const D=TB, h=D.h, b=D.b, x=10, y=10, pw=Math.max(150,h.maxHp*17+64);
-  woodPlate(x,y,pw,56); for(let k=0;k<h.maxHp;k++){ heartPath(x+18+k*17,y+18,6.5); outlineFill(k<h.hp?'#ff8fa8':'#e8d8c8',1.8); }
-  const jb=jXpBar(); T('Lv'+jb.l,x+10,y+41,13,'#ffe34c','left',3); bar(x+46,y+37,Math.max(60,h.maxHp*17-6),7,clamp(jb.f,0,1),'#8fe3a8'); T('$'+Math.floor(save.bank),x+pw-8,y+41,12,'#fff4c8','right',3);
-  if(h.reload>0) T('장전 중…',x+8,y+66,10.5,'#fff7d0','left',3);
+function tbDrawHud(t){ const D=TB, h=D.h, b=D.b, x=10, jb=jXpBar(), hud=uiHud({hp:h.hp,max:h.maxHp,lv:jb.l,xf:jb.f,coins:save.bank}), y=hud.y, pw=hud.w;
+  if(h.reload>0) T('장전 중…',gQsShow()?64:x+8,y+hud.h+12,10.5,'#fff7d0','left',3);
+  uiMiniArena({x0:0,x1:W,y0:TB_FY,y1:H,hero:h,foes:[{x:b.x,y:b.y,big:true}].concat((D.adds||D.mins||[]).filter(e=>!e.dead).map(e=>({x:e.x,y:e.y}))),ground:'#c9b07e'});
   // 보스 체력 막대 (시안처럼 위 가운데)
   const mw=Math.min(300,W-2*(pw+30)), mx=W/2-mw/2; if(mw>120){ bar(mx,16,mw,12,b.hp/b.max,'#ee5a48','#4a3d36'); ctx.beginPath(); ctx.moveTo(mx+mw/2,13); ctx.lineTo(mx+mw/2,31); ctx.lineWidth=2; ctx.strokeStyle='rgba(255,244,200,.85)'; ctx.stroke();
     T('태엽 장군'+(b.ph>1?' · 2단계':''),W/2,40,11.5,'#fff4c8','center',3.4); }

@@ -53,9 +53,9 @@ const shot=async(pg,n)=>{ await pg.evaluate(()=>{ window.__freeze=false; }); awa
     const overlapStick=Math.hypot(p.x-stickC.x,p.y-stickC.y)<p.r+stickC.r;
     const btns=[{x:WW-88,y:H-84,r:42},{x:WW-196,y:H-56,r:33}];
     const ovlBtn=btns.some(b=>Math.hypot(p.x-b.x,p.y-b.y)<p.r+b.r+16);
-    const farFromMini=p.x<200&&p.y>120;
+    const farFromMini=p.x<200&&p.y-p.r>=70&&p.y+p.r<H-150; // v18: 시안처럼 왼쪽 위 나무 HUD 아래
     return {p,show,overlapStick,ovlBtn,farFromMini}; });
-  ok(r.show&&!r.overlapStick&&!r.ovlBtn&&r.farFromMini,'황야: 총 아이콘이 왼쪽(스틱 위) · 조이스틱·3버튼·오른쪽 위와 안 겹쳐요',r);
+  ok(r.show&&!r.overlapStick&&!r.ovlBtn&&r.farFromMini,'황야: 총 아이콘이 왼쪽 위 HUD 아래 · 조이스틱·3버튼·오른쪽 위와 안 겹쳐요',r);
   await pg.evaluate(()=>{ __w.tp(400,1200); __ws(0.05); __w.WD.banner=null; __j.J.toast=null; });
   await shot(pg,'02_field_icon.png');
 

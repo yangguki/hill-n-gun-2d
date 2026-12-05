@@ -1,7 +1,7 @@
 
 /* =================== 데이터 =================== */
 const REGIONS=[
-  {id:'desert',name:'황야',sub:'햇볕 쨍쨍 모래 언덕',sky:['#ffcf8f','#ffe9c2'],ground:['#f6e0a4','#efcb86'],high:'#fbefb8',cliff:'#d99d62',far:['#e9a56c','#f0b47c'],deco:'#b8c76a',
+  {id:'desert',name:'황야',sub:'햇볕 쨍쨍 모래 언덕',sky:['#ffcf8f','#ffe9c2'],ground:['#e8d296','#dcc082'],high:'#f3e4ae',cliff:'#d99d62',far:['#e9a56c','#f0b47c'],deco:'#b8c76a',
     enemies:['rat','rat','cactus','coyote'],hard:['coyote','cactus'],hazard:'tumble',hazName:'굴러오는 회전초',boss:'gatling',bossName:'개틀링 카트',music:'desert'},
   {id:'canyon',name:'협곡',sub:'아찔한 흔들다리와 낙석',sky:['#ffb38a','#ffd9b8'],ground:['#eebc8c','#e0a271'],high:'#f6cf9e',cliff:'#b9643e',far:['#c96f4a','#d98a5e'],deco:'#a8b860',
     enemies:['rat','coyote','goat','armadillo','goat'],hard:['armadillo','goat'],hazard:'rocks',hazName:'떨어지는 바위',boss:'train',bossName:'열차 강도',music:'canyon'},
