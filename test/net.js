@@ -4,7 +4,7 @@
 const puppeteer=require('puppeteer-core'); const fs=require('fs');
 const mode=process.argv[2]||'bridge'; const O=Object.assign({delay:0,jitter:0,map:'arena',fmt:3,limit:0,shots:'',gunH:'revolver',gunG:'lever',perkH:'none',perkG:'fast',maxSec:420,dropAt:0,dropFor:0,label:''},JSON.parse(process.argv[3]||'{}'));
 const W=ms=>new Promise(r=>setTimeout(r,ms));
-const BASE=mode==='bridge'?'file:///workspace/healngun-western-demo/v12/index.html':'http://localhost:9000/index.html';
+const BASE=mode==='bridge'?'file:///workspace/healngun-western-demo/v14/index.html':'http://localhost:9000/index.html';
 const SIG=mode==='server'?'?sig=ws://localhost:9000':'';
 async function open(name){ const vp=(name==='guest'&&O.vpG)?O.vpG:{width:844,height:390};
   const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--disable-features=WebRtcHideLocalIpsWithMdns','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
@@ -45,7 +45,7 @@ async function open(name){ const vp=(name==='guest'&&O.vpG)?O.vpG:{width:844,hei
   if(O.era) await H.pg.evaluate(e=>{ window.__ufoR=1; window.__ufoAt=4; window.__supEra=e; window.__supStat={}; window.__eraStat={}; },O.era);
   await H.pg.evaluate(()=>document.getElementById('netReady').click()); await W(300); await G.pg.evaluate(()=>document.getElementById('netReady').click());
   let st=false; for(let i=0;i<40&&!st;i++){ await W(200); st=await G.pg.evaluate(()=>window.__net.SC==='vs'); }
-  if(!st){ console.log('FAIL start'); process.exit(1); }
+  if(!st){ console.log('FAIL start'); console.log(JSON.stringify([H.errs,G.errs]), await H.pg.evaluate(()=>[window.__net.SC,document.getElementById('ov').innerText.slice(0,200)]), await G.pg.evaluate(()=>[window.__net.SC,document.getElementById('ov').innerText.slice(0,200)])); process.exit(1); }
   const tm=Date.now(); console.log('match start');
   // 표본 비교
   const S={own:[],opp:[],hpd:0,n:0}; let midShot=false, res=null, lastRound=0, rounds=[];
@@ -89,6 +89,6 @@ async function open(name){ const vp=(name==='guest'&&O.vpG)?O.vpG:{width:844,hei
     errs:{host:H.errs.slice(0,10),guest:G.errs.slice(0,10)}};
   if(O.era){ SUP.fired=await H.pg.evaluate(()=>window.__eraStat||{}); SUP.stat=await H.pg.evaluate(()=>window.__supStat||{}); out.sup=SUP; }
   console.log(JSON.stringify(out,null,1));
-  if(O.label) fs.writeFileSync('/workspace/healngun-western-demo/v12/test/out_'+O.label+'.json',JSON.stringify(out,null,1));
+  if(O.label) fs.writeFileSync('/workspace/healngun-western-demo/v14/test/out_'+O.label+'.json',JSON.stringify(out,null,1));
   await H.br.close(); await G.br.close(); process.exit(0);
 })().catch(e=>{ console.error('ERR',e); process.exit(2); });

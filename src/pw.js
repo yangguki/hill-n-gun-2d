@@ -440,7 +440,8 @@ function ufoPlan0(){
 function ufoCrateObj(id,x,y){ return {k:'crate',x,y,r:22,hp:90,maxHp:90,hit:0,blast:0,loot:true,lootId:id,alien:true}; }
 function ufoStart(){
   const u=B.ufo, sp=ufoPickSpots(); if(!sp.length){ u.st='done'; return; }
-  const id=window.__ufoId||ALIEN_IDS[Math.floor(Math.random()*ALIEN_IDS.length)];
+  const rule=forcedSup()?null:curRule(), AL=rule?ruleIds(rule,ALIEN_IDS):ALIEN_IDS; if(!AL.length&&!window.__ufoId){ u.st='done'; return; }
+  const id=window.__ufoId||AL[Math.floor(Math.random()*AL.length)];
   u.id=id; u.ships=sp.map((p,i)=>{ const hy=alDuel()?Math.max(AR.by0+22,p.y-170):Math.max(TOP+50,p.y-165); return {sx:p.x,sy:p.y,hx:p.x,hy,x:p.x-380,y:hy-140,c:null,id:id}; });
   u.st='warn'; u.pt=0; u.live=UFO_RECALL; u.started=B.t; B.ufoBn=2.8; if(window.__ufoStat) window.__ufoStat.start=(window.__ufoStat.start||0)+1;
   if(alInVS()){ VS.ufoCount=(VS.ufoCount||0)+1; const ai=VS.a.ai; ai.ufoGo=window.__aiUfo!=null?window.__aiUfo:(Math.random()<0.4+0.6*(VS.rv.loot||0.5)); }

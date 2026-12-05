@@ -102,14 +102,11 @@ const TIER={
   normal:{stars:2,label:'보통',hp:1.0,cnt:1.0,spd:1.0,boss:1.0,tele:1.0,dmg:1,elite:0.04,reward:320,coin:1.0},
   hard:{stars:3,label:'어려움',hp:1.25,cnt:1.15,spd:1.07,boss:1.18,tele:0.92,dmg:1,elite:0.14,reward:700,coin:1.25}
 };
-function makeBounties(){
-  const mk=tier=>{ const [name,col]=pick(BOUNTY_POOL[tier]); return Object.assign({name,col,tier},TIER[tier]); };
-  return [mk('easy'),mk('normal'),mk('hard')];
-}
+// v14: makeBounties() 는 pst.js (수배 4단계)
 
 /* =================== 상태 =================== */
 let SC='title', paused=false;
-let R=null, V={bounties:makeBounties(),sel:1,gun:'revolver'}, B=null, D=null, M={sel:-1}, EV=null;
+let R=null, V={bounties:[],sel:0,gun:'revolver'}, B=null, D=null, M={sel:-1}, EV=null;
 let panelRefs={};
 const keys={};
 const cardCount=id=>(R&&R.cards[id])||0;

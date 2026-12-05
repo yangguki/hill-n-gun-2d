@@ -2,9 +2,9 @@
 /* =================== 전투: 시작 =================== */
 const MAXP=230;
 function initBattle(){
-  const S=STAGES[R.stage], reg=REGIONS[S.r], boss=S.k==='boss', bn=R.bounty;
+  const S=R.cave?{r:2,k:'zone',n:1}:STAGES[R.stage], reg=REGIONS[S.r], boss=S.k==='boss', bn=R.bounty, bt=(bn&&BT[bn.t])||null;
   buildArena(S.r,boss); addCampaignTerrain();
-  const zm=[1,1.6,2.3][S.r]*(S.n===2?1.18:1);
+  const zm=[1,1.6,2.3][S.r]*(S.n===2?1.18:1)*(bt?bt.zmK:1);
   const start={x:W*0.5,y:H-64};
   B={ boss, stage:R.stage, region:S.r, reg, zone:S.n, t:0, over:0,
     hero:{x:start.x,y:start.y,tx:start.x,ty:start.y,r:11,face:1,inv:0,roll:0,rollCd:0,dynCd:boss?2:0,mag:0,reload:0,reloadMax:0,rlTried:false,perf:false,dryT:0,rev:0,sp:null,punchCd:0,punchW:0,punchT:0,punchAng:0,fireT:0.3,aim:-1.57,hurt:0,dx:0,dy:0,recoil:0,blink:1,alt:1,step:0},
@@ -14,15 +14,16 @@ function initBattle(){
     hazT:rand(3,5), leverT:null, leverN:0, deputy:null, whiteT:0 };
   if(R.drink==='sarsa'&&R.stage===0) B.hero.dynCd=0;
   B.hero.mag=gunStats().mag;
+  if(R.carrySp&&SPG[R.carrySp]){ equipSp(B.hero,R.carrySp,null,true); text(B.hero.x,B.hero.y-56,'★ '+SPG[R.carrySp].name,RAR[SPG[R.carrySp].rar].c,13,1.2); }
   if(built('sheriff')&&save.deputy>0) B.deputy={x:start.x-34,y:start.y-4,fireT:1,lv:save.deputy,aim:-1.57,face:1,t:0,recoil:0,dx:0,dy:0,blink:1};
   if(boss){
-    const hp=[760,950,1650][S.r]*bn.boss*(1+0.03*R.cardsTotal);
+    const hp=[760,950,1650][S.r]*bn.boss*(1+0.03*R.cardsTotal)*(bt?bt.bossK:1);
     const bx=W/2, by=TOP+62;
     B.boss_o={boss:true,type:'boss',bk:reg.boss,x:bx,y:by,r:40,hp,maxHp:hp,t:0,flash:0,bump:0,aim:1.57,phase:1,minT:10,name:bn.name,col:bn.col,dead:false,vx:1};
     if(Math.random()<0.7) B.boss_o.carry=rollSp(true);
     B.enemies.push(B.boss_o); B.banner=reg.bossName; B.sub='두목 · '+bn.name; B.bannerT=2.6; sfx.warn(); setMusic('boss');
   } else { B.banner=reg.name+' '+S.n+'구역'; B.sub='언덕을 점령하라! · 위험: '+reg.hazName; B.bannerT=2.4; setMusic(reg.music); }
-  ufoPlan(); buildBgArena(); setPanelBattle(); $('mini').style.display='flex'; paused=false;
+  ufoPlan(); if(R.cave) caveSetup(); buildBgArena(); setPanelBattle(); $('mini').style.display='flex'; paused=false;
 }
 function pickEnemyType(){
   const reg=B.reg; const pool=reg.enemies.slice(); if(B.zone===2) pool.push(...reg.hard); return pick(pool);
@@ -143,7 +144,7 @@ function damageEnemy(e,d,crit,src,b){
 }
 function killEnemy(e,src){
   e.dead=true; if(e.carry&&!e.boss){ spawnDrop(e.x,e.y,e.carry,{}); e.carry=null; }
-  if(e.boss){ burst(e.x,e.y,40,['#ffe34c','#fff','#ffb347','#8fe3a8','#bfe4ff'],340,11); puff(e.x,e.y,16,'#e8d3a8'); shake(16); B.whiteT=0.25; sfx.win(); for(let i=0;i<18;i++) dropCoin(e.x,e.y,12*(1+B.region*0.4)); B.killed++; R.bossKills=(R.bossKills||0)+1; finishBattle(true); return; }
+  if(e.boss){ burst(e.x,e.y,40,['#ffe34c','#fff','#ffb347','#8fe3a8','#bfe4ff'],340,11); puff(e.x,e.y,16,'#e8d3a8'); shake(16); B.whiteT=0.25; sfx.win(); for(let i=0;i<18;i++) dropCoin(e.x,e.y,12*(1+B.region*0.4)); text(e.x,e.y-60,'생포!','#fff7b0',24,1.6); B.killed++; R.bossKills=(R.bossKills||0)+1; finishBattle(true); return; }
   B.killed++; R.kills=(R.kills||0)+1; sfx.pop(); burst(e.x,e.y,e.elite?16:9,['#ffe34c','#fff','#ffd0a0','#bfe4ff'],e.elite?220:160,e.elite?8:6); puff(e.x,e.y,5,'#e8d3a8');
   const n=e.elite?5:1+(Math.random()<0.5?1:0); for(let i=0;i<n;i++) dropCoin(e.x,e.y,ENEMY[e.type].coin*(0.7+0.15*B.zone+0.22*B.region)*(e.elite?1.4:1)/(e.elite?1:n));
   if(cardCount('candy')&&Math.random()<0.06*cardCount('candy')) B.pickups.push({x:e.x,y:e.y,t:0});
@@ -321,7 +322,8 @@ function step(dt){
   for(const e of B.enemies) if(!e.dead) stepEnemy(e,dt);
   B.enemies=B.enemies.filter(e=>!e.dead);
   if(B.focus&&!B.enemies.includes(B.focus)) B.focus=null;
-  stepHazards(dt);
+  { const h0=B.hazT; stepHazards(dt); if(R.bounty.hazM&&B.hazT>h0+0.01) B.hazT*=R.bounty.hazM; }
+  if(B.cave) stepCave(dt);
   // 총알
   for(let i=B.bullets.length-1;i>=0;i--){
     const b=B.bullets[i]; b.px=b.x; b.py=b.y; b.x+=b.vx*dt; b.y+=b.vy*dt; b.life-=dt; let rm=false;
@@ -345,7 +347,7 @@ function step(dt){
     if(rm) B.eb.splice(i,1); }
   stepCoins(dt,false);
   for(let i=B.pickups.length-1;i>=0;i--){ const p=B.pickups[i]; p.t+=dt; const d=Math.hypot(h.x-p.x,h.y-p.y); if(d<90){ p.x+=(h.x-p.x)*dt*5; p.y+=(h.y-p.y)*dt*5; } if(d<18){ B.pickups.splice(i,1); if(R.hp<maxHpNow()) R.hp++; text(h.x,h.y-36,'+1','#8fe3a8',16,0.7); burst(h.x,h.y,6,['#8fe3a8','#fff'],120,6); sfx.coin(); } else if(p.t>12) B.pickups.splice(i,1); }
-  if(!B.ended&&!B.boss&&B.spawned>=B.total&&!B.enemies.some(e=>!e.dead)){ finishBattle(true); B.banner='구역 정리!'; B.sub=''; B.bannerT=1.4; sfx.win(); }
+  if(!B.ended&&!B.boss&&!B.cave&&B.spawned>=B.total&&!B.enemies.some(e=>!e.dead)){ finishBattle(true); B.banner='구역 정리!'; B.sub=''; B.bannerT=1.4; sfx.win(); }
 }
 function nearestOther(e,b){ let best=null,bd=170*170; for(const q of B.enemies){ if(q===e||!targetable(q)||b.hit.includes(q)) continue; const d=(q.x-e.x)**2+(q.y-e.y)**2; if(d<bd){bd=d;best=q;} } return best; }
 function flareBoom(x,y,d){ explode(x,y,46,d*1.3,'flare',1); if(B.fires.length<6) B.fires.push({x,y,r:34,t:2.2,tick:0.3,d:d*0.45}); addLight(x,y,200,1.6); }

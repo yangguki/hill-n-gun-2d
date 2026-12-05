@@ -1,14 +1,41 @@
-/* =================== v10: 3대3 친구 대전 (중계 서버 없음 · 방장 중심 별 모양 P2P) ===================
+/* =================== v13: 대전 (1대1 ~ 3대3 한 모드) · v10: 3대3 친구 대전 (중계 서버 없음 · 방장 중심 별 모양 P2P) ===================
    방장 1명이 판정(시뮬레이션)을 맡고 친구 최대 5명이 방장에게 직접 연결해요. 빈 자리는 AI 봇.
    1:1 친구 대전(NET)과는 완전히 따로 동작해요. */
-const TM_PREFIX='hillngun-v10t-', TM_V=12, TM_SNAP=0.05, TM_IN=1/30;
+const TM_PREFIX='hillngun-v14t-', TM_V=14, TM_SNAP=0.05, TM_IN=1/30;
 const TEAMS=[
   {name:'보안관단',short:'보안관',col:'#ffc93c',ink:'#7a5208',soft:'rgba(255,201,60,.28)',hats:['#d9a84a','#c98f3a','#e6b860'],pon:['#ffe08a','#f6d27a','#ffe9a8']},
   {name:'무법자단',short:'무법자',col:'#b48cff',ink:'#4a2f8f',soft:'rgba(180,140,255,.28)',hats:['#6f52b8','#5a4496','#8468cc'],pon:['#c9b0ff','#b7a0f0','#d8c6ff']}];
 const TM_BOTGUN=['revolver','rifle','shotgun','revolver','rifle','shotgun']; // 양 팀 대칭
-const TM_RV={react:0.24,err:0.085,lead:0.6,rollP:0.45,dynP:0.55,perfect:0.3};
-const TM_MAPS=[{id:'big3',name:'대평원 3v3',desc:'넓은 평원 · 덤불 많음'},{id:'plaza3',name:'광장 3v3',desc:'넓힌 광장 · 엄폐물 촘촘'}];
-const TNET={role:null,st:'off',code:'',sid:'',peer:null,conn:null,guests:new Map(),tr:null,slots:null,map:'big3',me:0,gn:0,stats:null,lastRx:0,ping:0,timer:null,msg:''};
+/* 봇 난이도 4단계. 보통 = 기존 TM_RV 수치 그대로.
+   사람이 직접 조작하는 자리(테스트용 __tmBot 포함)는 항상 보통.
+   빈 자리 봇과, 연결이 끊겨 AI가 대신하는 자리만 이 설정을 따라요. */
+const TM_AI=[
+  {id:'easy',  name:'쉬움',   react:0.62,err:0.22, lead:0.08,rollP:0.08,dynP:0.10,perfect:0.00,cool:[1.0,1.9], burst:0.5,rlWait:0.8,rlMag:0.10,tgT:[1.1,1.8], visW:70, hpW:0.12,punch:0.8,loot:0.4,fireP:0.62,spdM:0.90,dmgM:0.88,push:0},
+  {id:'normal',name:'보통',   react:0.24,err:0.085,lead:0.60,rollP:0.45,dynP:0.55,perfect:0.30,cool:[0.35,0.85],burst:1.0,rlWait:0.35,rlMag:0.40,tgT:[0.45,0.8],visW:220,hpW:0.60,punch:3.0,loot:1.0,fireP:1,   spdM:1.00,dmgM:1.00,push:0},
+  {id:'hard',  name:'어려움', react:0.11,err:0.040,lead:0.88,rollP:0.70,dynP:0.85,perfect:0.55,cool:[0.12,0.32],burst:1.4,rlWait:0.16,rlMag:0.50,tgT:[0.25,0.45],visW:300,hpW:1.10,punch:4.0,loot:1.2,fireP:1,   spdM:1.06,dmgM:1.16,push:1},
+  {id:'ace',   name:'고수',   react:0.05,err:0.014,lead:0.95,rollP:0.80,dynP:1.00,perfect:0.75,cool:[0.00,0.10],burst:1.6,rlWait:0.10,rlMag:0.50,tgT:[0.28,0.50],visW:380,hpW:2.00,punch:4.5,loot:1.3,fireP:1,   spdM:1.12,dmgM:1.30,push:1}
+];
+const tmAiOk=id=>{ const k=id||'normal'; return TM_AI.some(x=>x.id===k)?k:'normal'; };
+const tmAi=id=>TM_AI.find(x=>x.id===tmAiOk(id));
+const tmSavedAi=()=>tmAiOk(save.tmAi);
+const tmRv=f=>{
+  if(f&&f.human&&!f.botCtl) return tmAi('normal');
+  return tmAi((TM&&TM.ai)||(TNET&&TNET.ai)||window.__aiLv);
+};
+const TM_RV=tmAi('normal'); // 예전 이름 유지 (보통)
+const TM_SMALL=[{id:'arena',name:'광장',desc:'한 화면 아레나 (소형)',limit:60},{id:'tall',name:'협곡길',desc:'세로로 긴 길 (소형)',limit:75}];
+const TM_BIG=[{id:'plaza3',name:'큰 광장',desc:'넓힌 광장 · 엄폐물 촘촘',limit:90},{id:'big3',name:'대평원',desc:'넓은 평원 · 덤불 많음',limit:90}];
+const TM_MAPS=TM_SMALL.concat(TM_BIG);
+// 인원수에 맞는 맵: 3명 이하(1대1·1대2)는 소형, 4명 이상(1대3·2대2·2대3·3대3)은 대형
+const tmMapsFor=n=>n<=3?TM_SMALL:TM_BIG;
+const tmMapOk=(id,n)=>tmMapsFor(n).some(m=>m.id===id);
+const tmDefMap=n=>n<=3?'arena':'big3';
+const tmLimit=id=>(TM_MAPS.find(m=>m.id===id)||{limit:90}).limit;
+// 인원이 적은 쪽 도움: 모자란 사람 1명당 체력 +TM_BAL (2명 차이면 두 배)
+const TM_BAL=0.8;
+const tmBal=sz=>{ const k=window.__balK!=null?window.__balK:TM_BAL; return [1+k*Math.max(0,sz[1]-sz[0]),1+k*Math.max(0,sz[0]-sz[1])]; };
+const tmSavedSz=()=>[Math.min(3,Math.max(1,(save.tmA|0)||3)),Math.min(3,Math.max(1,(save.tmB|0)||3))];
+const TNET={role:null,st:'off',code:'',sid:'',peer:null,conn:null,guests:new Map(),tr:null,slots:null,sz:[3,3],solo:false,up:false,ai:'normal',map:'big3',me:0,gn:0,stats:null,lastRx:0,ping:0,timer:null,msg:''};
 let TM=null;
 const tmLostMs=()=>window.__tmLostMs||15000;
 const tmBridge=()=>!!window.__bridge3;
@@ -32,24 +59,34 @@ function tmReset(){
   if(TNET.timer){ clearInterval(TNET.timer); TNET.timer=null; }
   try{ if(TNET.conn) TNET.conn.close(); }catch(e){} for(const r of TNET.guests.values()){ try{ r.c&&r.c.close(); }catch(e){} }
   try{ if(TNET.peer) TNET.peer.destroy(); }catch(e){}
-  Object.assign(TNET,{role:null,st:'off',code:'',peer:null,conn:null,guests:new Map(),tr:null,slots:null,me:0,gn:0,stats:null,lastRx:0,ping:0,msg:''});
+  Object.assign(TNET,{role:null,st:'off',code:'',peer:null,conn:null,guests:new Map(),tr:null,slots:null,sz:[3,3],solo:false,up:false,ai:'normal',me:0,gn:0,stats:null,lastRx:0,ping:0,msg:''});
 }
 function tmSlot0(){ const c=ctlPack(); return {k:'h',sid:'host',name:'방장',gun:(save.vs.sel&&save.vs.sel.gun)||'revolver',ch:myCh(),ready:true,rm:c.rm,fm:c.fm}; }
 function tmEmpty(){ return {k:'e'}; }
-function tmCreate(){
-  tmReset(); TNET.role='host'; TNET.code=tmBridge()?(window.__bridgeCode3||'TEAM3'):genCode(5); TNET.sid='host';
-  TNET.slots=[tmSlot0(),tmEmpty(),tmEmpty(),tmEmpty(),tmEmpty(),tmEmpty()]; TNET.me=0; TNET.map=save.tmMap||'big3';
+function tmCreate(solo){
+  tmReset(); TNET.role='host'; TNET.sid='host'; TNET.sz=tmSavedSz(); TNET.ai=tmAiOk(window.__aiLv||tmSavedAi()); TNET.wr=wrOk(window.__wrLv||save.tmWr); TNET.solo=solo===true;
+  TNET.code=TNET.solo?'':(tmBridge()?(window.__bridgeCode3||'TEAM3'):genCode(5));
+  const n=TNET.sz[0]+TNET.sz[1];
+  TNET.slots=[tmSlot0()]; while(TNET.slots.length<n) TNET.slots.push(tmEmpty()); TNET.me=0; TNET.map=tmMapOk(save.tmMap,n)?save.tmMap:tmDefMap(n);
   TNET.stats={tx:0,rx:0,txN:0,rxN:0,t0:nowMs()};
   TNET.timer=setInterval(tmHostTimer,250);
-  if(tmBridge()){ TNET.st='lobby'; showTmLobby(); return; }
+  if(TNET.solo||tmBridge()){ TNET.st='lobby'; showTmLobby(); return; }
   if(typeof Peer==='undefined'){ showTmMenu('연결 라이브러리를 불러오지 못했어요'); return; }
   TNET.st='opening'; showTmLobby('방을 여는 중…');
   tmOpenPeer();
 }
+// 혼자 하기 로비에서 '친구 초대' — 같은 로비에서 온라인 방을 열어요
+function tmGoOnline(){
+  if(TNET.role!=='host'||!TNET.solo) return;
+  TNET.solo=false; TNET.code=tmBridge()?(window.__bridgeCode3||'TEAM3'):genCode(5);
+  if(tmBridge()){ TNET.st='lobby'; showTmLobby(); return; }
+  if(typeof Peer==='undefined'){ TNET.solo=true; TNET.code=''; tmUi('연결 라이브러리를 불러오지 못했어요'); return; }
+  TNET.up=true; TNET.st='opening'; showTmLobby('방을 여는 중…'); tmOpenPeer();
+}
 function tmOpenPeer(){
   const pr=new Peer(TM_PREFIX+TNET.code,peerOpts()); TNET.peer=pr;
-  pr.on('open',()=>{ TNET.st='lobby'; showTmLobby(); });
-  pr.on('error',e=>{ const t=e&&e.type; if(t==='unavailable-id'&&TNET.st==='opening'){ TNET.code=genCode(5); try{pr.destroy();}catch(_){} tmOpenPeer(); return; } if(TNET.st==='opening') showTmMenu('방을 열지 못했어요 ('+(t||'오류')+')'); });
+  pr.on('open',()=>{ TNET.st='lobby'; TNET.up=false; showTmLobby(); });
+  pr.on('error',e=>{ const t=e&&e.type; if(t==='unavailable-id'&&TNET.st==='opening'){ TNET.code=genCode(5); try{pr.destroy();}catch(_){} tmOpenPeer(); return; } if(TNET.st==='opening'){ if(TNET.up){ TNET.up=false; TNET.solo=true; TNET.code=''; TNET.st='lobby'; try{ pr.destroy(); }catch(_){} TNET.peer=null; showTmLobby('방을 열지 못했어요 ('+(t||'오류')+') — 혼자 하기는 계속 돼요'); } else showTmMenu('방을 열지 못했어요 ('+(t||'오류')+')'); } });
   pr.on('connection',c=>{
     c.on('open',()=>{ const key=c.peer; const r={key,c,send:s=>{ if(c.open) c.send(s); },tx:0,lastRx:nowMs()}; TNET.guests.set(key,r);
       c.on('data',d=>{ try{ tmRx(key,typeof d==='string'?d:String(d)); }catch(e){ console.error('tm rx',e); } });
@@ -57,7 +94,7 @@ function tmOpenPeer(){
   });
 }
 function tmSid(){ try{ let s=sessionStorage.getItem('hng_tm_sid'); if(!s){ s=Math.random().toString(36).slice(2,10); sessionStorage.setItem('hng_tm_sid',s); } return s; }catch(e){ return Math.random().toString(36).slice(2,10); } }
-function tmHello(){ const c=ctlPack(); tmToHost({t:'hi',v:TM_V,sid:TNET.sid,gun:(save.vs.sel&&save.vs.sel.gun)||'revolver',ch:myCh(),rm:c.rm,fm:c.fm}); }
+function tmHello(){ const c=ctlPack(); tmToHost({t:'hi',v:TM_V,sid:TNET.sid,gun:(save.vs.sel&&save.vs.sel.gun)||'revolver',ch:myCh(),rm:c.rm,fm:c.fm,wu:stUnlockList()}); }
 function tmJoin(code){
   code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6); if(code.length<4&&!tmBridge()){ showTmMenu('방 코드를 확인해 주세요'); return; }
   tmReset(); TNET.role='guest'; TNET.code=code; TNET.sid=window.__tmSid||tmSid(); TNET.st='joining';
@@ -86,11 +123,27 @@ function tmLink(){ const u=location.origin+location.pathname; const s=netParam('
 function tmAutoJoin(){ const r=netParam('room3'); if(!r) return false; showTmMenu(); setTimeout(()=>tmJoin(r),50); return true; }
 
 /* ---------- 방장: 로비 ---------- */
+const tmTeamOf=(i,sz)=>i<(sz||TNET.sz)[0]?0:1;
+const tmRange=(t,sz)=>{ sz=sz||TNET.sz; return t?[sz[0],sz[0]+sz[1]]:[0,sz[0]]; };
 function tmFreeSlot(){
-  const S=TNET.slots, hum=[0,1].map(t=>S.slice(t*3,t*3+3).filter(s=>s.k!=='e').length);
-  const order=hum[0]<hum[1]?[0,1]:[1,0];
-  for(const t of order) for(let i=t*3;i<t*3+3;i++) if(S[i].k==='e') return i;
+  const S=TNET.slots, hum=[0,1].map(t=>{ const r=tmRange(t); return S.slice(r[0],r[1]).filter(s=>s.k!=='e').length; });
+  const order=hum[0]<=hum[1]?[0,1]:[1,0];
+  for(const t of order){ const r=tmRange(t); for(let i=r[0];i<r[1];i++) if(S[i].k==='e') return i; }
   return -1;
+}
+// 방장: 팀 인원수 바꾸기 (1~3 대 1~3). 사람들은 같은 팀에 남고, 넘치면 반대 팀 빈 자리로 옮겨요. 자리가 모자라면 거절
+function tmResize(a,b){
+  if(TNET.role!=='host'||TNET.st!=='lobby'||!TNET.slots) return false;
+  a=Math.min(3,Math.max(1,a|0)); b=Math.min(3,Math.max(1,b|0)); const os=TNET.sz, old=TNET.slots, cap=[a,b];
+  const teams=[[],[]];
+  old.forEach((s,i)=>{ if(s.k!=='e') teams[tmTeamOf(i,os)].push({s,rec:s.k==='g'?tmRecOfSlot(i):null,host:s.k==='h'}); });
+  const hn=teams[0].length+teams[1].length;
+  if(hn>a+b){ tmUi('사람이 '+hn+'명이라 '+a+'대'+b+'로는 못 줄여요'); return false; }
+  const over=[]; for(let t=0;t<2;t++){ teams[t].sort((x,y)=>(y.host?1:0)-(x.host?1:0)); while(teams[t].length>cap[t]) over.push({t,e:teams[t].pop()}); }
+  for(const o of over){ const u=1-o.t; if(teams[u].length>=cap[u]){ tmUi('자리가 모자라서 '+a+'대'+b+'로 못 바꿔요'); return false; } teams[u].push(o.e); }
+  const ns=[]; let me=0;
+  for(let t=0;t<2;t++){ for(let k=0;k<cap[t];k++){ const e=teams[t][k]; if(e){ if(e.host) me=ns.length; if(e.rec) e.rec.slot=ns.length; if(e.s.k==='g') e.s.ready=false; ns.push(e.s); } else ns.push(tmEmpty()); } }
+  TNET.sz=[a,b]; TNET.slots=ns; TNET.me=me; save.tmA=a; save.tmB=b; const n=a+b; if(!tmMapOk(TNET.map,n)) TNET.map=tmDefMap(n); save.tmMap=TNET.map; persist(); tmLobbySync(); return true;
 }
 function tmHostRx(rec,m){
   rec.lastRx=nowMs();
@@ -103,6 +156,7 @@ function tmHostRx(rec,m){
         si=tmFreeSlot(); if(si<0){ tmSendRec(rec,{t:'full'}); return; }
         TNET.slots[si]={k:'g',sid:m.sid,name:'친구'+(++TNET.gn),gun:VG[m.gun]?m.gun:'revolver',ch:chOk(m.ch),ready:false,rm:m.rm==='auto'?'auto':'manual',fm:['auto','aim','hold'].includes(m.fm)?m.fm:'hold'};
       }
+      if(Array.isArray(m.wu)) TNET.slots[si].wu=m.wu.filter(i=>typeof i==='string'&&SPG[i]).slice(0,64);
       for(const [k,r] of TNET.guests) if(r!==rec&&r.sid===m.sid){ r.gone=true; TNET.guests.delete(k); }
       rec.slot=si; rec.inS=0; rec.inp=null; rec.done={rn:0,ln:0,pn:0,dn:0,sn:0}; rec.last=[]; rec.full=true;
       tmSendRec(rec,{t:'wel',v:TM_V,slot:si,code:TNET.code});
@@ -116,7 +170,7 @@ function tmHostRx(rec,m){
   }
 }
 function tmMoveSlot(from,to,rec){
-  const S=TNET.slots; if(to<0||to>5||from===to||S[to].k!=='e') return;
+  const S=TNET.slots; if(to<0||to>=S.length||from===to||!S[to]||S[to].k!=='e') return;
   S[to]=S[from]; S[from]=tmEmpty(); if(rec) rec.slot=to; if(S[to].k==='h') TNET.me=to; tmLobbySync();
 }
 function tmGuestGone(rec){
@@ -127,7 +181,8 @@ function tmGuestGone(rec){
 function tmLobbyPub(){ return TNET.slots.map(s=>s.k==='e'?{k:'e'}:{k:s.k,n:s.name,g:s.gun,c:chOk(s.ch),r:s.ready?1:0,rm:s.rm,fm:s.fm}); }
 function tmLobbySync(){
   const pub=tmLobbyPub();
-  for(const r of TNET.guests.values()) if(r.slot!=null) tmSendRec(r,{t:'lob',slots:pub,map:TNET.map,you:r.slot});
+  const wn=tmWrCommon().length;
+  for(const r of TNET.guests.values()) if(r.slot!=null) tmSendRec(r,{t:'lob',slots:pub,map:TNET.map,you:r.slot,sz:TNET.sz,ai:TNET.ai,wr:wrOk(TNET.wr),wn});
   if(SC==='tmnet'&&!TM) showTmLobby();
 }
 function tmAllReady(){ return TNET.slots.every(s=>s.k!=='g'||s.ready); }
@@ -144,21 +199,25 @@ function tmHostTimer(){
 }
 function tmReplace(f,rec){
   f.botCtl=true; f.netLost=false; if(rec) rec.replaced=true; f.ai.tg=null;
+  const rv=tmAi(TM.ai); if(!f.aiDmg){ f.spd=Math.round(f.spd*(rv.spdM||1)); f.aiDmg=rv.dmgM||1; }
   if(B) text(f.x,f.y-64,f.name+' → AI 대신','#fff',12,1.4);
   tmEv(['ai',f.slot,1]); TM.log.push({t:Math.round(TM.t*10)/10,round:TM.round,slot:f.slot,ev:'replaced',at:nowMs()});
 }
 function tmRejoin(rec){
   const f=TM.F[rec.slot]; if(!f) return; f.netLost=false;
-  tmSendRec(rec,{t:'go',seed:TM.g.seed,map:TM.g.map,roster:TM.roster,lim:TM.limit,you:rec.slot});
+  tmSendRec(rec,{t:'go',seed:TM.g.seed,map:TM.g.map,roster:TM.roster,lim:TM.limit,sz:TM.sz,ai:TM.ai,wr:TM.g.wr,wp:TM.g.wp,you:rec.slot});
   tmSendRec(rec,{t:'r',rn:TM.rn,seed:TM.seed,round:TM.round,sc:TM.score,hash:TM.hash,rk:AR.rocks.map(k=>k.nid),bu:AR.bushes.map(b=>b.nid)});
   rec.last=[];
 }
 function tmStartGame(){
   if(TNET.role!=='host'||TNET.st!=='lobby') return;
   if(!tmAllReady()){ tmUi('아직 준비 안 된 친구가 있어요'); return; }
-  const roster=TNET.slots.map((s,i)=>s.k==='e'?{slot:i,team:i<3?0:1,name:'AI 봇',human:false,gun:TM_BOTGUN[i],ch:chRand(),rm:'manual',fm:'hold'}:{slot:i,team:i<3?0:1,name:s.name,human:true,sid:s.sid,gun:s.gun,ch:chOk(s.ch),rm:s.rm,fm:s.fm});
-  const seed=(Math.random()*0x7fffffff)|0, lim=window.__tmLimit||90;
-  const go={t:'go',seed,map:TNET.map,roster,lim};
+  const sz=TNET.sz.slice();
+  const roster=TNET.slots.map((s,i)=>{ const team=tmTeamOf(i,sz), k=i-tmRange(team,sz)[0];
+    if(s.k==='e'){ const ch=chRand(); return {slot:i,team,k,name:chById(ch).short+'(봇)',human:false,gun:TM_BOTGUN[team*3+k],ch,rm:'manual',fm:'hold'}; }
+    return {slot:i,team,k,name:s.name,human:true,sid:s.sid,gun:s.gun,ch:chOk(s.ch),rm:s.rm,fm:s.fm}; });
+  const seed=(Math.random()*0x7fffffff)|0, lim=window.__tmLimit||tmLimit(TNET.map);
+  const wv=tmWrResolve(); const go={t:'go',seed,map:TNET.map,roster,lim,sz,ai:TNET.ai,wr:wv.wr,wp:wv.wp,wfb:wv.fb?1:0};
   TNET.st='game';
   for(const r of TNET.guests.values()) if(r.slot!=null&&!r.gone){ r.replaced=false; r.lost=false; tmSendRec(r,Object.assign({},go,{you:r.slot})); }
   tmStart(go,TNET.me);
@@ -169,7 +228,7 @@ function tmGuestRx(m){
   TNET.lastRx=nowMs();
   switch(m.t){
     case 'wel': TNET.me=m.slot; if(TNET.st==='joining') TNET.st='lobby'; break;
-    case 'lob': TNET.slots=m.slots; TNET.map=m.map; TNET.me=m.you; TNET.st='lobby'; if(!TM) showTmLobby(); break;
+    case 'lob': TNET.slots=m.slots; TNET.sz=m.sz||[3,3]; TNET.map=m.map; TNET.ai=tmAiOk(m.ai); TNET.wr=wrOk(m.wr); TNET.wn=m.wn|0; TNET.me=m.you; TNET.st='lobby'; if(!TM) showTmLobby(); break;
     case 'full': tmReset(); showTmMenu(m.why==='started'?'이미 경기가 시작된 방이에요':'방이 꽉 찼어요 (최대 6명)'); break;
     case 'go': if(TM&&TM.phase!=='mend'&&TM.g.seed===m.seed){ TNET.me=m.you; break; } TNET.st='game'; TNET.me=m.you; tmStart(m,m.you); break;
     case 'r': tmGuestRound(m); break;
@@ -193,14 +252,16 @@ function tmStart(g,my){
   SC='tm';
   B={vs:true,tm:true,t:0,parts:[],texts:[],lights:[],muzzles:[],shake:0,flash:0,whiteT:0,hitStop:0,hsCool:0,reg:REGIONS[0],dyn:[],bullets:[],eb:[],enemies:[],coins:[],warns:[],haz:[],lobs:[],fires:[],pickups:[],chain:[],hero:null};
   const host=TNET.role==='host';
-  TM={g,roster:g.roster,host,my,F:[],phase:'wait',pt:0,t:0,round:0,rn:0,score:[0,0],need:2,limit:g.lim||90,bullets:B.bullets,dyn:B.dyn,ev:[],bid:0,
+  TM={g,wr:tmWrRule(g),roster:g.roster,host,my,F:[],phase:'wait',pt:0,t:0,round:0,rn:0,score:[0,0],need:2,sz:(g.sz||[3,3]).slice(),ai:tmAiOk(g.ai||window.__aiLv),limit:g.lim||90,bullets:B.bullets,dyn:B.dyn,ev:[],bid:0,
     st:g.roster.map(()=>({dmg:0,ko:0})),log:[],press:[],res:null,seed:0,hash:'',snapAcc:0,q:0,perf:{frame:[],acc:0,netAcc:0},hashBad:0,feed:[],
     G:{acc:0,s:0,hist:[],cnt:{rn:0,ln:0,pn:0,dn:0,sn:0},rx:0,lastQ:0,pulseT:0,roll:0,err:[]},
     snapSz:[],naiveSz:[],rkIds:new Set(),buIds:new Set(),raw:[]};
   VS={t:0,chain:[],bullets:TM.bullets,dyn:TM.dyn,fires:[],phase:'fight',net:{tm:1},rv:{ri:0,name:'',short:''},p:null,a:null,mapId:'big',tm:true};
-  const c=ctlPack();
+  const c=ctlPack(); const TM_BALF=tmBal(TM.sz); TM.bal=TM_BALF;
   for(const r of g.roster){
     const f=chApply(mkFighter(r.slot,VG[r.gun]?r.gun:'revolver','none',tmPal(r),null),r.ch);
+    f.k=r.k!=null?r.k:r.slot%3; if(TM_BALF[r.team]>1){ f.hpMax=Math.round(f.hpMax*TM_BALF[r.team]); f.hp=f.hpMax; }
+    if(!r.human){ const rv=tmAi(TM.ai); f.spd=Math.round(f.spd*(rv.spdM||1)); f.aiDmg=rv.dmgM||1; }
     Object.assign(f,{slot:r.slot,team:r.team,name:r.name,human:r.human,sid:r.sid||null,botCtl:false,alive:true,vis:true,netLost:false,buf:[],
       ctl:r.slot===my?{rl:c.rm,fm:c.fm}:{rl:r.human?r.rm:'manual',fm:r.human?r.fm:'hold'},shotIdle:0,
       ai:{t:0,tg:null,tgT:0,str:1,strT:0,cool:0.4,react:0.3,dynT:2,rlT:0,vx:0,vy:0,pv:null,shots:0,lastMag:null}});
@@ -210,10 +271,10 @@ function tmStart(g,my){
   setMusic('desert');
   if(host) tmNewRound(); else { TM.phase='wait'; tmGenMap(g.map,g.seed); tmPlaceAll(); vsBuildBg(); vsCamUpdate(0,true); }
 }
-function tmPal(r){ const T0=TEAMS[r.team], k=r.slot%3; return {pon:T0.pon[k],cape:T0.hats[k],scarf:r.team?'#d0f0ff':'#fff4c8',hat:T0.hats[k],brim:r.team?'#3f3266':'#7a5a2a',band:r.team?'#9fe0ff':'#fff4c8',hair:r.team?'#3a2a40':'#6a4a2a'}; }
+function tmPal(r){ const T0=TEAMS[r.team], k=(r.k!=null?r.k:r.slot)%3; return {pon:T0.pon[k],cape:T0.hats[k],scarf:r.team?'#d0f0ff':'#fff4c8',hat:T0.hats[k],brim:r.team?'#3f3266':'#7a5a2a',band:r.team?'#9fe0ff':'#fff4c8',hair:r.team?'#3a2a40':'#6a4a2a'}; }
 function tmGenMap(mid,seed){
   const R0=Math.random; Math.random=seededRng(seed>>>0);
-  try{ if(mid==='plaza3') tmPlaza3(); else { vsGenMap('big'); AR.tmid='big3'; } }
+  try{ if(mid==='plaza3') tmPlaza3(); else if(mid==='arena'||mid==='tall'){ const W0=W; W=866; try{ vsGenMap(mid); } finally{ W=W0; } AR.tmid=mid; } else { vsGenMap('big'); AR.tmid='big3'; } }
   finally { Math.random=R0; }
   if(mid==='plaza3'){ const R1=Math.random; Math.random=seededRng((seed^0x5bd1e995)>>>0); try{ tmPlazaLoot(); } finally{ Math.random=R1; } }
   if(window.__noDrops) for(const k of AR.rocks){ k.loot=false; k.lootId=null; }
@@ -244,10 +305,10 @@ function tmPlaza3(){
 }
 function tmPlaceAll(){
   for(const f of TM.F){
-    const s=AR.tsp[f.team][f.slot%3]; f.x=s.x; f.y=s.y; f.hp=f.hpMax; f.alive=true; f.mag=f.gun.mag; f.reload=0; f.rlTried=false; f.rlAuto=false; f.perf=false;
+    const s=AR.tsp[f.team][(f.k!=null?f.k:f.slot)%3]; f.x=s.x; f.y=s.y; f.hp=f.hpMax; f.alive=true; f.mag=f.gun.mag; f.reload=0; f.rlTried=false; f.rlAuto=false; f.perf=false;
     f.fireT=0.6; f.roll=0; f.rollCd=0; f.dynCd=4; f.inv=0; f.hurt=0; f.kx=f.ky=0; f.dx=f.dy=0; f.recoil=0; f.rev=0; f.nav=null; f.stun=0; f.punchCd=0.6; f.punchT=0; f.punchW=0;
     f.aim=f.team?Math.PI*0.75:-Math.PI*0.25; f.face=f.team?-1:1; f.buf=[]; f.vis=true; f.campT=0; f.campB=null; f.slowT=0; f.spin=0; f.shotIdle=0; f.sp=null; f.gun=f.baseGun; f.gunId=f.baseId; f.mag=f.gun.mag; f.lassoT=0; f.dazT=0; f.heavyT=0; f.drawT=0; f.hc=0;
-    f.ai.tg=null; f.ai.tgT=0; f.ai.react=TM_RV.react; f.ai.cool=rand(0.4,0.9); f.ai.shots=0; f.ai.lastMag=null;
+    f.ai.tg=null; f.ai.tgT=0; f.ai.react=tmRv(f).react; f.ai.cool=rand(0.4,0.9); f.ai.shots=0; f.ai.lastMag=null;
   }
   TM.raw=[];
 }
@@ -284,7 +345,7 @@ function tmFire(f,ang){
 function tmFire0(f,ang){
   markShot(f); const g=f.gun, vk=f.sp?f.sp.id:0; f.mag--; f.fireT=1/g.rate; f.recoil=1; f.rev=Math.max(f.rev,1.0); const oy=f.y-6; let ox=0,oyy=0;
   if(f.gunId==='dual'){ f.alt=-f.alt; ox=Math.cos(ang+1.57)*6*f.alt; oyy=Math.sin(ang+1.57)*6*f.alt; }
-  const mx=f.x+Math.cos(ang)*26+ox, my=oy+Math.sin(ang)*26+oyy; const pm=f.perf?1.2:1; if(f.mag<=0) f.perf=false;
+  const mx=f.x+Math.cos(ang)*26+ox, my=oy+Math.sin(ang)*26+oyy; const pm=(f.perf?1.2:1)*(f.aiDmg||1); if(f.mag<=0) f.perf=false;
   for(let i=0;i<g.pellets;i++){
     const a=ang+(g.pellets>1?(i-(g.pellets-1)/2)*(g.spread/(g.pellets-1)*2)+rand(-0.04,0.04):rand(-g.spread,g.spread)); const crit=Math.random()<0.08;
     const b={id:++TM.bid,src:f.slot,team:f.team,own:0,x:mx,y:my,sx:mx,sy:my,vx:Math.cos(a)*g.spd,vy:Math.sin(a)*g.spd,d:g.dmg*pm*(crit?1.6:1),crit,life:g.range/g.spd,r:crit?6:(g.aoe?7:4.5),flare:!!g.aoe,range:g.range,fall:!!g.fall};
@@ -393,16 +454,16 @@ function tmSeparate(){
 
 /* ---------- AI 봇 (기존 AI 도구 재사용: aiAimAt · navDir · hasLOS · vsSeen) ---------- */
 function tmBrain(f,dt){
-  const ai=f.ai, rv=TM_RV, press=[], out={mx:0,my:0,has:false,aim:f.aim,fire:false,press};
+  const ai=f.ai, rv=tmRv(f), press=[], out={mx:0,my:0,has:false,aim:f.aim,fire:false,press};
   if(!f.alive||TM.phase!=='fight') return out;
   ai.t+=dt;
-  if(ai.lastMag!=null&&f.mag<ai.lastMag){ ai.shots++; if(ai.shots>=(f.gun.burst||3)){ ai.shots=0; ai.cool=rand(0.35,0.85); } } ai.lastMag=f.mag; ai.cool-=dt;
+  if(ai.lastMag!=null&&f.mag<ai.lastMag){ ai.shots++; if(ai.shots>=Math.max(1,Math.round((f.gun.burst||3)*(rv.burst||1)))){ ai.shots=0; ai.cool=rand(rv.cool[0],rv.cool[1]); } } ai.lastMag=f.mag; ai.cool-=dt;
   const foes=TM.F.filter(o=>o.alive&&o.team!==f.team&&o.vis!==false);
   if(!foes.length){ const any=TM.F.find(o=>o.alive&&o.team!==f.team); if(any){ const nd=navDir(f,any.x,any.y); out.mx=nd.x; out.my=nd.y; } return out; }
   ai.tgT-=dt;
   if(ai.tgT<=0||!ai.tg||!ai.tg.alive||ai.tg.vis===false){
-    ai.tgT=rand(0.45,0.8); let best=null,bs=1e9;
-    for(const o of foes){ const d=Math.hypot(o.x-f.x,o.y-f.y), vis=vsSeen(o,f)&&hasLOS(f.x,f.y-6,o.x,o.y-6); const s=d-(vis?220:0)+o.hp*0.6+(o===ai.tg?-40:0); if(s<bs){ bs=s; best=o; } }
+    ai.tgT=rand(rv.tgT[0],rv.tgT[1]); let best=null,bs=1e9;
+    for(const o of foes){ const d=Math.hypot(o.x-f.x,o.y-f.y), vis=vsSeen(o,f)&&hasLOS(f.x,f.y-6,o.x,o.y-6); const s=d-(vis?rv.visW:0)+o.hp*rv.hpW+(o===ai.tg?-40:0); if(s<bs){ bs=s; best=o; } }
     if(best!==ai.tg){ ai.tg=best; ai.react=rv.react*rand(0.8,1.3); ai.pv=null; }
   }
   const tg=ai.tg; if(!tg) return out;
@@ -414,21 +475,23 @@ function tmBrain(f,dt){
   if(!los){ const nd=navDir(f,tg.x,tg.y); mx=nd.x; my=nd.y; }
   else { const pref=(f.gun.pref||230)*(low?1.45:1); const rad=clamp((d-pref)/70,-1,1); mx=ux*rad-uy*ai.str*0.85; my=uy*rad+ux*ai.str*0.85; }
   for(const o of TM.F){ if(o===f||!o.alive||o.team!==f.team) continue; const ex=f.x-o.x, ey=f.y-o.y, ed=Math.hypot(ex,ey); if(ed<48&&ed>0.1){ mx+=ex/ed*(48-ed)/26; my+=ey/ed*(48-ed)/26; } }
+  if(rv.push&&(tg.reload>0||tg.mag<=0)&&los){ mx+=ux*1.1; my+=uy*1.1; }
+  else if(rv.push&&low){ mx-=ux*0.9; my-=uy*0.9; }
   let th=null;
   for(const b of TM.bullets){ if(b.team===f.team) continue; const rx=f.x-b.x, ry=f.y-6-b.y, sp=Math.hypot(b.vx,b.vy)||1, tc=(rx*b.vx+ry*b.vy)/(sp*sp); if(tc<0||tc>0.45) continue; const cx=b.x+b.vx*tc-f.x, cy=b.y+b.vy*tc-(f.y-6), cd=Math.hypot(cx,cy); if(cd<f.r+12&&(!th||tc<th.t)){ const nx=-b.vy/sp, ny=b.vx/sp, s=(cx*nx+cy*ny)>0?-1:1; th={t:tc,nx:nx*s,ny:ny*s}; } }
   if(th){ if(f.rollCd<=0&&th.t<0.25&&Math.random()<rv.rollP*dt*14) press.push({k:'roll',x:th.nx,y:th.ny}); else { mx+=th.nx*1.8; my+=th.ny*1.8; } }
   for(const q of TM.dyn){ if(q.team===f.team) continue; const e=Math.hypot(f.x-q.tx,f.y-q.ty); if(e<105){ mx+=(f.x-q.tx)/(e||1)*3; my+=(f.y-q.ty)/(e||1)*3; } }
   const l=Math.hypot(mx,my); if(l>1){ mx/=l; my/=l; } out.mx=mx; out.my=my;
   if(los&&d<f.gun.range*0.95){
-    ai.react-=dt; out.has=true; out.aim=aiAimAt(f,{x:tg.x,y:tg.y,vx:ai.vx,vy:ai.vy},rv);
-    out.fire=ai.react<=0&&ai.cool<=0&&f.mag>0&&f.reload<=0;
+    ai.react-=dt; out.has=true; out.aim=aiAimAt(f,{x:tg.x,y:tg.y,vx:ai.vx,vy:ai.vy},ai.react<=0&&rv.err<0.06?Object.assign({},rv,{err:rv.err*0.65}):rv);
+    out.fire=ai.react<=0&&ai.cool<=0&&f.mag>0&&f.reload<=0&&Math.random()<(rv.fireP||1);
   } else { out.has=true; out.aim=Math.atan2(dy,dx); if(!seen) ai.react=Math.max(ai.react,rv.react*0.7); }
-  if(f.reload<=0&&(f.mag<=0||(f.mag<f.gun.mag*0.4&&!los))){ ai.rlT-=dt; if(ai.rlT<=0){ ai.rlT=0.35; press.push({k:'reload'}); } }
+  if(f.reload<=0&&(f.mag<=0||(f.mag<f.gun.mag*rv.rlMag&&!los))){ ai.rlT-=dt; if(ai.rlT<=0){ ai.rlT=rv.rlWait; press.push({k:'reload'}); } }
   if(f.reload>0&&!f.rlTried&&f.ctl.rl!=='auto'){ const el=f.reloadMax-f.reload; if(el>=rlA(f)*f.rlBase&&el<=rlB(f)*f.rlBase&&Math.random()<rv.perfect*dt*9) press.push({k:'reload'}); }
   ai.dynT-=dt;
   if(f.dynCd<=0&&ai.dynT<=0&&d>90&&d<DYN_RANGE){ ai.dynT=rand(1,2.2); const near=foes.filter(o=>Math.hypot(o.x-tg.x,o.y-tg.y)<80).length; if((!los||near>=2||Math.random()<0.25)&&Math.random()<rv.dynP) press.push({k:'dyn',x:tg.x+ai.vx*0.4,y:tg.y+ai.vy*0.4}); }
-  if(d<f.r+tg.r+PUNCH.reach&&f.punchCd<=0&&Math.random()<dt*3) press.push({k:'punch'});
-  tmBotLoot(f,out,los,d);
+  if(d<f.r+tg.r+PUNCH.reach&&f.punchCd<=0&&Math.random()<dt*(rv.punch||3)) press.push({k:'punch'});
+  tmBotLoot(f,out,los,d,rv);
   return out;
 }
 
@@ -464,7 +527,7 @@ function tmAlive(t){ return TM.F.filter(f=>f.team===t&&f.alive).length; }
 function tmCheckRound(){
   const a=tmAlive(0), b=tmAlive(1); let w=null, msg='';
   if(a===0||b===0) w=a===0&&b===0?-1:(a===0?1:0);
-  else if(TM.t>=TM.limit){ msg='시간 종료'; const hp=t=>TM.F.filter(f=>f.team===t).reduce((s,f)=>s+Math.max(0,f.hp)/f.hpMax,0); const ha=hp(0), hb=hp(1); w=Math.abs(ha-hb)<0.01?-1:(ha>hb?0:1); }
+  else if(TM.t>=TM.limit){ msg='시간 종료'; const hp=t=>{ const a=TM.F.filter(f=>f.team===t); return a.reduce((s,f)=>s+Math.max(0,f.hp)/f.hpMax,0)/Math.max(1,a.length); }; const ha=hp(0), hb=hp(1); w=Math.abs(ha-hb)<0.01?-1:(ha>hb?0:1); }
   if(w==null) return;
   if(w>=0) TM.score[w]++; TM.res=w; TM.msg=msg; TM.phase='rend'; TM.pt=0; for(const q of TM.dyn) q.fuse=99; ctReset();
   B.hitStop=0.15; tmRoundSfx(w); TM.log.push({round:TM.round,win:w,t:Math.round(TM.t*10)/10,msg});
@@ -709,19 +772,19 @@ function tmHud(me){
   for(let t=0;t<2;t++){
     const T0=TEAMS[t], w=Math.min(176,cx-66), x=t===0?6:cx+60;
     woodPlate(x,5,w,46); T(T0.name,x+10,16,11.5,T0.col,'left',3.2); T(String(sc[t]),x+w-12,17,17,'#fff','right',4);
-    TM.F.filter(f=>f.team===t).forEach((f,i)=>{ const bw=(w-16)/3-5, bx=x+8+i*((w-16)/3); const known=t===me.team||TM.host||f.vis!==false||!f.alive; bar(bx,33,bw,6,f.alive?(known?f.hp/f.hpMax:1):0,f.alive?(known?T0.col:'#d8d0c0'):'#999'); if(f.slot===TM.my) T('▲',bx+bw/2,46,8,'#fff','center',2); });
+    const nT=TM.sz[t]; TM.F.filter(f=>f.team===t).forEach((f,i)=>{ const bw=(w-16)/nT-5, bx=x+8+i*((w-16)/nT); const known=t===me.team||TM.host||f.vis!==false||!f.alive; bar(bx,33,bw,6,f.alive?(known?f.hp/f.hpMax:1):0,f.alive?(known?T0.col:'#d8d0c0'):'#999'); if(f.slot===TM.my) T('▲',bx+bw/2,46,8,'#fff','center',2); });
   }
   woodPlate(cx-50,5,100,22); T('라운드 '+Math.max(1,TM.round),cx,16,12,'#fff4c8','center',3.2);
   const left=Math.max(0,Math.ceil(TM.limit-TM.t)); T(TM.phase==='fight'?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'—',cx,40,15,left<=10&&TM.phase==='fight'?'#ffb0a0':'#fff','center',4);
-  T('3판 2선승 · 3대3',cx,54,9.5,'#fff3d0','center',3);
+  T('3판 2선승 · '+TM.sz[0]+'대'+TM.sz[1]+' · 봇 '+tmAi(TM.ai).name,cx,54,9.5,'#fff3d0','center',3);
   let y=68; for(const q of TM.feed){ ctx.save(); ctx.globalAlpha=clamp(q.t,0,1); T(q.s,W-(W<800?160:12),y,10,q.c,'right',3); ctx.restore(); y+=14; }
   const mt=me.team;
-  if(TM.phase==='intro'||TM.phase==='wait'){ const k=TM.pt; ctx.save(); ctx.translate(W/2,H*0.38); woodPlate(-175,-30,350,70); T(TM.phase==='wait'?'연결 중…':(k<1.15?'라운드 '+Math.max(1,TM.round):'대결!'),0,-6,k<1.15?26:34,'#fff4c8','center',6); T('나는 '+TEAMS[mt].name+' · 마지막까지 남은 팀이 승리',0,22,12,INK,'center',0); T('같은 팀은 맞지 않아요 · 빈 자리는 AI 봇',0,54,11,'#fff','center',3.6); ctx.restore(); }
+  if(TM.phase==='intro'||TM.phase==='wait'){ const k=TM.pt; ctx.save(); ctx.translate(W/2,H*0.38); woodPlate(-175,-30,350,70); T(TM.phase==='wait'?'연결 중…':(k<1.15?'라운드 '+Math.max(1,TM.round):'대결!'),0,-6,k<1.15?26:34,'#fff4c8','center',6); T('나는 '+TEAMS[mt].name+' · 마지막까지 남은 팀이 승리',0,22,12,INK,'center',0); T(TM.bal[0]!==TM.bal[1]?(TEAMS[TM.bal[0]>1?0:1].name+' 체력 +'+Math.round(((TM.bal[0]>1?TM.bal[0]:TM.bal[1])-1)*100)+'% (인원이 적어요)'):'같은 팀은 맞지 않아요 · 봇 난이도 '+tmAi(TM.ai).name,0,54,11,'#fff','center',3.6); ctx.restore(); }
   if(TM.phase==='rend'){ const w=TM.res; ctx.save(); ctx.translate(W/2,H*0.38); woodPlate(-180,-34,360,78); T(w===-1||w==null?'무승부 라운드':(TEAMS[w].name+' 승리!'),0,-8,25,w===mt?'#fff7b0':'#efe6ff','center',6); T((TM.msg?TM.msg+' · ':'')+'점수  '+sc[0]+' : '+sc[1],0,24,14,INK,'center',0); ctx.restore(); }
   if(TM.phase==='fight'&&!me.alive) T('다운! 팀원을 지켜보는 중…',W/2,H-34,14,'#fff','center',4);
   if(me.botCtl&&TM.phase!=='mend') T('연결이 끊겨 AI가 대신 플레이 중',W/2,H-54,13,'#ffe9a8','center',4);
   if(TNET.role==='guest'){ T('핑 '+Math.round(TNET.ping||0)+'ms',8,H-10,9.5,'#fff','left',3); if(TNET.lost) T('연결이 끊겼어요… 다시 연결하는 중',W/2,H*0.62,15,'#ffd0c0','center',4); }
-  else { const n=[...TNET.guests.values()].filter(r=>!r.gone&&!r.lost).length; T('방장 · 친구 '+n+'명 연결',8,H-10,9.5,'#fff','left',3); }
+  else { const n=[...TNET.guests.values()].filter(r=>!r.gone&&!r.lost).length; T(TNET.code?'방장 · 친구 '+n+'명 연결':'혼자 하기 · 빈 자리는 AI 봇',8,H-10,9.5,'#fff','left',3); }
 }
 
 /* ---------- 화면: 메뉴 / 로비 / 결과 ---------- */
@@ -729,42 +792,56 @@ function tmUi(msg){ const e=$('tmSt'); if(e) e.textContent=msg; TNET.msg=msg; }
 function showTmMenu(msg){
   SC='tmnet'; VS=null; B=null; TM=null; setTip(''); $('mini').style.display='none'; setMusic('town');
   const pre=(netParam('room3')||'').toUpperCase().slice(0,6);
-  showOv('<div class="board paper" style="max-width:580px"><div class="plank wood">3대3 친구 대전</div>'+
-    '<p class="mini" style="margin:2px 0 6px;text-align:center">방장 폰이 판정을 맡고 친구 최대 5명이 바로 연결돼요 (중계 서버 없음)<br>빈 자리는 AI 봇이 채워서 2명만 있어도 3대3!</p>'+
-    '<div class="row"><button class="big" id="tmNew" style="flex:1;margin:0;background:#ffe38a">방 만들기 (방장)</button></div>'+
+  showOv('<div class="board paper" style="max-width:600px"><div class="plank wood">대전</div>'+
+    '<p class="mini" style="margin:2px 0 6px;text-align:center">1대1 · 1대2 · 1대3 · 2대2 · 2대3 · 3대3 — 빈 자리는 AI 봇이 채워요<br>친구와 함께라면 방 코드로 연결 (방장 폰이 판정을 맡고, 중계 서버는 없어요)</p>'+
+    '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big" id="tmNew" style="flex:1;margin:0;background:#ffe38a">친구와 · 방 만들기</button></div>'+
     '<div class="row" style="align-items:center;margin-top:6px"><input id="tmCode" maxlength="6" placeholder="방 코드" value="'+pre+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;font-family:inherit;font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:8px;border-radius:12px;border:3px solid #3b2a2a;background:#fffaf0"><button class="big" id="tmGo" style="flex:0 0 120px;margin:0">참가</button></div>'+
     '<p id="tmSt" class="mini" style="min-height:16px;margin:6px 0 2px;text-align:center;color:'+(msg?'#b0402a':'inherit')+'">'+(msg||'')+'</p>'+
     '<p class="mini" style="margin:0 0 4px;text-align:center">연결 중개: '+netSigLabel()+'</p>'+
     '<button class="big sm" id="tmBack" style="max-width:220px">← 뒤로</button></div>','center');
+  $('tmSolo').onclick=()=>{ audioInit(); sfx.click(); tmCreate(true); };
   $('tmNew').onclick=()=>{ audioInit(); sfx.click(); tmCreate(); };
   const go=()=>{ audioInit(); sfx.click(); tmJoin($('tmCode').value); };
   $('tmGo').onclick=go; $('tmCode').onkeydown=e=>{ if(e.key==='Enter') go(); e.stopPropagation(); }; $('tmCode').onkeyup=e=>e.stopPropagation();
   $('tmBack').onclick=()=>{ sfx.click(); tmQuit(); showModes(); };
 }
+const TM_PRESETS=[[1,1],[1,2],[1,3],[2,2],[2,3],[3,3]];
+function tmSetAi(id){
+  if(TNET.role!=='host') return false;
+  TNET.ai=tmAiOk(id); save.tmAi=TNET.ai; persist();
+  if(TNET.st==='lobby') tmLobbySync();
+  return true;
+}
+
 function showTmLobby(msg){
   if(TM&&TM.phase!=='mend') return;
   SC='tmnet'; TM=null; VS=null; B=null; $('mini').style.display='none';
   const host=TNET.role==='host', S=TNET.slots;
-  if(!S){ showOv('<div class="card paper" style="max-width:420px"><h2 style="margin:4px 0">3대3 친구 대전</h2><p id="tmSt" class="mini">'+(msg||'연결 중…')+'</p><button class="big sm" id="tmCancel">취소</button></div>','center'); $('tmCancel').onclick=()=>{ sfx.click(); tmQuit(); showTmMenu(); }; return; }
-  const pub=host?tmLobbyPub():S, me=pub[TNET.me]||{}, ctl=ctlPack();
-  let h='<div class="board paper" style="max-width:780px;padding-top:6px"><div class="row" style="align-items:center;margin:0 0 4px;gap:6px"><b style="flex:1;font-size:16px">3대3 친구 대전 · 방 <span id="tmCodeTx" style="letter-spacing:3px">'+TNET.code+'</span></b>'+
-    (host?'<button class="chip" id="tmCopy">코드 복사</button><button class="chip" id="tmShare">링크 보내기</button>':'<span class="mini">핑 '+Math.round(TNET.ping||0)+'ms</span>')+'</div>';
-  h+='<div class="row" style="gap:8px;align-items:stretch;margin:0">';
-  for(let t=0;t<2;t++){ const T0=TEAMS[t];
-    h+='<div style="flex:1;border:3px solid #3b2a2a;border-radius:12px;background:'+(t?'#efe6ff':'#fff4d0')+';padding:4px 6px"><div style="font-weight:900;font-size:14px;color:'+T0.ink+';text-align:center;margin-bottom:2px">'+(t?'☠ ':'★ ')+T0.name+'</div>';
-    for(let i=t*3;i<t*3+3;i++){ const s=pub[i], mine=i===TNET.me;
+  if(!S){ showOv('<div class="card paper" style="max-width:420px"><h2 style="margin:4px 0">대전</h2><p id="tmSt" class="mini">'+(msg||'연결 중…')+'</p><button class="big sm" id="tmCancel">취소</button></div>','center'); $('tmCancel').onclick=()=>{ sfx.click(); tmQuit(); showTmMenu(); }; return; }
+  const sz=TNET.sz||[3,3], n=sz[0]+sz[1], online=!!TNET.code;
+  const pub=host?tmLobbyPub():S, me=pub[TNET.me]||{}, ctl=ctlPack(), bal=tmBal(sz);
+  let h='<div class="board paper lob" style="max-width:800px"><div class="row" style="align-items:center;margin:0 0 3px;gap:6px"><b style="flex:1;font-size:15px">대전 · '+sz[0]+'대'+sz[1]+(online?' · 방 <span id="tmCodeTx" style="letter-spacing:3px">'+TNET.code+'</span>':' · 혼자 하기')+'</b>'+
+    (host?(online?'<button class="chip" id="tmCopy">코드 복사</button><button class="chip" id="tmShare">링크 보내기</button>':'<button class="chip" id="tmOnline">친구 초대 (방 열기)</button>'):'<span class="mini">핑 '+Math.round(TNET.ping||0)+'ms</span>')+'</div>';
+  h+='<div class="row" style="gap:6px;align-items:stretch;margin:0">';
+  for(let t=0;t<2;t++){ const T0=TEAMS[t], r=tmRange(t,sz);
+    h+='<div class="lobTeam" style="background:'+(t?'#efe6ff':'#fff4d0')+'"><div style="font-weight:900;font-size:12.5px;color:'+T0.ink+';text-align:center">'+(t?'☠ ':'★ ')+T0.name+' '+sz[t]+'명'+(bal[t]>1?' <span style="font-size:10.5px;color:#2f7a3f">체력 +'+Math.round((bal[t]-1)*100)+'%</span>':'')+'</div>';
+    for(let i=r[0];i<r[1];i++){ const s=pub[i], mine=i===TNET.me;
       const lab=s.k==='e'?'<span style="opacity:.6">빈 자리 · AI 봇</span>':('<b>'+(mine?'나 ('+s.n+')':s.n)+'</b>'+(s.k==='h'?' 👑':'')+'&nbsp;· '+chById(s.c).short+' · '+VG[s.g].name+' · '+(s.k==='h'?'방장':(s.r?'<b style="color:#2f9e5e">준비</b>':'대기')));
-      h+='<button class="chip tmSlot'+(mine?' on':'')+'" data-i="'+i+'" style="width:100%;margin:3px 0;justify-content:flex-start">'+lab+(s.k==='e'?'<span style="margin-left:auto;font-size:11px">여기로 →</span>':'')+'</button>';
-    }
+      h+='<button class="chip tmSlot'+(mine?' on':'')+'" data-i="'+i+'">'+lab+(s.k==='e'?'<span style="margin-left:auto;font-size:10.5px">여기로 →</span>':'')+'</button>'; }
     h+='</div>'; }
   h+='</div>';
-  h+='<div class="set"><span>내 캐릭터</span>'+chChips(chOk(me.c||myCh()),'tc')+'</div>';
-  h+='<div class="set"><span>내 총</span><div class="chips">'+['revolver','shotgun','rifle','dual','lever'].map(g=>'<button class="chip tmGun'+(me.g===g?' on':'')+'" data-g="'+g+'">'+VG[g].name+'</button>').join('')+'</div></div>';
-  h+='<div class="set"><span>장전 · 발사</span><div class="chips"><button class="chip tmRm'+(ctl.rm==='manual'?' on':'')+'" data-v="manual">수동 장전</button><button class="chip tmRm'+(ctl.rm==='auto'?' on':'')+'" data-v="auto">자동 장전</button>'+
+  if(host){ h+='<div class="set"><span>인원</span><div class="chips">'+TM_PRESETS.map(p=>'<button class="chip tmSz'+(sz[0]===p[0]&&sz[1]===p[1]?' on':'')+'" data-sz="'+p[0]+','+p[1]+'">'+p[0]+'대'+p[1]+'</button>').join('')+'<button class="chip" id="tmFlip" title="두 팀의 인원을 서로 바꿔요 (예: 1대3 → 3대1)"'+(sz[0]===sz[1]?' disabled style="opacity:.4"':'')+'>↔ 바꾸기</button></div></div>'; }
+  h+='<div class="set"><span>캐릭터</span>'+chChips(chOk(me.c||myCh()),'tc')+'</div>';
+  h+='<div class="set"><span>총</span><div class="chips">'+['revolver','shotgun','rifle','dual','lever'].map(g=>'<button class="chip tmGun'+(me.g===g?' on':'')+'" data-g="'+g+'">'+VG[g].name+'</button>').join('')+'</div>'+
+    '<span style="flex:0 0 auto;margin-left:6px">장전·발사</span><div class="chips"><button class="chip tmRm'+(ctl.rm==='manual'?' on':'')+'" data-v="manual">수동 장전</button><button class="chip tmRm'+(ctl.rm==='auto'?' on':'')+'" data-v="auto">자동 장전</button>'+
     '<button class="chip tmFm'+(ctl.fm==='auto'?' on':'')+'" data-v="auto">자동 발사</button><button class="chip tmFm'+(ctl.fm==='aim'?' on':'')+'" data-v="aim">조준 발사</button><button class="chip tmFm'+(ctl.fm==='hold'?' on':'')+'" data-v="hold">누르고 발사</button></div></div>';
-  h+='<div class="set"><span>맵</span><div class="chips">'+TM_MAPS.map(m=>'<button class="chip tmMap'+(TNET.map===m.id?' on':'')+(host?'':' lock')+'" data-m="'+m.id+'">'+m.name+'</button>').join('')+'</div></div>';
-  const nG=pub.filter(s=>s.k==='g').length, nR=pub.filter(s=>s.k==='g'&&s.r).length;
-  h+='<p id="tmSt" class="mini" style="min-height:15px;margin:3px 0;text-align:center">'+(msg||(host?('친구 '+nG+'명 · 준비 '+nR+'/'+nG+' · 빈 자리 '+pub.filter(s=>s.k==='e').length+'곳은 AI 봇'):(me.r?'준비 완료! 방장이 시작하길 기다리는 중':'준비를 누르면 방장이 시작할 수 있어요')))+'</p>';
+  h+='<div class="set"><span>맵'+(host?'':' (방장)')+'</span><div class="chips">'+tmMapsFor(n).map(m=>'<button class="chip tmMap'+(TNET.map===m.id?' on':'')+(host?'':' lock')+'" data-m="'+m.id+'" title="'+m.desc+'">'+m.name+'</button>').join('')+'</div></div>';
+  const ai=tmAi(TNET.ai);
+  const wr=wrOk(TNET.wr);
+  h+='<div class="set"><span>봇'+(host?'':' (방장)')+'</span><div class="chips">'+TM_AI.map(x=>'<button class="chip tmAi'+(ai.id===x.id?' on':'')+(host?'':' lock')+'" data-ai="'+x.id+'" title="AI 봇 난이도">'+x.name+'</button>').join('')+'</div>'+
+    '<span style="flex:0 0 auto;margin-left:6px">무기 규칙</span><div class="chips">'+WR_LIST.map(x=>'<button class="chip tmWr'+(wr===x.id?' on':'')+(host?'':' lock')+'" data-wr="'+x.id+'" title="'+x.d+'">'+x.n+'</button>').join('')+'<span id="tmWrN" class="mini" style="white-space:nowrap;align-self:center">'+tmWrNote()+'</span></div></div>';
+  const nG=pub.filter(s=>s.k==='g').length, nR=pub.filter(s=>s.k==='g'&&s.r).length, nE=pub.filter(s=>s.k==='e').length;
+  h+='<p id="tmSt" class="mini" style="min-height:13px;margin:2px 0;text-align:center">'+(msg||(host?((online?'친구 '+nG+'명 · 준비 '+nR+'/'+nG+' · ':'')+'빈 자리 '+nE+'곳은 AI 봇 · '+ai.name+(bal[0]!==bal[1]?' · 인원이 적은 팀은 체력 보너스':'')):(me.r?'준비 완료! 방장이 시작하길 기다리는 중':'준비를 누르면 방장이 시작할 수 있어요')))+'</p>';
   h+='<div class="row">'+(host?'<button class="big" id="tmStart" style="flex:1.4;margin:0;background:'+(tmAllReady()?'#8fe3a8':'#e0d6c0')+'">시작! (3판 2선승)</button>':'<button class="big" id="tmReady" style="flex:1.4;margin:0;background:'+(me.r?'#e0d6c0':'#8fe3a8')+'">'+(me.r?'준비 취소':'준비')+'</button>')+'<button class="big sm" id="tmLeave" style="flex:1;margin:0">나가기</button></div></div>';
   showOv(h,'center');
   document.querySelectorAll('.tmSlot').forEach(b=>b.onclick=()=>{ sfx.click(); tmPick(+b.dataset.i); });
@@ -773,9 +850,14 @@ function showTmLobby(msg){
   document.querySelectorAll('.tmRm').forEach(b=>b.onclick=()=>{ sfx.click(); setRlMode(b.dataset.v); tmSel({rm:b.dataset.v}); });
   document.querySelectorAll('.tmFm').forEach(b=>b.onclick=()=>{ sfx.click(); setFireMode(b.dataset.v); tmSel({fm:b.dataset.v}); });
   document.querySelectorAll('.tmMap').forEach(b=>b.onclick=()=>{ if(!host) return; sfx.click(); TNET.map=b.dataset.m; save.tmMap=TNET.map; persist(); tmLobbySync(); });
+  document.querySelectorAll('.tmAi').forEach(b=>b.onclick=()=>{ if(!host) return; sfx.click(); tmSetAi(b.dataset.ai); });
+  document.querySelectorAll('.tmWr').forEach(b=>b.onclick=()=>{ if(!host) return; sfx.click(); tmSetWr(b.dataset.wr); });
+  document.querySelectorAll('.tmSz').forEach(b=>b.onclick=()=>{ sfx.click(); const p=b.dataset.sz.split(',').map(Number); tmResize(p[0],p[1]); });
+  if($('tmFlip')) $('tmFlip').onclick=()=>{ sfx.click(); tmResize(sz[1],sz[0]); };
   if(host){ $('tmStart').onclick=()=>{ sfx.click(); tmStartGame(); };
-    $('tmCopy').onclick=()=>{ sfx.click(); netCopy(TNET.code,''); setTimeout(()=>tmUi('코드를 복사했어요: '+TNET.code),30); };
-    $('tmShare').onclick=()=>{ sfx.click(); const l=tmLink(); if(navigator.share) navigator.share({title:'힐앤건 3대3',text:'3대3 대결하자! 방 코드 '+TNET.code,url:l}).catch(()=>{}); else { netCopy(l,''); setTimeout(()=>tmUi('링크를 복사했어요'),30); } }; }
+    if($('tmOnline')) $('tmOnline').onclick=()=>{ audioInit(); sfx.click(); tmGoOnline(); };
+    if($('tmCopy')){ $('tmCopy').onclick=()=>{ sfx.click(); netCopy(TNET.code,''); setTimeout(()=>tmUi('코드를 복사했어요: '+TNET.code),30); };
+      $('tmShare').onclick=()=>{ sfx.click(); const l=tmLink(); if(navigator.share) navigator.share({title:'힐앤건 대전',text:'대전하자! 방 코드 '+TNET.code,url:l}).catch(()=>{}); else { netCopy(l,''); setTimeout(()=>tmUi('링크를 복사했어요'),30); } }; } }
   else $('tmReady').onclick=()=>{ sfx.click(); tmReady(!me.r); };
   $('tmLeave').onclick=()=>{ sfx.click(); tmQuit(); showTmMenu(); };
 }
@@ -806,7 +888,7 @@ function tmShowResult(){
 }
 function tmPauseMenu(){
   if(!TM) return;
-  showOv('<div class="card paper" style="max-width:420px"><h2 style="margin:4px 0">3대3 대전 중</h2><p class="mini">온라인 대전은 멈추지 않아요. 나가면 내 자리는 AI 봇이 이어받아요.</p><div class="row"><button class="big" id="tmRes" style="flex:1.3">계속하기</button><button class="big sm" id="tmExit" style="flex:1">나가기</button></div></div>','center');
+  showOv('<div class="card paper" style="max-width:420px"><h2 style="margin:4px 0">대전 중</h2><p class="mini">온라인 대전은 멈추지 않아요. 나가면 내 자리는 AI 봇이 이어받아요.</p><div class="row"><button class="big" id="tmRes" style="flex:1.3">계속하기</button><button class="big sm" id="tmExit" style="flex:1">나가기</button></div></div>','center');
   $('tmRes').onclick=()=>{ sfx.click(); hideOv(); };
   $('tmExit').onclick=()=>{ sfx.click(); hideOv(); tmQuit(); showTmMenu(); };
 }

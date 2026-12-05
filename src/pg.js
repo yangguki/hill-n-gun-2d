@@ -18,7 +18,11 @@ function spGun(id){ if(_spc[id]) return _spc[id]; const S=SPG[id]; if(S.alien||S
   return (_spc[id]=Object.assign({},b,{name:S.name,sp:id,dmg:b.dmg*S.dm,rate:b.rate*S.rm,mag:Math.max(2,Math.round(b.mag*S.mg)),reload:b.reload*S.rl,range:b.range*S.rng,pellets:b.pellets+(S.pel||0),burst:S.burst||b.burst})); }
 const spRank=f=>f&&f.sp?RAR[SPG[f.sp.id].rar].rk:0;
 function rollSp(guar){ const r=Math.random(); const tier=guar?(r<0.2?'legend':(r<0.65?'epic':'rare')):(r<0.13?'legend':(r<0.5?'epic':'rare'));
-  const ids=SPLIST.filter(i=>SPG[i].rar===tier); return ids[Math.floor(Math.random()*ids.length)]; }
+  const rule=curRule(); // v14: 무기 규칙 (null = v13 그대로)
+  if(!rule){ const ids=SPLIST.filter(i=>SPG[i].rar===tier); return ids[Math.floor(Math.random()*ids.length)]; }
+  const pool=ruleIds(rule,(rule.all||rule.ext)?Object.keys(SPG):SPLIST); if(!pool.length){ Math.random(); return null; }
+  const al=pool.filter(i=>SPG[i].alien); if(al.length&&Math.random()<0.12*Math.min(1,al.length/3)) return al[Math.floor(Math.random()*al.length)];
+  let ids=pool.filter(i=>SPG[i].rar===tier); if(!ids.length) ids=pool.filter(i=>!SPG[i].alien); if(!ids.length) ids=pool; return ids[Math.floor(Math.random()*ids.length)]; }
 const isVsF=f=>!!f.baseGun;
 function fullMag(f){ return f.sp?Math.min(f.gun.mag,f.sp.ammo):f.gun.mag; }
 
@@ -47,9 +51,10 @@ function spawnDrop(x,y,id,o){ o=o||{}; if(!AR.drops) AR.drops=[]; const ang=o.an
   AR.drops.push(d); const Rr=RAR[SPG[id].rar]; burst(x,y-6,8,[Rr.c,'#fff'],160,6); addP({k:'ring',x,y,vx:0,vy:0,life:0.4,max:0.4,c:Rr.c,s:36,rot:0,vr:0,g:0}); addLight(x,y,90,0.25); return d; }
 function maybeLoot(k){
   if(k.k==='tnt'||!AR||window.__noDrops) return; if(!AR.drops) AR.drops=[]; let id=null;
-  if(k.loot) id=k.lootId||rollSp(true);
+  if(k.caveLoot) id=k.caveLoot; else if(k.loot) id=k.lootId||rollSp(true);
   else { const base=({crate:0.24,barrel:0.17,rock:0.18})[k.k]||0; if(AR.drops.filter(d=>!d.sup).length<3&&Math.random()<Math.min(0.65,base+(AR.pity||0)*0.12)) id=rollSp(); }
-  if(id){ AR.pity=0; const d=spawnDrop(k.x,k.y,id,{}); if(k.sup||k.alien) d.sup=true; text(k.x,k.y-24,k.sup?ERA[k.sup].n+' 보급 무기!':'총 발견!',k.sup?ERA[k.sup].c:'#fff',13,0.9); } else AR.pity=(AR.pity||0)+1;
+  if(id){ AR.pity=0; const d=spawnDrop(k.x,k.y,id,{}); if(k.sup||k.alien) d.sup=true; text(k.x,k.y-24,k.sup?ERA[k.sup].n+' 보급 무기!':'총 발견!',k.sup?ERA[k.sup].c:'#fff',13,0.9); if(k.unlock&&B&&B.cave) caveGot(id,k.x,k.y); }
+  else { AR.pity=(AR.pity||0)+1; if((k.loot||k.coinBox)&&SC==='battle'&&B&&B.hero&&!B.vs){ const n=k.coinBox?10:6; for(let i=0;i<n;i++) dropCoin(k.x,k.y,k.coinBox||3); text(k.x,k.y-24,'코인 상자!','#ffe34c',13,0.9); } }
 }
 function wantSp(f,d){ const r=RAR[SPG[d.id].rar].rk; if(!f.sp||d.sup) return true; const cr=spRank(f); if(r>cr) return true; return r===cr&&f.sp.ammo<SPG[f.sp.id].ammo*0.3&&d.ammo>f.sp.ammo*1.5; }
 function pickDrop(f,d){ const old=f.sp; if(old) spawnDrop(f.x,f.y,old.id,{ammo:old.ammo,nop:f.id,nopT:1.3}); equipSp(f,d.id,d.ammo); }

@@ -7,16 +7,17 @@ const SUP_ERAS=['ww2','west','modern','joseon'];
 const SUP_WARN={ww2:1.5,west:1.3,modern:0.8,joseon:1.4};
 const SUP_D={ww2:{fly:4.0,drop:2.0,fall:2.2,alt:230},modern:{fly:1.8,drop:0.9,fall:1.2,alt:270},
   west:{in:2.5,stop:5.5,out:3.0,throwAt:0.6,fall:0.6},joseon:{in:3.0,hand:5.0,out:2.5,putAt:0.8,fall:0.45,flee:1.4}};
-function supMapKind(){ if(eVS()) return VS.mapId; if(eTM()) return AR&&AR.tmid==='plaza3'?'arena':'big'; return 'camp'; }
+function supMapKind(){ if(eVS()) return VS.mapId; if(eTM()){ const t=AR&&AR.tmid; return t==='plaza3'?'arena':(t==='arena'||t==='tall'?t:'big'); } return 'camp'; }
 function supWeights(){ const w={ww2:1,west:1,modern:1,joseon:1,alien:1}, m=supMapKind();
+  const rule=forcedSup()?null:curRule(); if(rule){ if(rule.all) return w; for(const e of SUP_ERAS) if(!ruleIds(rule,ERA_IDS[e]).length) w[e]=0; if(!ruleIds(rule,ALIEN_IDS).length) w.alien=0; }
   if(m==='arena') w.west*=1.15; else if(m==='tall'||m==='divide') w.joseon*=1.15; else if(m==='big'){ w.ww2*=1.1; w.modern*=1.1; } return w; }
 function supPickEra(){
   if(window.__supEra) return window.__supEra; if(window.__ufoAt!=null||window.__ufoId) return 'alien';
-  const w=supWeights(); let s=0; for(const k in w) s+=w[k]; let r=Math.random()*s; for(const k in w){ r-=w[k]; if(r<=0) return k; } return 'alien'; }
+  const w=supWeights(); let s=0; for(const k in w) s+=w[k]; if(s<=0){ Math.random(); return null; } let r=Math.random()*s; for(const k in w){ r-=w[k]; if(r<=0&&w[k]>0) return k; } for(const k of ['alien','joseon','modern','west','ww2']) if(w[k]>0) return k; return null; }
 function supAfterPlan(){
   B.sup=null; B.supBn=0; const u=B.ufo; if(!u) return; let era;
   if(eVS()&&!window.__supEra){ if(VS.supEra==null) VS.supEra=supPickEra(); era=VS.supEra; } else era=supPickEra();
-  if(era==='alien') return; B.sup={era,st:'wait',at:u.at,prog:u.prog==null?-1:u.prog,pt:0}; B.ufo=null;
+  if(!era){ B.ufo=null; return; } if(era==='alien') return; B.sup={era,st:'wait',at:u.at,prog:u.prog==null?-1:u.prog,pt:0}; B.ufo=null;
 }
 function ufoPlan(){ ufoPlan0(); supAfterPlan(); }
 function supPlanTM(){
@@ -25,7 +26,8 @@ function supPlanTM(){
   if(TM.supRound==null) TM.supRound=window.__ufoR||(Math.random()<0.5?1:2);
   if(TM.supDone||TM.round<TM.supRound) return;
   const at=window.__ufoAt!=null?window.__ufoAt:Math.min(TM.limit,32)*rand(0.4,0.6);
-  if(TM.supEra==null||window.__supEra) TM.supEra=supPickEra();
+  if(TM.supEra==null||window.__supEra) TM.supEra=supPickEra()||'none';
+  if(TM.supEra==='none'){ TM.supDone=true; return; }
   if(TM.supEra==='alien') B.ufo={st:'wait',at}; else B.sup={era:TM.supEra,st:'wait',at,prog:-1,pt:0};
 }
 function eAddRock(k){
@@ -39,7 +41,7 @@ function supFreeNear(x,y,r){ if(supSpotOk(x,y,r)) return {x,y}; for(let d=12;d<1
 
 function supStart(){
   const u=B.sup, sp=ufoPickSpots(); if(!sp.length){ u.st='done'; return; }
-  const ids=ERA_IDS[u.era]; u.id=window.__supId||ids[Math.floor(Math.random()*ids.length)];
+  const rule=forcedSup()?null:curRule(), ids=rule?ruleIds(rule,ERA_IDS[u.era]):ERA_IDS[u.era]; if(!ids.length&&!window.__supId){ u.st='done'; return; } u.id=window.__supId||ids[Math.floor(Math.random()*ids.length)];
   u.st='warn'; u.pt=0; u.live=UFO_RECALL; B.supBn=2.8; const bd=alBounds(), dir=Math.random()<0.5?1:-1;
   u.lanes=sp.map(p=>{ const L={sx:p.x,sy:p.y,dir,ph:'wait',pt:0,hits:0,spook:0,dr:null,c:null,g:null,landed:false,x:0};
     const off=(u.era==='ww2'||u.era==='modern')?680:540; L.x0=p.x-dir*off; L.x1=p.x+dir*off; L.x=L.x0; L.px=L.x0; L.xo=L.x1;
@@ -245,10 +247,15 @@ equipSp=function(f,id,ammo,quiet){ _eqSp0(f,id,ammo,quiet); if(eTM()&&TM.host&&f
 revertSp=function(f,msg,quiet){ const had=!!f.sp; _rvSp0(f,msg,quiet); if(had&&eTM()&&TM.host&&f.slot!=null) tmEv(['sp',f.slot,0,0]); };
 
 /* ---- 3v3 봇: 바닥 총 · 보급 상자 ---- */
-function tmBotLoot(f,out,los,d){
-  if(!f.alive) return; const ai=f.ai; let tgt=null, bd=1e9;
-  for(const q of AR.drops||[]){ if(!wantSp(f,q)||(q.nop===f.id&&q.nopT>0)) continue; const dd=Math.hypot(q.x-f.x,q.y-f.y); if(dd<bd&&dd<(los&&d<240?120:420)){ bd=dd; tgt=q; } }
-  let crate=null; if(!tgt&&!f.sp){ for(const k of AR.rocks){ if(!(k.sup||k.alien||k.loot)||k.hp<=0) continue; const dd=Math.hypot(k.x-f.x,k.y-f.y); if(dd<bd&&dd<(k.sup||k.alien?520:300)){ bd=dd; crate=k; } } }
+function tmBotLoot(f,out,los,d,rv){
+  if(!f.alive) return; const L=(rv&&rv.loot!=null)?rv.loot:1; if(L<=0) return;
+  const mid=los&&d<240;
+  // 보통(L=1): 기존과 같음. 쉬움은 전투 중에도 보급에 한눈팜. 고수는 전투 중엔 발밑만.
+  const dropR=mid?(L>=1.2?70:L>=1?120:280):(L>=1?420:340);
+  let tgt=null, bd=1e9;
+  for(const q of AR.drops||[]){ if(!wantSp(f,q)||(q.nop===f.id&&q.nopT>0)) continue; const dd=Math.hypot(q.x-f.x,q.y-f.y); if(dd<bd&&dd<dropR){ bd=dd; tgt=q; } }
+  let crate=null; if(!tgt&&!f.sp){ for(const k of AR.rocks){ if(!(k.sup||k.alien||k.loot)||k.hp<=0) continue; const dd=Math.hypot(k.x-f.x,k.y-f.y);
+    const lim=(k.sup||k.alien)?(mid&&L>=1.2?160:520):(mid&&L>=1?0:300); if(dd<bd&&dd<lim){ bd=dd; crate=k; } } }
   if(tgt){ const nd=navDir(f,tgt.x,tgt.y); out.mx=nd.x; out.my=nd.y; return; }
   if(crate&&!(los&&d<260)){ const cd=Math.hypot(crate.x-f.x,crate.y-f.y);
     if(cd>150||!crateLOS(f,crate)){ const nd=navDir(f,crate.x,crate.y); out.mx=nd.x; out.my=nd.y; }

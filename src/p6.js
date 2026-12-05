@@ -177,6 +177,7 @@ function drawLight(){
   for(const b of B.bullets) if(b.flare) hole(b.x,b.y,70,0.9);
   if(B.boss_o&&!B.boss_o.dead) hole(B.boss_o.x,B.boss_o.y,120,0.85);
   for(const c of B.coins) hole(c.x,c.y,18,0.5);
+  if(B.cave) caveLight(hole); for(const d of (AR.drops||[])) hole(d.x,d.y,40,0.6);
   l.restore();
   ctx.drawImage(lightC,0,0,W,H);
   // 어둠 속 눈빛
@@ -191,7 +192,7 @@ function drawBattle(){
   if(farC){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); const off=(-30+(W/2-h.x)*0.08)*scale*dpr; ctx.drawImage(farC,off,0); ctx.restore(); }
   if(bgA){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(bgA,0,0); ctx.restore(); }
   ctx.save(); if(B.shake>0) ctx.translate(rand(-1,1)*B.shake*0.5,rand(-1,1)*B.shake*0.5);
-  drawZone();
+  drawZone(); if(B.cave) drawCave();
   for(const f of B.fires){ const g=ctx.createRadialGradient(f.x,f.y,2,f.x,f.y,f.r); g.addColorStop(0,'rgba(255,220,120,.55)'); g.addColorStop(1,'rgba(255,140,80,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(f.x,f.y,f.r,f.r*0.6,0,0,6.28); ctx.fill(); }
   const dark=!!lctx;
   if(!dark) drawWarns();
@@ -263,10 +264,12 @@ function drawBattleHud(){
   // 코인
   { const cxp=Math.max(W/2+86,W-252); paperPlate(cxp,5,112,26); ctx.beginPath(); ctx.arc(cxp+14,18,7,0,6.28); outlineFill('#ffd42a',2); T('$'+Math.floor(R.coins),cxp+26,18,14,'#7a5a10','left',0); }
   // 지역 / 진행
-  const lab=B.boss?B.reg.bossName:B.reg.name+' '+B.zone+'구역';
+  const lab=B.cave?'동굴 · '+B.cave.name:(B.boss?B.reg.bossName:B.reg.name+' '+B.zone+'구역');
   woodPlate(W/2-66,5,132,22); T(lab,W/2,16,13,'#fff4c8','center',3.4);
-  for(let i=0;i<9;i++){ const x=W/2-48+i*12, y=37; ctx.beginPath(); ctx.arc(x,y,i===B.stage?4.5:3.4,0,6.28); ctx.fillStyle=i<B.stage?'#8fe3a8':(i===B.stage?'#ffe34c':'rgba(255,255,255,.6)'); ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=INK; ctx.stroke(); }
-  if(!B.boss){ bar(W/2-50,46,100,6,clamp(B.killed/Math.max(1,B.total),0,1),'#8fe3a8');
+  const f0=R.first||0, l0=R.last==null?8:R.last, nd=l0-f0+1;
+  if(!B.cave) for(let i=f0;i<=l0;i++){ const x=W/2-(nd-1)*6+(i-f0)*12, y=37; ctx.beginPath(); ctx.arc(x,y,i===B.stage?4.5:3.4,0,6.28); ctx.fillStyle=i<B.stage?'#8fe3a8':(i===B.stage?'#ffe34c':'rgba(255,255,255,.6)'); ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=INK; ctx.stroke(); }
+  if(B.cave) caveHud();
+  else if(!B.boss){ bar(W/2-50,46,100,6,clamp(B.killed/Math.max(1,B.total),0,1),'#8fe3a8');
     if(B.inZone) T('언덕 보너스! 피해 +'+Math.round((0.35+0.15*cardCount('capture'))*100)+'%',W/2,TOP+14,12,'#ffe34c','center',3.5);
     else if(!B.captured&&B.t<14) T('노란 깃발에 서서 점령!',W/2,TOP+14,12,'#fff7b0','center',3.5);
     if(heroHigh()&&!B.inZone) T('고지대 ▲',W/2,TOP+30,11,'#ffd0a0','center',3); }
@@ -274,8 +277,8 @@ function drawBattleHud(){
   // 활성 시너지
   let sx=W-240; for(const t of Object.keys(TAGS)){ if(!syn(t)) continue; ctx.beginPath(); ctx.arc(sx,46,9,0,6.28); outlineFill(TAGS[t].col,2.2); T(t[0],sx,47,10,INK,'center',0); sx+=21; }
   if(B.bannerT>0){ const a=Math.min(1,B.bannerT*2.5), s=1+Math.max(0,B.bannerT-2.1)*0.6; ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*0.4); ctx.scale(s,s); woodPlate(-130,-26,260,B.sub?62:48); T(B.banner,0,-2,22,'#fff4c8','center',5); if(B.sub) T(B.sub,0,24,12,'#3b2a2a','center',0); ctx.restore(); }
-  if(!B.boss&&B.over>0&&B.note==='win') T('승리!',W/2,H*0.4,30,'#fff7b0','center',7);
+  if(!B.boss&&B.over>0&&B.note==='win') T(B.cave?'동굴 탈출!':'승리!',W/2,H*0.4,30,'#fff7b0','center',7);
   if(B.note==='dead') T('쓰러졌다…',W/2,H*0.4,28,'#fff','center',7);
-  if(B.over>0&&B.note==='win'&&B.boss) T('두목 체포!',W/2,H*0.4,32,'#fff7b0','center',8);
+  if(B.over>0&&B.note==='win'&&B.boss) T('두목 생포!',W/2,H*0.4,32,'#fff7b0','center',8);
   if(paused) T('일시정지',W/2,H*0.4,28,'#fff','center',7);
 }

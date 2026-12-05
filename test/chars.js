@@ -1,7 +1,7 @@
 // v12 캐릭터 테스트: 로스터 11명 · 선택 화면 · 저장 · 대결 적용 · 친구 대전 1:1 동기화 · 3대3 동기화(봇 랜덤) · 스크린샷 → shots/chars/
 const puppeteer=require('puppeteer-core'); const fs=require('fs');
-const BASE='file:///workspace/healngun-western-demo/v12/index.html';
-const OUT='/workspace/healngun-western-demo/v12/shots/chars/'; fs.mkdirSync(OUT,{recursive:true});
+const BASE='file:///workspace/healngun-western-demo/v14/index.html';
+const OUT='/workspace/healngun-western-demo/v14/shots/chars/'; fs.mkdirSync(OUT,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0, fail=0; const ok=(n,c,d)=>{ if(c) pass++; else fail++; console.log((c?'PASS ':'FAIL ')+n+(d!==undefined?' · '+JSON.stringify(d):'')); };
 const ARGS=['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'];
@@ -105,7 +105,7 @@ const IDS=['hero','jwi','sam','ruby','hat','gugu','dutum','narae','mul','hosun',
   for(const id of Object.keys(T3)){ P[id]=await open(pre3(id,T3[id])); Q[id]=[]; await P[id].pg.exposeFunction('__tmBridgeSend',(to,s)=>{ setTimeout(()=>{ if(P[to]) P[to].pg.evaluate((f,x)=>window.__tmBridgeRecv(f,x),id,s).catch(()=>{}); },35+Math.random()*25); }); }
   for(const id of Object.keys(P)) await P[id].pg.goto(BASE); await W(900);
   const ev=(id,fn,...a)=>P[id].pg.evaluate(fn,...a);
-  await ev('H',()=>{ window.__cg.showModes(); document.getElementById('mTeam').click(); }); await W(300); await ev('H',()=>document.getElementById('tmNew').click()); await W(300);
+  await ev('H',()=>{ window.__cg.showModes(); document.getElementById('mVs').click(); }); await W(300); await ev('H',()=>document.getElementById('tmNew').click()); await W(300);
   for(const id of ['G1','G2']){ await ev(id,()=>{ window.__tm.showTmMenu(); document.getElementById('tmCode').value='TEAM3'; document.getElementById('tmGo').click(); }); await W(400); }
   let j=false; for(let i=0;i<40&&!j;i++){ await W(250); j=(await ev('H',()=>window.__tm.TNET.slots.filter(s=>s.k==='g').length))===2; }
   ok('3대3 로비: 친구 2명 참가',j);

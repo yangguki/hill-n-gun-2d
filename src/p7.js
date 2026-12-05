@@ -24,7 +24,7 @@ function showTitle(){
   SC='title'; B=null; VS=null; ctReset(); paused=false; $('mini').style.display='none'; setMusic('town'); setTip('');
   const pw=pwaView();
   showOv('<div class="titleUI"><div class="paper tstat" id="tStat"></div><div class="row" style="max-width:620px;gap:10px"><button class="big" id="goStart" style="flex:1.6">시작하기</button><button class="big sm" id="goSet" style="flex:1">설정</button>'+(pw.btn?'<button class="big sm" id="goPwa" style="flex:1;background:#c9f0c0">앱 설치</button>':'')+'</div>'+(pw.hint?'<p class="pwaHint" id="pwaHint">'+pw.hint+'</p>':'')+'</div>','clear');
-  $('tStat').textContent='금고 $'+Math.floor(save.bank)+' · 캠페인 두목 처치 '+(save.clears||0)+'회 · 최고 '+(save.best||0)+'/9 스테이지 · 대결 승리 '+Object.values(save.vs.wins).reduce((a,b)=>a+b,0)+'회';
+  $('tStat').textContent='금고 $'+Math.floor(save.bank)+' · '+TOWN_NAME[townLv()-1]+' Lv'+townLv()+' · 무기 '+stCount()+'/'+W_ALL.length+' · 생포 '+Object.values(save.story.bnt.done).reduce((a,b)=>a+b,0)+'회';
   $('goStart').onclick=()=>{ audioInit(); sfx.click(); showModes(); };
   $('goSet').onclick=()=>{ audioInit(); sfx.click(); showSettings(); };
   pwaBind('title');
@@ -35,18 +35,13 @@ function vsIcon(){ if(_vsIcon) return _vsIcon; const [c,x]=mkCanvas(92,92,2); wi
     starPath(46,22,9,0); outlineFill('#ffd42a',2.4); }); _vsIcon=c.toDataURL(); return _vsIcon; }
 function showModes(){
   SC='title'; setTip('');
-  const vw=Object.values(save.vs.wins).reduce((a,b)=>a+b,0);
   showOv('<div class="hdr" style="font-size:22px">게임 모드를 골라요</div><div class="modes">'+
-    '<button class="mode" id="mCamp" style="background:linear-gradient(180deg,#fff4d8,#ffd9a0)"><img src="'+iconFor('hat')+'"><b>캠페인</b><span>마을을 키우고 3개 지역을 돌파하는 로그라이트<br>황야 · 협곡 · 광산 · 두목 3명</span><span style="font-weight:900;color:#2f7a3f">금고 $'+Math.floor(save.bank)+' · 최고 '+(save.best||0)+'/9</span></button>'+
-    '<button class="mode" id="mDuel" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)"><img src="'+iconFor('duel')+'"><b>대결</b><span>NPC 총잡이와 1:1 · 엄폐물 아레나<br>3판 2선승 / 5판 3선승 · 라이벌 4명</span><span style="font-weight:900;color:#2f5f9a">라이벌 '+Math.min(4,save.vs.unlock)+'/4 해금 · 승리 '+vw+'회</span></button>'+
-    '<button class="mode" id="mNet" style="background:linear-gradient(180deg,#fff4d8,#c9f0c0)"><img src="'+iconFor('duel')+'"><b>친구 대전</b><span>친구와 온라인 1:1 · 방 코드로 연결<br>가입 없음 · 서로 직접 연결(P2P)</span><span style="font-weight:900;color:#2f7a3f">'+(save.net?save.net.w+'승 '+save.net.l+'패':'새 모드!')+'</span></button>'+
-    '<button class="mode" id="mTeam" style="background:linear-gradient(180deg,#fff4d8,#e2d4ff)"><img src="'+iconFor('duel')+'"><b>3대3 대전</b><span>보안관단 vs 무법자단 · 친구 최대 6명<br>빈 자리는 AI 봇 · 중계 서버 없음</span><span style="font-weight:900;color:#5b3fa8">'+((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!')+'</span></button></div>'+
+    '<button class="mode" id="mCamp" style="background:linear-gradient(180deg,#fff4d8,#ffd9a0)"><img src="'+iconFor('hat')+'"><b>스토리</b><span>현상범을 생포하고 마을을 키워요<br>수배 ★~★★★★ · 동굴 보물 · 무기 해금</span><span style="font-weight:900;color:#2f7a3f">마을 Lv'+townLv()+' · 무기 '+stCount()+'/'+W_ALL.length+' · 금고 $'+Math.floor(save.bank)+'</span></button>'+
+    '<button class="mode" id="mVs" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)"><img src="'+iconFor('duel')+'"><b>대전</b><span>1대1부터 3대3까지 · 빈 자리는 AI 봇<br>친구와 온라인 · 방 코드로 연결(P2P)</span><span style="font-weight:900;color:#2f5f9a">'+((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!')+'</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px"><button class="big sm" id="mChar" style="flex:1.3;margin:0;display:flex;align-items:center;justify-content:center;gap:6px"><img src="'+chImg(myCh())+'" style="width:30px;height:36px;border-radius:8px;border:2px solid #3b2a2a">캐릭터: '+chById(myCh()).short+'</button><button class="big sm" id="mBack" style="flex:1;margin:0">← 처음으로</button></div>','center');
   $('mChar').onclick=()=>{ sfx.click(); showChSelect(showModes); };
   $('mCamp').onclick=()=>{ sfx.click(); toVillage(); };
-  $('mDuel').onclick=()=>{ sfx.click(); showVsSelect(); };
-  $('mNet').onclick=()=>{ sfx.click(); showNetMenu(); };
-  $('mTeam').onclick=()=>{ sfx.click(); showTmMenu(); };
+  $('mVs').onclick=()=>{ sfx.click(); showTmMenu(); };
   $('mBack').onclick=()=>{ sfx.click(); showTitle(); };
 }
 function assistChips(){ const L=['끔','약 (자석)','강 (자석)']; return '<div class="chips">'+L.map((n,i)=>'<button class="chip'+((save.assist||0)===i?' on':'')+'" data-assist="'+i+'">'+n+'</button>').join('')+'</div>'; }
@@ -107,21 +102,21 @@ function drawTitle(t){
 /* =================== 장면: 마을 =================== */
 function toVillage(){
   SC='village'; B=null; R=null; hideOv(); $('mini').style.display='none'; setMusic('town');
-  V.bounties=makeBounties(); V.sel=1; if(!save.guns[V.gun]) V.gun='revolver';
-  refreshVillagePanel();
+  V.bounties=makeBounties(); V.sel=bestPost(V.bounties); if(!stCarryOk(save.story.carry)) save.story.carry='revolver'; V.gun=stCarryBase(save.story.carry);
+  refreshVillagePanel(); stFlushPend();
 }
 function refreshVillagePanel(){
   if(SC!=='village') return;
   setButtons([{id:'title',label:'←',sub:'처음',down:()=>{ sfx.click(); showModes(); }},
-    {id:'board',label:'현상수배',sub:V.bounties[V.sel].label,down:()=>{ sfx.click(); openBuilding('board'); }},
-    {id:'gun',label:'총포상',sub:GUNS[V.gun].name,down:()=>{ sfx.click(); openBuilding('gunshop'); }},
+    {id:'board',label:'현상수배',sub:'★'.repeat(V.bounties[V.sel].stars)+' '+V.bounties[V.sel].label,down:()=>{ sfx.click(); openBuilding('board'); }},
+    {id:'gun',label:'총포상',sub:wName(save.story.carry),down:()=>{ sfx.click(); openBuilding('gunshop'); }},
     {id:'vs',label:'대결 모드',sub:'NPC 1:1',cls:'roll',down:()=>{ sfx.click(); showVsSelect(); }},
     {id:'go',label:'출발!',sub:'금고 $'+Math.floor(save.bank),cls:'go',down:()=>{ sfx.click(); startRun(); }}]);
   panelRefs.title.el.style.flex='0 0 64px';
 }
 function villageLayout(){ return {sc:1,ox:0,oy:0}; }
 const posterCache={};
-function posterImg(bn,w,h){ const key=bn.name+bn.tier; if(posterCache[key]) return posterCache[key]; const [c,x]=mkCanvas(w,h,2); withCtx(x,()=>drawWantedPoster(0,0,w,h,bn,false,0,true)); const u=c.toDataURL(); posterCache[key]=u; return u; }
+function posterImg(bn,w,h){ const key=bn.name+bn.tier+bn.reward; if(posterCache[key]) return posterCache[key]; const [c,x]=mkCanvas(w,h,2); withCtx(x,()=>drawWantedPoster(0,0,w,h,bn,false,0,true)); const u=c.toDataURL(); posterCache[key]=u; return u; }
 function drawWantedPoster(x,y,w,h,bn,sel,t,flat){
   ctx.save(); ctx.translate(x+w/2,y+h/2); if(!flat) ctx.rotate(sel?0:((x*7)%5-2)*0.012); ctx.translate(-w/2,-h/2);
   if(!flat){ ctx.fillStyle='rgba(60,30,10,.28)'; rr(3,5,w,h,5); ctx.fill(); }
@@ -131,9 +126,10 @@ function drawWantedPoster(x,y,w,h,bn,sel,t,flat){
   const ph=h*0.38; ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fillRect(8,h*0.19,w-16,ph); ctx.strokeStyle=INK; ctx.lineWidth=2.2; ctx.strokeRect(8,h*0.19,w-16,ph);
   ctx.save(); ctx.beginPath(); ctx.rect(9,h*0.19+1,w-18,ph-2); ctx.clip(); drawOutlaw(w/2,h*0.19+ph*0.66,w/92,bn.col,{shadow:false}); ctx.restore();
   ctx.font='700 '+(w*0.105)+'px '+FONT; ctx.textAlign='center'; ctx.fillStyle=INK; ctx.fillText(bn.name,w/2,h*0.65);
-  for(let i=0;i<3;i++){ starPath(w/2-w*0.17+i*w*0.17,h*0.77,w*0.06,0); ctx.fillStyle=i<bn.stars?'#ffcf1f':'rgba(120,90,50,.25)'; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=INK; ctx.stroke(); }
+  const ns=Math.max(3,bn.stars), sg=ns>3?0.14:0.17; for(let i=0;i<ns;i++){ starPath(w/2-w*sg*(ns-1)/2+i*w*sg,h*0.77,w*0.06,0); ctx.fillStyle=i<bn.stars?'#ffcf1f':'rgba(120,90,50,.25)'; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=INK; ctx.stroke(); }
   T('$'+bn.reward,w/2,h*0.89,w*0.14,'#2f7a3f','center',0,SERIF);
   ctx.beginPath(); ctx.arc(w/2,4,4,0,6.28); outlineFill('#e0a800',1.8);
+  if(bn.repeat&&!flat){ ctx.save(); ctx.translate(w*0.78,h*0.3); ctx.rotate(0.35); rr(-22,-8,44,16,3); outlineFill('#e86a4a',1.8); T('생포됨',0,0,9,'#fff','center',0); ctx.restore(); }
   ctx.restore();
 }
 function drawBuilding(b,x,y,w,h,t){
@@ -147,7 +143,8 @@ function drawBuilding(b,x,y,w,h,t){
     rr(10,38,w-20,6,2); outlineFill('#c98f5a',2);
     // 표지판
     rr(w/2-2,h-70,5,50,2); outlineFill('#8a5a38',2); ctx.save(); ctx.translate(w/2,h-74); ctx.rotate(-0.04); woodPlate(-46,-22,92,40); T(b.name,0,-10,12,'#fff4c8','center',3); T('$'+b.cost,0,8,13,save.bank>=b.cost?'#c8ffd0':'#ffd0c0','center',3); ctx.restore();
-    if(save.bank>=b.cost){ const p=0.5+0.5*Math.sin(t*5); ctx.globalAlpha=0.5+p*0.5; T('지을 수 있어요!',w/2,24,11,'#fff7b0','center',3.5); ctx.globalAlpha=1; }
+    if(b.need&&townLv()<b.need){ T('마을 Lv'+b.need+' 필요',w/2,24,11,'#fff4c8','center',3.5); }
+    else if(save.bank>=b.cost){ const p=0.5+0.5*Math.sin(t*5); ctx.globalAlpha=0.5+p*0.5; T('지을 수 있어요!',w/2,24,11,'#fff7b0','center',3.5); ctx.globalAlpha=1; }
     else { const im=nodeImg('lock'); if(im.complete) ctx.drawImage(im,w/2-12,6,24,24); }
     ctx.restore(); return;
   }
@@ -171,6 +168,8 @@ function drawBuilding(b,x,y,w,h,t){
   if(b.id==='store'){ for(let i=0;i<6;i++){ ctx.beginPath(); ctx.moveTo(fx+i*fw/6,82); ctx.lineTo(fx+(i+1)*fw/6,82); ctx.lineTo(fx+(i+0.5)*fw/6,94); ctx.closePath(); outlineFill(i%2?'#fff':'#ff8f7a',1.8); } rr(fx+4,h-24,20,16,2); outlineFill('#c98f5a',2); ell(fx+fw-14,h-14,9,9,'#e1b36a',2); }
   if(b.id==='smith'){ rr(fx+fw-22,-4,14,26,2); outlineFill('#8a7a8a',2.4); for(let i=0;i<3;i++){ const k=(t*0.6+i/3)%1; ctx.globalAlpha=1-k; ctx.beginPath(); ctx.arc(fx+fw-15+Math.sin(k*6)*4,-8-k*40,5+k*8,0,6.28); ctx.fillStyle='#e8e0f0'; ctx.fill(); ctx.globalAlpha=1; } ctx.save(); ctx.translate(fx+14,h-16); rr(-10,-6,22,8,2); outlineFill('#5a5a6a',2); rr(-4,2,10,8,1); outlineFill('#5a5a6a',2); ctx.restore(); const gl=0.5+0.5*Math.sin(t*8); ctx.fillStyle='rgba(255,170,60,'+(0.45+gl*0.35)+')'; rr(w/2-10,h-34,20,26,3); ctx.fill(); }
   if(b.id==='saloon'){ for(let i=0;i<5;i++){ const lx=fx+6+i*(fw-12)/4; ctx.beginPath(); ctx.arc(lx,48,3.5,0,6.28); ctx.fillStyle=(Math.floor(t*3)+i)%2?'#ffe34c':'#ff9ad0'; ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); } }
+  if(b.id==='museum'){ for(let i=0;i<Math.max(1,bLv('museum'));i++){ rr(fx+8,82+i*14-14*(bLv('museum')>2?1:0),fw-16,12,2); outlineFill('#fff4ff',1.6); } const ids=W_ALL.filter(stHas).slice(-3); ids.forEach((id,i)=>{ ctx.save(); ctx.translate(fx+12+i*30,86); ctx.scale(0.6,0.6); gunSprite(id); ctx.restore(); }); starPath(w/2,4,10,t); outlineFill('#c78bff',2.2); }
+  drawBldLv(b,w,h,t);
   if(b.id==='sheriff'){ starPath(w/2,4,12,0); outlineFill('#ffd42a',2.6); ctx.beginPath(); ctx.arc(w/2,4,4,0,6.28); ctx.fillStyle='#e0a800'; ctx.fill(); }
   if(V.justBuilt===b.id&&V.jbT>0){ for(let i=0;i<6;i++){ const a=t*3+i; starPath(w/2+Math.cos(a)*w*0.45,h/2+Math.sin(a)*h*0.35,5,t*4); outlineFill('#ffe34c',1.6); } }
   ctx.restore();
@@ -187,31 +186,34 @@ function drawVillage(t){
   const g=ctx.createLinearGradient(0,hzv,0,H); g.addColorStop(0,'#f6dfa0'); g.addColorStop(1,'#ecc680'); ctx.fillStyle=g; ctx.fillRect(0,hzv,W,H-hzv);
   ctx.beginPath(); ctx.moveTo(0,hzv); ctx.lineTo(W,hzv); ctx.lineWidth=3; ctx.strokeStyle=INK; ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.22)'; ctx.fillRect(0,192,W,14);
+  const tl=townLv(), n=BUILDS.length, vbs=Math.min(VBS,(W-8*(n+1))/(n*VBW));
+  drawTownBack(t,tl,50);
+  // 건물 7채 (한 줄)
+  const bw=VBW*vbs, bh=VBH*vbs, gap=(W-n*bw)/(n+1), by=50; V.rects=[];
+  if(false){ ctx.strokeStyle=INK; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(0,by+2); ctx.quadraticCurveTo(W/2,by+22,W,by+2); ctx.stroke(); for(let i=1;i<18;i++){ const x=i*W/18, y=by+2+Math.sin(i/18*Math.PI)*10; ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x+5,y); ctx.lineTo(x,y+9); ctx.closePath(); ctx.fillStyle=['#ff8f7a','#ffe34c','#8fe3a8','#9fd0ff'][i%4]; ctx.fill(); ctx.stroke(); } }
+  BUILDS.forEach((b,i)=>{ const x=gap+i*(bw+gap); ctx.save(); ctx.translate(x,by); ctx.scale(vbs,vbs); drawBuilding(b,0,0,VBW,VBH,t); ctx.restore(); V.rects.push({x,y:by,w:bw,h:bh,id:b.id}); });
+  drawTownFront(t,tl,gap,bw,bh,by,n);
   // 간판 + 금고
   ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(W/2-110,0); ctx.lineTo(W/2-100,8); ctx.moveTo(W/2+110,0); ctx.lineTo(W/2+100,8); ctx.stroke();
   woodPlate(W/2-130,6,260,40); ctx.font='900 28px '+SERIF; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=7; ctx.strokeStyle=INK; ctx.strokeText('HILL N GUN',W/2,24); ctx.fillStyle='#ffd45a'; ctx.fillText('HILL N GUN',W/2,24);
-  T('먼지마을 · 건물 '+BUILDS.filter(b=>b.cost===0||built(b.id)).length+'/6',W/2,40,10.5,'#fff4c8','center',3);
+  T(TOWN_NAME[tl-1]+' Lv'+tl+' · 건물 '+BUILDS.filter(b=>b.cost===0||built(b.id)).length+'/'+n,W/2,40,10.5,tl>=5?'#ffe34c':'#fff4c8','center',3);
   paperPlate(12,8,138,28); ctx.beginPath(); ctx.arc(28,22,8,0,6.28); outlineFill('#ffd42a',2); T('금고 $'+Math.floor(save.bank),42,22,14,'#7a5a10','left',0);
-  paperPlate(W-150,8,138,28); T('대결 승리 '+Object.values(save.vs.wins).reduce((a,b)=>a+b,0)+'회',W-81,22,12.5,'#2f5f9a','center',0);
-  // 건물 6채 (한 줄)
-  const bw=VBW*VBS, bh=VBH*VBS, gap=(W-6*bw)/7, by=50; V.rects=[];
-  const nb=BUILDS.filter(b=>b.cost&&built(b.id)).length;
-  if(nb>=2){ ctx.strokeStyle=INK; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(0,by+2); ctx.quadraticCurveTo(W/2,by+22,W,by+2); ctx.stroke(); for(let i=1;i<18;i++){ const x=i*W/18, y=by+2+Math.sin(i/18*Math.PI)*10; ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x+5,y); ctx.lineTo(x,y+9); ctx.closePath(); ctx.fillStyle=['#ff8f7a','#ffe34c','#8fe3a8','#9fd0ff'][i%4]; ctx.fill(); ctx.stroke(); } }
-  BUILDS.forEach((b,i)=>{ const x=gap+i*(bw+gap); ctx.save(); ctx.translate(x,by); ctx.scale(VBS,VBS); drawBuilding(b,0,0,VBW,VBH,t); ctx.restore(); V.rects.push({x,y:by,w:bw,h:bh,id:b.id}); });
-  const vill=[['board','#9fd0ff','#8a7560'],['gunshop','#ffb3a0','#6b5a45'],['store','#c8f3d4','#b97a48'],['smith','#a8a0b8','#5a5466'],['saloon','#ffcf7a','#a0503c'],['sheriff','#7fb6e0','#7a6050']];
-  vill.forEach(([id,c,hcol],i)=>{ const b=BUILDS.find(q=>q.id===id); if(b.cost&&!built(id)) return; drawVillager(gap+i*(bw+gap)+bw*0.16+Math.sin(t*0.5+i)*6,by+bh-2,t,c,hcol); });
+  { const p=save.story.prosper, a=TOWN_LV[tl-1], z=tl<5?TOWN_LV[tl]:p; paperPlate(W-150,8,138,28); T('번영 Lv'+tl+' · '+p+(tl<5?'/'+z:''),W-81,17,10.5,'#2f5f9a','center',0); bar(W-138,25,114,5,tl<5?(p-a)/(z-a):1,'#8fe3a8'); }
+  const vill=[['board','#9fd0ff','#8a7560'],['gunshop','#ffb3a0','#6b5a45'],['store','#c8f3d4','#b97a48'],['smith','#a8a0b8','#5a5466'],['saloon','#ffcf7a','#a0503c'],['sheriff','#7fb6e0','#7a6050'],['museum','#e8d0ff','#8a6aa0']];
+  vill.forEach(([id,c,hcol],i)=>{ const b=BUILDS.find(q=>q.id===id); if(!b||(b.cost&&!built(id))) return; drawVillager(gap+i*(bw+gap)+bw*0.16+Math.sin(t*0.5+i)*6,by+bh-2,t,c,hcol); });
+  if(tl>=3) for(let i=0;i<Math.min(4,tl-1);i++){ const x=((t*(14+i*5)+i*260)%(W+60))-30; drawVillager(x,by+bh+4,t,['#ffb3c7','#c8f3d4','#ffe38a','#9fd0ff'][i],['#8a7560','#6b5a45','#a0503c','#5a5466'][i]); }
   if(built('sheriff')&&save.deputy>0) drawDeputy({x:W-26,y:by+bh+2,dx:0,dy:0,aim:3.14,recoil:0,blink:(t%2.8)<0.14?0.1:1,t},t);
   // 출발 준비 카드
   const cy0=206, ch=134; paperPlate(10,cy0,W-20,ch);
   T('출발 준비',70,cy0+14,14,'#7a3b1c','center',0);
   const bn=V.bounties[V.sel]; const im=posterImg(bn,92,130); const pi=nodeImg2(im); if(pi.complete) ctx.drawImage(pi,24,cy0+22,72,102);
-  const tx0=112; T(bn.label+' 현상범 · '+bn.name,tx0,cy0+24,14,INK,'left',0);
-  T('적 체력 ×'+bn.hp+' · 수 ×'+bn.cnt+' · 두목 ×'+bn.boss,tx0,cy0+44,11.5,'#6a4a32','left',0);
-  T('보상 $'+bn.reward+(bn.elite?' · 정예 '+Math.round(bn.elite*100)+'%':''),tx0,cy0+62,11.5,'#2f7a3f','left',0);
+  const tx0=112; T('★'.repeat(bn.stars)+' '+bn.label+' · '+bn.name,tx0,cy0+24,14,INK,'left',0);
+  T(BT[bn.t].area+' · 적 체력 ×'+bn.hp+' · 수 ×'+bn.cnt+(bn.trait?' · '+TRAITS[bn.trait].n:''),tx0,cy0+44,11.5,'#6a4a32','left',0);
+  T('현상금 $'+bn.reward+(bn.repeat?' (재수배 70%)':'')+(bn.loot.length?' · 전리품: 새 무기 '+bn.loot.length+'개':''),tx0,cy0+62,11.5,'#2f7a3f','left',0);
   T(built('saloon')?('음료: '+(save.drink?DRINKS.find(d=>d.id===save.drink).name:'없음')):'살롱을 지으면 시작 버프!',tx0,cy0+80,11.5,'#6a4a32','left',0);
   T(built('sheriff')?(save.deputy?'부보안관 Lv.'+save.deputy+' 동행':'보안관 사무소에서 부보안관 고용'):'보안관 사무소 = 동료 부보안관',tx0,cy0+98,11.5,'#6a4a32','left',0);
   T('장전 '+rlLabel()+' · 발사 '+fireLabel()+' · 조준 보정 '+['끔','약','강'][save.assist||0],tx0,cy0+116,11.5,'#6a4a32','left',0);
-  const gx=Math.round(W*0.5)-20; ctx.save(); ctx.translate(gx,cy0+62); ctx.scale(1.9,1.9); gunSprite(V.gun); ctx.restore(); T(GUNS[V.gun].name+(gunLv(V.gun)?' +'+gunLv(V.gun):''),gx+10,cy0+100,14,INK,'center',0); T('탄창 '+(GUNS[V.gun].mag+gunLv(V.gun)*(V.gun==='dual'?2:1))+'발',gx+10,cy0+118,11,'#6a4a32','center',0);
+  const cw=save.story.carry, gx=Math.round(W*0.5)-20; ctx.save(); ctx.translate(gx,cy0+62); ctx.scale(1.9,1.9); gunSprite(cw); ctx.restore(); T(wName(cw)+(GUNS[cw]&&gunLv(cw)?' +'+gunLv(cw):''),gx+10,cy0+100,14,SPG[cw]?RAR[SPG[cw].rar].c:INK,'center',SPG[cw]?3:0); T(GUNS[cw]?'탄창 '+(GUNS[cw].mag+gunLv(cw)*(cw==='dual'?2:1))+'발':'전투마다 '+SPG[cw].ammo+(SPG[cw].kind==='mel'?'회':'발'),gx+10,cy0+118,11,'#6a4a32','center',0); T('보관함 '+save.story.slots.length+'/'+stSlots(),gx+10,cy0+24,10.5,'#6a4a32','center',0);
   const ix=W-300; ctx.strokeStyle='rgba(120,80,40,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(ix-14,cy0+16); ctx.lineTo(ix-14,cy0+ch-14); ctx.stroke();
   T('수동 조작',ix+130,cy0+16,12.5,'#7a3b1c','center',0);
   const tips=['왼쪽 스틱 = 이동 · 오른쪽 스틱 = 발사 모드에 따라 조준/사격','장전: '+rlLabel()+(rlMode()==='manual'?' (노란 구간에서 한 번 더 = PERFECT)':' (빈 탄창·잠시 안 쏘면 자동)'),'발사: '+fireLabel(),'폭탄 버튼을 누른 채 드래그 = 포물선 조준 · 주먹(F) = 특수 총 떨어뜨리기','설정에서 장전·발사 모드를 바꿀 수 있어요','PC: WASD · 마우스 · R · Space · Q / 우클릭 · F'];
@@ -228,68 +230,79 @@ function boardWrap(title,inner){ return '<div class="board paper"><div class="pl
 function openBuilding(id){
   const b=BUILDS.find(q=>q.id===id);
   if(b.cost&&!built(id)){
-    showOv(boardWrap(b.name+' 부지','<p style="text-align:center;font-size:14px">'+b.desc+'</p><p style="text-align:center"><b>건설 비용 $'+b.cost+'</b> (금고 $'+Math.floor(save.bank)+')</p><button class="big'+(save.bank>=b.cost?'':' dis')+'" id="doBuild">'+(save.bank>=b.cost?'짓기!':'돈이 부족해요')+'</button>'),'center');
-    $('doBuild').onclick=()=>{ if(save.bank<b.cost) return; save.bank-=b.cost; save.build[id]=true; persist(); sfx.build(); V.justBuilt=id; V.jbT=3; hideOv(); refreshVillagePanel(); };
+    const lock=b.need&&townLv()<b.need, can=!lock&&save.bank>=b.cost;
+    showOv(boardWrap(b.name+' 부지','<p style="text-align:center;font-size:14px">'+b.desc+'</p><p style="text-align:center"><b>건설 비용 $'+b.cost+'</b> (금고 $'+Math.floor(save.bank)+') · 지으면 마을 번영 +30</p><button class="big'+(can?'':' dis')+'" id="doBuild">'+(lock?'마을 Lv'+b.need+'이 되면 지을 수 있어요':(can?'짓기!':'돈이 부족해요'))+'</button>'),'center');
+    $('doBuild').onclick=()=>{ if(!can) return; save.bank-=b.cost; save.build[id]=true; persist(); stProsper(30); sfx.build(); V.justBuilt=id; V.jbT=3; hideOv(); V.bounties=V.bounties; refreshVillagePanel(); stFlushPend(); };
     $('bClose').onclick=()=>{ sfx.click(); hideOv(); }; return;
   }
   let html='';
   if(id==='board'){
-    html='<p class="mini" style="text-align:center">난이도마다 적 체력·수·속도·두목·경고 시간·보상이 달라요</p><div class="cards">';
-    V.bounties.forEach((bn,i)=>{ html+='<button class="cd'+(V.sel===i?' on':'')+'" data-bn="'+i+'"><img src="'+posterImg(bn,92,130)+'" style="width:62px;height:88px"><div><b>'+'★'.repeat(bn.stars)+' '+bn.label+' · '+bn.name+'</b><span>적 체력 ×'+bn.hp+' · 수 ×'+bn.cnt+' · 속도 ×'+bn.spd+'<br>두목 체력 ×'+bn.boss+' · 경고 시간 ×'+bn.tele+(bn.elite?' · 정예 '+Math.round(bn.elite*100)+'%':'')+'<br>코인 ×'+bn.coin+'</span><i>현상금 $'+bn.reward+'</i></div></button>'; });
+    html='<p class="mini" style="text-align:center">★ 황야 · ★★ 협곡 · ★★★ 광산 (각 3스테이지) · ★★★★ 전설 (9스테이지) · 처음 생포하면 전리품 · 생포한 현상범은 70%</p><div class="cards">';
+    V.bounties.forEach((bn,i)=>{ html+='<button class="cd'+(V.sel===i?' on':'')+'" data-bn="'+i+'"><img src="'+posterImg(bn,92,130)+'" style="width:62px;height:88px"><div><b>'+'★'.repeat(bn.stars)+' '+bn.label+' · '+bn.name+'</b><span>'+BT[bn.t].area+' · 적 체력 ×'+bn.hp+' · 수 ×'+bn.cnt+'<br>두목 체력 ×'+bn.boss+(bn.elite?' · 정예 '+Math.round(bn.elite*100)+'%':'')+(BT[bn.t].cards?' · 시작 카드 '+BT[bn.t].cards+'장':'')+(bn.trait?'<br><b style="color:#a0503c">'+TRAITS[bn.trait].n+'</b>: '+TRAITS[bn.trait].d:'')+'</span><i>현상금 $'+bn.reward+(bn.repeat?' · 재수배':'')+'</i>'+(bn.loot.length?'<div style="display:flex;gap:3px;align-items:center;margin-top:2px"><span class="mini">전리품</span>'+bn.loot.map(id=>'<img src="'+wIconLock(id)+'" style="width:24px;height:24px" title="처음 생포하면 해금">').join('')+'</div>':'')+'</div></button>'; });
+    for(const t of [2,3,4]) if(!tierOpen(t)) html+='<div class="cd" style="opacity:.55;cursor:default"><img src="'+iconFor('lock')+'" style="width:48px"><div><b>'+'★'.repeat(t)+' '+BT[t].label+'</b><span>'+BT[t].area+'<br>열리는 조건: '+tierLockMsg(t)+'</span></div></div>';
     html+='</div>';
   } else if(id==='gunshop'){
-    html='<div class="cards">';
-    for(const gid of GUN_ORDER){ const g=GUNS[gid], own=!!save.guns[gid]; const bars=['화력','연사','사거리','탄수'].map((l,k)=>'<span>'+l+'</span><u><s style="width:'+(g.bar[k]*100)+'%;background:'+['#ff9a6b','#ffd42a','#7fc4ff','#a8e08a'][k]+'"></s></u>').join('');
-      html+='<button class="cd'+(V.gun===gid?' on':'')+(own?'':' lock')+'" data-gun="'+gid+'"><img src="'+iconFor(gid,'#f6e8c8')+'"><div style="flex:1"><b>'+g.name+(gunLv(gid)?' +'+gunLv(gid):'')+'</b><span>'+g.desc+'</span>'+(own?'<div class="bars">'+bars+'</div>':'<i style="color:#a0503c">대장간에서 제작 ($'+g.craft+')</i>')+'</div></button>'; }
-    html+='</div>';
+    html=armoryHtml();
   } else if(id==='store'){
-    html='<div class="mini" style="text-align:center">영구 강화 · 잠긴 칸은 돈을 내고 열어요</div><div class="grid2">';
-    for(const p of PERMS){ const lv=perm(p.id), open=!!save.unlocked[p.id], maxed=lv>=p.max, cost=p.costs[lv];
+    const dc=stDisc(), lt=save.story.ev.lantern;
+    html='<div class="mini" style="text-align:center">영구 강화 · 잠긴 칸은 돈을 내고 열어요'+(dc<1?' · 증축 할인 '+Math.round((1-dc)*100)+'%':'')+'</div><div class="grid2">';
+    html+='<button class="cd'+(lt||save.bank<80?' no':'')+'" id="buyLan"><img src="'+caveImg()+'"><b>광산 랜턴</b><span>동굴에 들어갈 수 있어요 (한 번 사면 계속)</span><div class="price">'+(lt?'보유':'$80')+'</div></button>';
+    for(const p of PERMS){ const lv=perm(p.id), open=!!save.unlocked[p.id], maxed=lv>=p.max, cost=Math.round(p.costs[lv]*dc);
       if(!open) html+='<button class="cd lock" data-un="'+p.id+'"><img src="'+iconFor('lock')+'"><b>'+p.name+'</b><span>'+p.desc+'</span><div class="price">열기 $'+p.unlock+'</div></button>';
       else html+='<button class="cd'+(maxed||save.bank<cost?' no':'')+'" data-up="'+p.id+'"><img src="'+iconFor(p.icon)+'"><b>'+p.name+' Lv.'+lv+'/'+p.max+'</b><span>'+p.desc+'</span><div class="price">'+(maxed?'최대':'$'+cost)+'</div></button>'; }
     html+='</div>';
   } else if(id==='smith'){
-    html='<div class="mini" style="text-align:center">총 강화: 레벨마다 피해 +15%, 탄창 +1 · 새 총 제작</div><div class="cards">';
+    const cap=smithCap();
+    html='<div class="mini" style="text-align:center">총 강화: 레벨마다 피해 +15%, 탄창 +1 (스토리 전용) · 새 총 제작 · 샷건·라이플은 수배 첫 포획 전리품</div><div class="cards">';
     for(const gid of GUN_ORDER){ const g=GUNS[gid], own=!!save.guns[gid], lv=gunLv(gid);
-      if(!own) html+='<button class="cd'+(save.bank>=g.craft?'':' no')+'" data-craft="'+gid+'"><img src="'+iconFor(gid,'#e8e0f0')+'"><div><b>'+g.name+' 제작</b><span>'+g.desc+'</span></div><div class="price">$'+g.craft+'</div></button>';
-      else html+='<button class="cd'+(lv>=3||save.bank<SMITH_COST[lv]?' no':'')+'" data-smith="'+gid+'"><img src="'+iconFor(gid,'#f6e8c8')+'"><div><b>'+g.name+' Lv.'+lv+'/3</b><span>피해 +'+(lv*15)+'% · 탄창 +'+lv+'</span></div><div class="price">'+(lv>=3?'최대':'$'+SMITH_COST[lv])+'</div></button>'; }
+      if(!own&&!g.craft) html+='<div class="cd no" style="cursor:default"><img src="'+iconFor(gid,'#e8e0f0')+'" style="filter:grayscale(1)"><div><b>'+g.name+'</b><span>'+(gid==='shotgun'?'★ 좀도둑 첫 생포 전리품':'★★ 갱단 두목 첫 생포 전리품')+'</span></div></div>';
+      else if(!own) html+='<button class="cd'+(save.bank>=g.craft?'':' no')+'" data-craft="'+gid+'"><img src="'+iconFor(gid,'#e8e0f0')+'"><div><b>'+g.name+' 제작</b><span>'+g.desc+'</span></div><div class="price">$'+g.craft+'</div></button>';
+      else html+='<button class="cd'+(lv>=cap||save.bank<SMITH_COST[lv]?' no':'')+'" data-smith="'+gid+'"><img src="'+iconFor(gid,'#f6e8c8')+'"><div><b>'+g.name+' Lv.'+lv+'/'+cap+'</b><span>피해 +'+(lv*15)+'% · 탄창 +'+lv+'</span></div><div class="price">'+(lv>=cap?'최대':'$'+SMITH_COST[lv])+'</div></button>'; }
     html+='</div>';
   } else if(id==='saloon'){
     html='<div class="mini" style="text-align:center">출발 전 한 잔! (무료 · 한 판 동안 효과)</div><div class="cards">';
     for(const d of DRINKS) html+='<button class="cd'+(save.drink===d.id?' on':'')+'" data-drink="'+d.id+'"><img src="'+iconFor(d.icon)+'"><div><b>'+d.name+'</b><span>'+d.desc+'</span></div>'+(save.drink===d.id?'<div class="price">선택됨</div>':'')+'</button>';
     html+='<button class="cd'+(!save.drink?' on':'')+'" data-drink=""><img src="'+iconFor('lock')+'"><div><b>안 마실래요</b><span>버프 없이 출발</span></div></button></div>';
+  } else if(id==='museum'){
+    html=museumHtml();
   } else if(id==='sheriff'){
     const lv=save.deputy, cost=DEPUTY_COST[lv+1];
     html='<p style="text-align:center;font-size:13.5px">부보안관이 따라다니며 함께 쏴요.<br>(공격받지 않아요)</p><div class="cards"><button class="cd'+(lv>=3||save.bank<cost?' no':'')+'" id="depUp"><img src="'+iconFor('star')+'"><div><b>부보안관 '+(lv?'Lv.'+lv+' → '+(lv+1):'고용')+'</b><span>레벨마다 피해 +50%, 연사 +20%</span></div><div class="price">'+(lv>=3?'최대':'$'+cost)+'</div></button></div>';
   }
-  showOv(boardWrap(b.name,html),'center');
-  $('bClose').onclick=()=>{ sfx.click(); hideOv(); refreshVillagePanel(); };
+  showOv(boardWrap(b.name,bldUpHtml(id)+html),'center');
+  $('bClose').onclick=()=>{ sfx.click(); hideOv(); refreshVillagePanel(); stFlushPend(); };
+  const re=()=>openBuilding(id); bindBldUp(id,()=>{ if(id==='board'){ V.bounties=makeBounties(); V.sel=bestPost(V.bounties); } re(); });
+  if(id==='gunshop') bindArmory(re); if(id==='museum') bindMuseum(re);
+  const bl=$('buyLan'); if(bl) bl.onclick=()=>{ if(save.story.ev.lantern||save.bank<80) return; save.bank-=80; save.story.ev.lantern=true; persist(); sfx.coin(); re(); };
   ov.querySelectorAll('[data-bn]').forEach(el=>el.onclick=()=>{ V.sel=+el.dataset.bn; sfx.click(); openBuilding('board'); refreshVillagePanel(); });
-  ov.querySelectorAll('[data-gun]').forEach(el=>el.onclick=()=>{ const g=el.dataset.gun; if(!save.guns[g]){ if(built('smith')) openBuilding('smith'); return; } V.gun=g; sfx.click(); openBuilding('gunshop'); refreshVillagePanel(); });
-  ov.querySelectorAll('[data-up]').forEach(el=>el.onclick=()=>{ const p=PERMS.find(q=>q.id===el.dataset.up), lv=perm(p.id); if(lv>=p.max||save.bank<p.costs[lv]) return; save.bank-=p.costs[lv]; save.perm[p.id]++; persist(); sfx.coin(); openBuilding('store'); });
+  ov.querySelectorAll('[data-up]').forEach(el=>el.onclick=()=>{ const p=PERMS.find(q=>q.id===el.dataset.up), lv=perm(p.id), c=Math.round(p.costs[lv]*stDisc()); if(lv>=p.max||save.bank<c) return; save.bank-=c; save.perm[p.id]++; persist(); sfx.coin(); openBuilding('store'); });
   ov.querySelectorAll('[data-un]').forEach(el=>el.onclick=()=>{ const p=PERMS.find(q=>q.id===el.dataset.un); if(save.bank<p.unlock) return; save.bank-=p.unlock; save.unlocked[p.id]=true; persist(); sfx.win(); openBuilding('store'); });
-  ov.querySelectorAll('[data-craft]').forEach(el=>el.onclick=()=>{ const g=GUNS[el.dataset.craft]; if(save.bank<g.craft) return; save.bank-=g.craft; save.guns[g.id]=1; persist(); sfx.build(); openBuilding('smith'); });
-  ov.querySelectorAll('[data-smith]').forEach(el=>el.onclick=()=>{ const g=el.dataset.smith, lv=gunLv(g); if(lv>=3||save.bank<SMITH_COST[lv]) return; save.bank-=SMITH_COST[lv]; save.gunLv[g]=lv+1; persist(); sfx.coin(); openBuilding('smith'); });
+  ov.querySelectorAll('[data-craft]').forEach(el=>el.onclick=()=>{ const g=GUNS[el.dataset.craft]; if(save.bank<g.craft) return; save.bank-=g.craft; stUnlock(g.id,'smith'); persist(); sfx.build(); openBuilding('smith'); });
+  ov.querySelectorAll('[data-smith]').forEach(el=>el.onclick=()=>{ const g=el.dataset.smith, lv=gunLv(g); if(lv>=smithCap()||save.bank<SMITH_COST[lv]) return; save.bank-=SMITH_COST[lv]; save.gunLv[g]=lv+1; persist(); sfx.coin(); openBuilding('smith'); });
   ov.querySelectorAll('[data-drink]').forEach(el=>el.onclick=()=>{ save.drink=el.dataset.drink; persist(); sfx.click(); openBuilding('saloon'); });
   const du=$('depUp'); if(du) du.onclick=()=>{ const lv=save.deputy, c=DEPUTY_COST[lv+1]; if(lv>=3||save.bank<c) return; save.bank-=c; save.deputy=lv+1; persist(); sfx.win(); openBuilding('sheriff'); };
 }
 
 /* =================== 한 판 시작 / 진행 =================== */
 function startRun(){
-  const bn=V.bounties[V.sel];
-  R={bounty:bn,gun:V.gun,stage:0,coins:0,hp:0,cards:{},cardsTotal:0,drink:built('saloon')?save.drink:'',kills:0,bossKills:0,coinTotal:0,hits:0,gunname:GUNS[V.gun].name,lastStand:false};
+  if(!V.bounties||!V.bounties.length) V.bounties=makeBounties(); V.sel=clamp(V.sel|0,0,V.bounties.length-1);
+  const bn=V.bounties[V.sel], cw=stCarryOk(save.story.carry)?save.story.carry:'revolver', base=stCarryBase(cw), bt=BT[bn.t]||BT[1];
+  R={bounty:bn,gun:base,carrySp:GUNS[cw]?null:cw,first:bt.first,last:bt.last,stage:bt.first,coins:0,hp:0,cards:{},cardsTotal:0,drink:built('saloon')?save.drink:'',kills:0,bossKills:0,coinTotal:0,hits:0,gunname:wName(cw),lastStand:false,caveReg:{},cave:null,caveOffer:null};
   R.hp=maxHpNow(); save.runs++; persist(); hideOv();
+  for(let i=0;i<bt.cards;i++){ const pool=CARDS.filter(c=>cardCount(c.id)<c.max); if(pool.length) pickCard(pick(pool).id); }
   if(R.drink==='milk'){ const c=pick(CARDS); pickCard(c.id); }
   SC='battle'; initBattle();
 }
 function nextBattle(){ R.stage++; SC='battle'; initBattle(); }
 function endBattleScene(){
+  if(B.cave){ caveEnd(B.note!=='dead'); return; }
   if(B.note==='dead'){ toResult(false); return; }
   const S=STAGES[R.stage];
   R.coins+=Math.round((10+8*S.r)*(B.boss?3:1)*R.bounty.coin)+(B.captureBonus?Math.round(15*coinMul()):0);
   if(cardCount('bandage')) R.hp=Math.min(maxHpNow(),R.hp+1);
   save.best=Math.max(save.best||0,R.stage+1); persist();
-  if(R.stage>=STAGES.length-1){ toResult(true); return; }
+  if(R.stage>=(R.last==null?STAGES.length-1:R.last)){ toResult(true); return; }
+  stCaveRoll(S);
   toCards();
 }
 
@@ -308,11 +321,13 @@ function pickCard(id){ R.cards[id]=(R.cards[id]||0)+1; R.cardsTotal++; if(id==='
 
 /* =================== 장면: 지도 =================== */
 const NODES=[{id:'shop',name:'상점 마차',desc:'코인으로 회복·카드',icon:'wagon'},{id:'camp',name:'모닥불',desc:'쉬어서 체력 회복',icon:'camp'},{id:'duel',name:'속사 결투',desc:'신호에 빠르게 쏘면 보상!',icon:'duel'}];
+function mapNodes(){ const L=NODES.slice(); if(R&&R.caveOffer){ const o=R.caveOffer; L.push({id:'cave',name:'동굴 입구',desc:caveCanEnter(o)?CAVE_M[o.m].n:'랜턴 필요 (잡화점)',icon:'cave'}); } return L; }
 function toMap(){
   SC='map'; hideOv(); $('mini').style.display='none'; M.sel=-1;
-  setButtons([{id:'move',label:'이동',sub:'갈 곳을 먼저 골라요',cls:'gray',down:()=>{ if(M.sel<0) return; sfx.click(); runEvent(NODES[M.sel].id); }}]);
+  setButtons([{id:'move',label:'이동',sub:'갈 곳을 먼저 골라요',cls:'gray',down:()=>{ if(M.sel<0) return; sfx.click(); runEvent(mapNodes()[M.sel].id); }}]);
+  if(R&&R.caveOffer){ M.toast=R.caveOffer.tut?'동굴 입구를 발견했어요! (첫 동굴)':'동굴 입구 발견!'; M.toastT=2.6; }
 }
-function mapNodePos(i){ return [{x:W*0.21,y:H*0.66},{x:W*0.37,y:H*0.58},{x:W*0.53,y:H*0.66}][i]; }
+function mapNodePos(i,n){ if(i===3) return {x:W*0.70,y:H*0.79}; return [{x:W*0.21,y:H*0.66},{x:W*0.37,y:H*0.58},{x:W*0.53,y:H*0.66}][i]; }
 function regionIcon(ri,x,y,s){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); const reg=REGIONS[ri];
   const g=ctx.createLinearGradient(0,-26,0,26); g.addColorStop(0,reg.sky[0]); g.addColorStop(1,reg.ground[0]); rr(-46,-26,92,52,10); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=2.6; ctx.strokeStyle=INK; ctx.stroke();
   ctx.save(); rr(-46,-26,92,52,10); ctx.clip();
@@ -329,13 +344,13 @@ function drawMap(t){
   const nextS=STAGES[R.stage+1];
   // 지역 3칸
   const rcx=r=>W/2+(r-1)*210, rcy=98;
-  for(let r=0;r<3;r++){ const cx=rcx(r), cy=rcy; regionIcon(r,cx,cy,1.0); T(REGIONS[r].name,cx,cy+38,13,'#fff','center',4);
+  for(let r=0;r<3;r++){ const cx=rcx(r), cy=rcy, inB=r*3>=(R.first||0)&&r*3<=(R.last==null?8:R.last); ctx.save(); if(!inB) ctx.globalAlpha=0.35; regionIcon(r,cx,cy,1.0); T(REGIONS[r].name,cx,cy+38,13,'#fff','center',4);
     for(let k=0;k<3;k++){ const i=r*3+k; const x=cx-28+k*28, y=cy+56; const done=i<=R.stage; const nxt=i===R.stage+1; ctx.beginPath(); ctx.arc(x,y,nxt?11:9,0,6.28); outlineFill(done?'#8fe3a8':(nxt?'#ffe34c':(k===2?'#ffd0a0':'#fff6dc')),2.4); if(done){ plusPath(x,y,5); ctx.fillStyle='#2f9e5e'; ctx.fill(); } else T(k===2?'★':String(k+1),x,y+1,11,INK,'center',0); if(k<2){ ctx.beginPath(); ctx.moveTo(x+10,y); ctx.lineTo(x+18,y); ctx.lineWidth=2; ctx.strokeStyle=INK; ctx.stroke(); } }
-    if(r<2){ ctx.save(); ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(cx+52,cy); ctx.lineTo(cx+158,cy); ctx.lineWidth=3; ctx.strokeStyle='rgba(120,80,40,.7)'; ctx.stroke(); ctx.restore(); } }
+    if(r<2){ ctx.save(); ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(cx+52,cy); ctx.lineTo(cx+158,cy); ctx.lineWidth=3; ctx.strokeStyle='rgba(120,80,40,.7)'; ctx.stroke(); ctx.restore(); } ctx.restore(); }
   // 현재 위치 모자
   const cur=Math.min(R.stage,8), cr=(cur/3)|0, ck=cur%3; const hx=rcx(cr)-28+ck*28, hy=rcy+80+Math.sin(t*4)*2; const hi=nodeImg('hat'); if(hi.complete) ctx.drawImage(hi,hx-13,hy-13,26,26);
   // 노드 + 길
-  const P=[0,1,2].map(mapNodePos); const bx=W*0.09, by=H*0.62, tx=W*0.8, ty=H*0.6;
+  const NL=mapNodes(), P=NL.map((n,i)=>mapNodePos(i,NL.length)); const bx=W*0.09, by=H*0.62, tx=W*0.8, ty=H*0.6;
   ctx.lineWidth=5; ctx.setLineDash([2,12]); ctx.lineCap='round'; ctx.strokeStyle='rgba(120,80,40,.7)';
   for(const p of P){ ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo((bx+p.x)/2,(by+p.y)/2+26,p.x,p.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.quadraticCurveTo((p.x+tx)/2,(p.y+ty)/2-24,tx-20,ty); ctx.stroke(); }
   ctx.setLineDash([]);
@@ -347,14 +362,14 @@ function drawMap(t){
   T(isBoss?'두목: '+REGIONS[nr].bossName:REGIONS[nr].name+' '+nextS.n+'구역',tx,ty-48,14,'#fff','center',4.5);
   T(isBoss?R.bounty.name+' 추격!':'위험: '+REGIONS[nr].hazName,tx,ty+50,11,'#7a3b1c','center',0);
   if(newReg){ ctx.save(); ctx.translate(tx+66,ty-40); ctx.rotate(0.2); woodPlate(-34,-12,68,24); T('새 지역!',0,0,12,'#fff4c8','center',3); ctx.restore(); }
-  NODES.forEach((n,i)=>{ const p=P[i]; const sel=M.sel===i; ctx.save(); ctx.translate(p.x,p.y); const s=sel?1.12+Math.sin(t*6)*0.03:1; ctx.scale(s,s); ctx.beginPath(); ctx.arc(0,0,32,0,6.28); outlineFill(sel?'#fff1b0':'#fffaea',3.6); ctx.restore(); const im=nodeImg(n.icon); if(im.complete) ctx.drawImage(im,p.x-25,p.y-25,50,50);
+  NL.forEach((n,i)=>{ const p=P[i]; const sel=M.sel===i; ctx.save(); ctx.translate(p.x,p.y); const s=sel?1.12+Math.sin(t*6)*0.03:1; ctx.scale(s,s); ctx.beginPath(); ctx.arc(0,0,32,0,6.28); outlineFill(sel?'#fff1b0':(n.icon==='cave'?'#e8dcff':'#fffaea'),3.6); ctx.restore(); if(n.icon==='cave') drawCaveIcon(p.x,p.y+2,0.72,t); else { const im=nodeImg(n.icon); if(im.complete) ctx.drawImage(im,p.x-25,p.y-25,50,50); }
     T(n.name,p.x,p.y+46,13,'#fff','center',4.5); T(n.desc,p.x,p.y+62,10.5,INK,'center',0); });
   // 체력/코인
   paperPlate(24,56,128,38); for(let i=0;i<Math.min(maxHpNow(),8);i++){ heartPath(37+i*13,69,5); ctx.fillStyle=i<R.hp?'#ff8fa8':'rgba(200,180,160,.5)'; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=INK; ctx.stroke(); } T('체력 '+R.hp+'/'+maxHpNow()+' · $'+Math.floor(R.coins),32,86,10.5,INK,'left',0);
   if(M.toastT>0){ M.toastT-=1/60; ctx.save(); ctx.globalAlpha=clamp(M.toastT,0,1); woodPlate(W/2-130,H*0.5-18,260,36); T(M.toast,W/2,H*0.5,14,'#ffe34c','center',4); ctx.restore(); }
 }
-function mapTap(p){ for(let i=0;i<3;i++){ const q=mapNodePos(i); if(Math.hypot(p.x-q.x,p.y-q.y)<44){ M.sel=i; sfx.click(); if(panelRefs.move){ panelRefs.move.el.className='pb go'; panelRefs.move.sub.textContent=NODES[i].name+'(으)로'; } } } }
-function runEvent(id){ $('mini').style.display='none'; if(id==='shop') showShop(); else if(id==='camp') showCamp(); else startDuel(); }
+function mapTap(p){ const NL=mapNodes(); for(let i=0;i<NL.length;i++){ const q=mapNodePos(i,NL.length); if(Math.hypot(p.x-q.x,p.y-q.y)<44){ M.sel=i; sfx.click(); if(panelRefs.move){ panelRefs.move.el.className='pb go'; panelRefs.move.sub.textContent=NL[i].name+'(으)로'; } } } }
+function runEvent(id){ $('mini').style.display='none'; if(id==='shop') showShop(); else if(id==='camp') showCamp(); else if(id==='cave') caveIntro(); else startDuel(); }
 
 /* =================== 이벤트: 상점 / 모닥불 =================== */
 function showShop(){
@@ -431,12 +446,14 @@ function toResult(win){
   const keepR=Math.min(0.9,0.5+0.1*perm('coin'));
   const keep=win?Math.floor(R.coins+R.bounty.reward):Math.floor(R.coins*keepR);
   save.bank+=keep; if(win) save.clears++; persist();
+  const cap=win?stCapture(R.bounty):null, nSt=(R.last-R.first+1)||9, nBoss=Math.round(nSt/3);
   const S=STAGES[Math.min(R.stage,8)];
   const cardsHtml=Object.keys(R.cards).map(id=>{ const c=CARDS.find(q=>q.id===id); return '<span class="tag" style="background:'+TAGS[c.tag].col+'">'+c.name+(R.cards[id]>1?'×'+R.cards[id]:'')+'</span>'; }).join('')||'없음';
   const syns=Object.keys(TAGS).filter(t=>syn(t)).map(t=>'★'+TAGS[t].syn).join(', ')||'없음';
-  showOv('<div class="card paper"><div class="logo" style="font-size:32px">'+(win?'<b>CLEAR!</b>':'GAME OVER')+'</div><h2 style="margin-top:6px">'+(win?R.bounty.name+' 체포 성공!':'쓰러졌어…')+'</h2>'+
-    '<p>'+(win?'현상금 +$'+R.bounty.reward+'!':REGIONS[S.r].name+' '+(S.k==='boss'?'두목전':S.n+'구역')+'에서 쓰러졌어요')+'</p>'+
-    '<p>처치 '+(R.kills||0)+' · 두목 '+(R.bossKills||0)+'/3 · 진행 '+(win?9:R.stage)+'/9</p>'+
+  showOv('<div class="card paper"><div class="logo" style="font-size:32px">'+(win?'<b>CLEAR!</b>':'GAME OVER')+'</div><h2 style="margin-top:6px">'+(win?R.bounty.name+' 생포 성공!':'쓰러졌어…')+'</h2>'+
+    '<p>'+(win?'현상금 +$'+R.bounty.reward+'! · 마을 번영 +'+cap.pros+(cap.rival?' · 대결 라이벌 해금: '+cap.rival:''):REGIONS[S.r].name+' '+(S.k==='boss'?'두목전':S.n+'구역')+'에서 쓰러졌어요 (손해 없음 · 다시 도전!)')+'</p>'+
+    (cap&&cap.got.length?'<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin:2px 0"><b style="color:#7a3b1c">새 무기 해금!</b>'+cap.got.map(id=>'<span style="display:flex;align-items:center;gap:3px"><img src="'+wIcon(id)+'" style="width:40px;height:40px"><b>'+wName(id)+'</b></span>').join('')+'</div>':'')+
+    '<p>처치 '+(R.kills||0)+' · 두목 '+(R.bossKills||0)+'/'+nBoss+' · 진행 '+(win?nSt:R.stage-R.first)+'/'+nSt+'</p>'+
     '<p class="stat"><b>금고에 +$'+keep+'</b> (현재 $'+Math.floor(save.bank)+')'+(win?'':'<br><span class="mini">코인의 '+Math.round(keepR*100)+'%를 챙겼어요</span>')+'</p>'+
     '<p class="mini">총: '+R.gunname+' · 시너지: '+syns+'</p><div style="margin:4px 0">'+cardsHtml+'</div>'+
     '<button class="big" id="toVil">마을로 돌아가기</button></div>','center');
@@ -536,7 +553,7 @@ function touchSim(type,id,x,y,pty){ const r=cv.getBoundingClientRect(); const ev
 window.__net={NET,netCreate,netJoin,netQuit,showNetMenu,netSend,netMirrorAR,mapHash,netLost,get VS(){return VS;},get AR(){return AR;},get B(){return B;},get SC(){return SC;},get CAM(){return CAM;},mP:(x,y)=>mP(x,y),mA:a=>mA(a),get NM(){return NM;}};
 window.__cg={HE,ERA,ERA_IDS,ERA_ALL,isEra,eraFire,eraHold,exStep,exBoom,exFx,supStep,supStart,supPlanTM,supPickEra,supWeights,supMapKind,supScatter,supHits,eAddRock,tmFire,tmNewRound,slowMul,fullMag,get eFire(){return eraFire;},vsPunch,campPunch,actPunch,spawnDrop,stepDrops,equipSp,revertSp,wantSp,rollSp,maybeLoot,SPG,RAR,PUNCH,spGun,vsBeginRound,vsFire,vsSeen,navDir,navPath,bushAt,vsGenMap,vsBreak,vsDestroyAt,vsExplode,segFree,vsBuildBg,VMAPS,mapById,get CAM(){return CAM;},get SC(){return SC;},get R(){return R;},get B(){return B;},get D(){return D;},get V(){return V;},get M(){return M;},get AR(){return AR;},get VS(){return VS;},get W(){return W;},get CT(){return CT;},RIVALS,VG,step,stepDuel,stepVS,keys,save,persist,PERMS,CARDS,TAGS,STAGES,REGIONS,GUNS,doRoll,doDyn,startRun,nextBattle,openBuilding,duelShoot,toVillage,toMap,showVsSelect,showModes,showSettings,vsStart,vsDyn,vsRoll,vsReload,rlMode,fireMode,setRlMode,setFireMode,ctlIntent,visibleFoe,tickAutoReload,markShot,ctlSets,
   stepAlien,alienFire,alB,ufoPlan,stepUfo,ALIEN_IDS,isAlien,fireGun,swatDrone,alWell,alPuddle,alSwat,slowMul,visGun,ufoStart,HW,aiCrateTarget2,runEvent,pickCard,gunStats,maxHpNow,areaAt,connAt,navTo,tagN,syn,heroHigh,hurt:(d)=>hurtHero(d),setPaused:(v)=>{paused=v;},showTitle,toResult,touchSim,startReload,inPlay,ctDown,ctUp,ctMoveEv,throwDyn,resize,togglePause,setCT:(o)=>Object.assign(CT,o),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='battle'&&B) drawBattle(); else if(SC==='vs'&&VS) drawVS(gT); else if(SC==='tm'&&TM) drawTM(gT); else if(SC==='village') drawVillage(gT); else drawTitle(gT); }};
-window.__tm={TNET,TEAMS,TM_MAPS,get TM(){return TM;},get AR(){return AR;},get SC(){return SC;},get CAM(){return CAM;},get B(){return B;},tmCreate,tmJoin,tmQuit,tmStartGame,tmPick,tmSel,tmReady,showTmMenu,showTmLobby,tmShowResult,mapHash,tmVisTeam,tmFArr,stepTM:(dt)=>stepTM(dt),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='tm'&&TM) drawTM(gT); else drawTitle(gT); }};
+window.__tm={TNET,TEAMS,TM_MAPS,get TM(){return TM;},get AR(){return AR;},get SC(){return SC;},get CAM(){return CAM;},get B(){return B;},tmCreate,tmGoOnline,tmResize,tmSavedSz,tmBal,tmMapsFor,tmRange,tmSetAi,tmAi,tmRv,TM_AI,tmJoin,tmQuit,tmStartGame,tmPick,tmSel,tmReady,showTmMenu,showTmLobby,tmShowResult,mapHash,tmVisTeam,tmFArr,stepTM:(dt)=>stepTM(dt),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='tm'&&TM) drawTM(gT); else drawTitle(gT); }};
 syncAudioBtns(); resize(); showTitle(); if(!netAutoJoin()) tmAutoJoin(); requestAnimationFrame(frame);
 })();
 </script>

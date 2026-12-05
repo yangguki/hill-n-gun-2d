@@ -6,7 +6,7 @@ const mode=process.argv[2]||'full';
 const O=Object.assign({delay:40,jitter:30,limit:40,map:'big3',shots:'',maxSec:300,drop:mode==='duo',label:mode},JSON.parse(process.argv[3]||'{}'));
 const NG=mode==='full'?5:1;
 const W=ms=>new Promise(r=>setTimeout(r,ms));
-const BASE='file:///workspace/healngun-western-demo/v12/index.html';
+const BASE='file:///workspace/healngun-western-demo/v14/index.html';
 const CTL=[['manual','hold'],['auto','aim'],['manual','auto'],['auto','hold'],['manual','aim'],['auto','auto']];
 const GUN=['revolver','shotgun','rifle','lever','dual','revolver'];
 const P={}; const blocked=new Set(); let relayed=0, dropped=0;
@@ -42,7 +42,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   // 조작 모드 · 총 (방장 포함 각자 다르게)
   for(let i=0;i<ids.length;i++) await ev(ids[i],(c,g)=>{ const C=window.__cg; C.setRlMode(c[0]); C.setFireMode(c[1]); C.save.vs.sel=Object.assign(C.save.vs.sel||{},{gun:g}); },CTL[i],GUN[i]);
   await ev('H',()=>{ window.__cg.showModes(); }); await W(300); await shot('H','00_modes');
-  await ev('H',()=>{ document.getElementById('mTeam').click(); }); await W(300);
+  await ev('H',()=>{ document.getElementById('mVs').click(); }); await W(300);
   await ev('H',(m)=>{ document.getElementById('tmNew').click(); },O.map);
   await W(300); await ev('H',m=>{ const b=document.querySelector('[data-m="'+m+'"]'); if(b) b.click(); },O.map);
   for(const id of ids.slice(1)){ await ev(id,()=>{ window.__tm.showTmMenu(); document.getElementById('tmCode').value='TEAM3'; document.getElementById('tmGo').click(); }); await W(350); }
