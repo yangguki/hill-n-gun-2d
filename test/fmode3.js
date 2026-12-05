@@ -1,7 +1,7 @@
 // 3대3 발사모드 버그 재현/확인 (방장 + AI 봇 5): 설정에서 정한 장전/발사 모드가 내 캐릭터 ctl 에 들어가는지
 // 사용: node fmode3.js <index.html 경로> <모드 버튼 id: v12=mTeam, v13=mVs>
 const puppeteer=require('puppeteer-core'); const W=ms=>new Promise(r=>setTimeout(r,ms));
-const URL='file://'+(process.argv[2]||'/workspace/healngun-western-demo/v16/index.html'), BTN=process.argv[3]||'mVs';
+const URL='file://'+(process.argv[2]||'/workspace/healngun-western-demo/v17/index.html'), BTN=process.argv[3]||'mVs';
 (async()=>{ let bad=0;
  for(const [rl,fm] of [['manual','hold'],['manual','aim'],['auto','auto'],['auto','aim']]){
   const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu']}); const pg=await br.newPage(); await pg.setViewport({width:844,height:390});

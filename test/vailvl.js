@@ -7,7 +7,7 @@ const N=+(process.argv[2]||16);
   const pg=await br.newPage(); await pg.setViewport({width:844,height:390});
   const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
   await pg.evaluateOnNewDocument(()=>{ window.__bridge3=true; window.__tmBot=true; window.__tmLimit=60; window.__noAILoot=true; });
-  await pg.goto('file:///workspace/healngun-western-demo/v16/index.html'); await new Promise(r=>setTimeout(r,800));
+  await pg.goto('file:///workspace/healngun-western-demo/v17/index.html'); await new Promise(r=>setTimeout(r,800));
   const out=await pg.evaluate((N)=>{
     const X=window.__tm; window.__freeze=true; const res={};
     for(const lv of X.TM_AI.map(a=>a.id)){

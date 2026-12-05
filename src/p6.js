@@ -198,7 +198,7 @@ function drawBattle(){
   if(!dark) drawWarns();
   drawDrops(); drawUfoGround();
   for(const p of B.pickups){ const b=Math.sin(p.t*5)*3; softShadow(ctx,p.x,p.y+8,8,3,0.3); ctx.save(); ctx.globalAlpha=0.5; ctx.beginPath(); ctx.arc(p.x,p.y-4+b,13,0,6.28); ctx.fillStyle='#c8ffd8'; ctx.fill(); ctx.restore(); plusPath(p.x,p.y-4+b,8); outlineFill('#4fcf86',2.2); }
-  const list=[]; for(const e of B.enemies) list.push({y:e.y+(e.boss?30:0)+(e.fly?20:0),f:()=>{ drawEnemy(e); drawCarry(e,B.t); drawStunStars(e,B.t); }}); const hb=bushAt(h); list.push({y:h.y,f:()=>{ drawSpAura(h,B.t); const ho={gun:h.sp?h.sp.id:R.gun,glow:heroGlow(h),ch:jHeroCh()}; if(hb){ ctx.save(); ctx.globalAlpha=0.52; drawHero(h,B.t,ho); ctx.restore(); T('은신 중',h.x,h.y-40,10.5,'#d8ffd0','center',3.2); } else drawHero(h,B.t,ho); drawPunchFx(h); }});
+  const list=[]; for(const e of B.enemies) list.push({y:e.y+(e.boss?30:0)+(e.fly?20:0),f:()=>{ drawEnemy(e); drawCarry(e,B.t); drawStunStars(e,B.t); }}); const hb=bushAt(h); list.push({y:h.y,f:()=>{ drawSpAura(h,B.t); const ho={gun:h.sp?h.sp.id:R.gun,glow:heroGlow(h),ch:jHeroCh(),look:gStoryRun()?gLook():null}; if(hb){ ctx.save(); ctx.globalAlpha=0.52; drawHero(h,B.t,ho); ctx.restore(); T('은신 중',h.x,h.y-40,10.5,'#d8ffd0','center',3.2); } else drawHero(h,B.t,ho); drawPunchFx(h); }});
   if(B.deputy) list.push({y:B.deputy.y,f:()=>drawDeputy(B.deputy,B.t)});
   for(const k of AR.rocks) list.push({y:k.y,f:()=>drawCoverObj(k)}); for(const b of AR.bushes) list.push({y:b.y+b.r,f:()=>drawBush(b,b===hb?0.5:1)});
   for(const z of B.haz) if(z.k!=='rock') list.push({y:z.y,f:()=>drawHazObj(z)});

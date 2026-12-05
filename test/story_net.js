@@ -1,7 +1,7 @@
 // v14 대전 온라인 무기 규칙: 방장 + 도전자 (브리지) — 해금이 다른 두 사람 → 교집합 · 도전자 화면 잠금 · go 에 wr/wp · 두 화면 같은 규칙 · 끝까지
 const puppeteer=require('puppeteer-core'); const fs=require('fs');
-const BASE=process.env.HNG||'file:///workspace/healngun-western-demo/v16/index.html';
-const SH='/workspace/healngun-western-demo/v16/shots/story/'; fs.mkdirSync(SH,{recursive:true});
+const BASE=process.env.HNG||'file:///workspace/healngun-western-demo/v17/index.html';
+const SH='/workspace/healngun-western-demo/v17/shots/story/'; fs.mkdirSync(SH,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0; const ok=(c,m,x)=>{ if(c){ pass++; console.log('PASS',m,x!==undefined?'· '+JSON.stringify(x):''); } else { fail++; console.log('FAIL',m,x!==undefined?'· '+JSON.stringify(x):''); } };
 async function pair(){

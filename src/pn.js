@@ -4,7 +4,7 @@
    - 방장은 초당 20회 상태(스냅샷)를 보내고, 도전자는 내 움직임은 예측 + 상대는 보간해서 그려요.
    - 도전자 화면은 맵을 뒤집어서 언제나 "내가 아래쪽"이에요 (점대칭 맵: 180° / 협곡: 위아래).
    - 신호(연결 중개): 기본은 공용 PeerJS 서버, ?sig=ws://내서버:9000 으로 직접 띄운 서버 사용. */
-const NET_V=12, NET_PREFIX='hillngun-v16-', CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const NET_V=13, NET_PREFIX='hillngun-v17-', CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const NET_PAL={pon:'#8fb8ff',cape:'#3f6fb8',scarf:'#fff4c8',hair:'#4a3a2a',brim:'#34507e',hat:'#5f86c8',band:'#ffd45a',skin:'#ffdcc0'};
 const NET={role:null,st:'off',peer:null,conn:null,tr:null,code:'',sid:'',me:{gun:'revolver',perk:'none',ready:false,ch:'hero'},op:null,cfg:{map:'arena',fmt:3},
   ping:0,lastRx:0,lastPing:0,hold:false,lostAt:0,evq:[],tag:0,depth:0,cap:false,sq:0,ack:0,kt:0,inp:null,done:{roll:0,reload:0,dyn:0,punch:0,shot:0},
@@ -166,7 +166,7 @@ function netWatchIce(c){ let n=0; const iv=setInterval(()=>{ n++; const pc=c.pee
   if(NET.st==='joining'&&pc.iceGatheringState==='complete'&&pc.localDescription&&n>4&&!/a=candidate/.test(pc.localDescription.sdp||'')){ clearInterval(iv); netLog('no ice candidates'); netFail('이 브라우저에서 WebRTC 직접 연결이 막혀 있어요 (보안 정책·VPN·절전 설정 등). 다른 브라우저(크롬/사파리)로 열어 보세요.'); return; }
   if(s==='failed'){ clearInterval(iv); netLog('ice failed'); if(NET.st==='joining') netFail('P2P 연결에 실패했어요 (NAT/방화벽). 같은 와이파이에서 해 보거나, 한쪽을 모바일 데이터로 바꿔 보세요. 중계(TURN) 서버는 쓰지 않아요.'); else if(NET.tr&&NET.tr.c===c) netLost('ice'); }
   if(s==='connected'||s==='completed'){ if(n>400) clearInterval(iv); } if(n>2400) clearInterval(iv); },250); }
-function netHello(){ Object.assign(NET.me,ctlPack()); netSend({t:'hello',v:NET_V,sid:NET.sid,sel:{gun:NET.me.gun,perk:NET.me.perk,ready:NET.me.ready,rmode:NET.me.rmode,fmode:NET.me.fmode,ch:NET.me.ch}}); }
+function netHello(){ Object.assign(NET.me,ctlPack()); NET.me.lk=gLook(); netSend({t:'hello',v:NET_V,sid:NET.sid,sel:{gun:NET.me.gun,perk:NET.me.perk,ready:NET.me.ready,rmode:NET.me.rmode,fmode:NET.me.fmode,ch:NET.me.ch,lk:NET.me.lk}}); }
 function netFail(msg){ NET.err=msg; NET.st='failed'; netLog('fail '+msg); const keepRole=NET.role; netReset(false); NET.role=null; showNetMenu(msg); }
 
 /* ---- 수신 ---- */
@@ -180,14 +180,14 @@ function netRx(s){
     case 'hello': if(NET.role!=='host') break;
       if(m.v!==NET_V){ netSend({t:'ver',v:NET_V}); break; }
       if(NET.st==='match'||NET.st==='lost'){ if(m.sid===NET.osid){ netResume(true); break; } }
-      NET.osid=m.sid; NET.op=Object.assign({gun:'revolver',perk:'none',ready:false,rmode:'manual',fmode:'hold',ch:'hero'},m.sel||{}); NET.op.ch=chOk(NET.op.ch); NET.op.ready=false; NET.st='lobby'; NET.me.ready=false; Object.assign(NET.me,ctlPack());
+      NET.osid=m.sid; NET.op=Object.assign({gun:'revolver',perk:'none',ready:false,rmode:'manual',fmode:'hold',ch:'hero'},m.sel||{}); NET.op.ch=chOk(NET.op.ch); NET.op.lk=lookOk(NET.op.lk); NET.op.ready=false; NET.st='lobby'; NET.me.ready=false; Object.assign(NET.me,ctlPack()); NET.me.lk=gLook();
       netSend({t:'welcome',v:NET_V,cfg:NET.cfg,sel:NET.me}); showNetLobby(); break;
     case 'welcome': if(NET.role!=='guest') break; if(NET.st==='match'||NET.st==='lost'){ break; }
-      NET.cfg=m.cfg; NET.op=m.sel; NET.st='lobby'; Object.assign(NET.me,ctlPack()); netSend({t:'sel',gun:NET.me.gun,perk:NET.me.perk,ready:false,rmode:NET.me.rmode,fmode:NET.me.fmode,ch:NET.me.ch}); showNetLobby(); break;
+      NET.cfg=m.cfg; NET.op=m.sel||{}; NET.op.lk=lookOk(NET.op.lk); NET.st='lobby'; Object.assign(NET.me,ctlPack()); NET.me.lk=gLook(); netSend({t:'sel',gun:NET.me.gun,perk:NET.me.perk,ready:false,rmode:NET.me.rmode,fmode:NET.me.fmode,ch:NET.me.ch,lk:NET.me.lk}); showNetLobby(); break;
     case 'resume': if(NET.role==='guest') netResume(); break;
     case 'ver': netFail('게임 버전이 달라요. 두 사람 모두 같은 페이지(v'+NET_V+')를 열어 주세요.'); break;
     case 'full': netFail('이미 두 명이 들어간 방이에요.'); break;
-    case 'sel': if(!NET.op) NET.op={}; NET.op.gun=m.gun; NET.op.perk=m.perk; NET.op.ready=!!m.ready; if(m.rmode) NET.op.rmode=m.rmode; if(m.fmode) NET.op.fmode=m.fmode; if(m.ch) NET.op.ch=chOk(m.ch); if(NET.st==='lobby'){ showNetLobby(); netMaybeGo(); } break;
+    case 'sel': if(!NET.op) NET.op={}; NET.op.gun=m.gun; NET.op.perk=m.perk; NET.op.ready=!!m.ready; if(m.rmode) NET.op.rmode=m.rmode; if(m.fmode) NET.op.fmode=m.fmode; if(m.ch) NET.op.ch=chOk(m.ch); if(m.lk!==undefined) NET.op.lk=lookOk(m.lk); if(NET.st==='lobby'){ showNetLobby(); netMaybeGo(); } break;
     case 'cfg': NET.cfg={map:m.map,fmt:m.fmt}; NET.me.ready=false; Object.assign(NET.me,ctlPack()); netSend({t:'sel',gun:NET.me.gun,perk:NET.me.perk,ready:false,rmode:NET.me.rmode,fmode:NET.me.fmode,ch:NET.me.ch}); if(NET.st==='lobby') showNetLobby(); break;
     case 'go': if(NET.role==='guest') netStartMatch(m); break;
     case 'r': if(NET.role==='guest') netGuestRound(m); break;
@@ -241,7 +241,7 @@ function netOpLeft(){ netLog('op left');
 /* ---- 로비 ---- */
 function netMaybeGo(){
   if(NET.role!=='host'||NET.st!=='lobby'||!NET.me.ready||!NET.op||!NET.op.ready) return;
-  const g={t:'go',seed:(Math.random()*4294967296)>>>0,fmt:NET.cfg.fmt,map:NET.cfg.map,h:{gun:NET.me.gun,perk:NET.me.perk,rmode:NET.me.rmode||rlMode(),fmode:NET.me.fmode||fireMode(),ch:chOk(NET.me.ch||myCh())},g:{gun:NET.op.gun,perk:NET.op.perk,rmode:NET.op.rmode||'manual',fmode:NET.op.fmode||'hold',ch:chOk(NET.op.ch)}};
+  const g={t:'go',seed:(Math.random()*4294967296)>>>0,fmt:NET.cfg.fmt,map:NET.cfg.map,h:{gun:NET.me.gun,perk:NET.me.perk,rmode:NET.me.rmode||rlMode(),fmode:NET.me.fmode||fireMode(),ch:chOk(NET.me.ch||myCh()),lk:lookOk(NET.me.lk)},g:{gun:NET.op.gun,perk:NET.op.perk,rmode:NET.op.rmode||'manual',fmode:NET.op.fmode||'hold',ch:chOk(NET.op.ch),lk:lookOk(NET.op.lk)}};
   netSend(g); netStartMatch(g);
 }
 function netToLobby(tell){ if(tell) netSend({t:'lobby'}); NET.st='lobby'; NET.me.ready=false; if(NET.op) NET.op.ready=false; NET.want={re:false,op:false}; NET.cap=false; VS=null; B=null; CAM.x=CAM.y=0; $('mini').style.display='none'; showNetLobby(); }
@@ -259,7 +259,7 @@ function netStartMatch(g){
   VS={rv,ri:0,fmt:g.fmt,need:g.fmt===5?3:2,round:1,score:[0,0],phase:'intro',pt:0,t:0,limit:mapById(g.map).limit,bullets:B.bullets,dyn:B.dyn,fires:[],lost:0,res:null,gunId:mine.gun,perk:mine.perk,msg:'',kos:0,mapId:g.map,chain:[],eLast:null,tmo:0,
     net:{seed:g.seed,rn:0,go:g}};
   VS.p=chApply(mkFighter(0,mine.gun,mine.perk,undefined,null),mine.ch); VS.a=chApply(mkFighter(1,theirs.gun,theirs.perk,NET_PAL,rv),theirs.ch);
-  applyCtl(VS.p,mine); applyCtl(VS.a,theirs);
+  applyCtl(VS.p,mine); applyCtl(VS.a,theirs); VS.p.look=lookOk(mine.lk); VS.a.look=lookOk(theirs.lk);
   if(host){ vsBeginRound(); vsBuildBg(); }
   else { NET.g={seq:0,acc:0,ta:0,cur:{mx:0,my:0},hist:[],press:[],buf:[],fireT:0,rollLock:0,ready:false,snapAt:0,lastPh:'intro',bl:new Map(),corr:[]}; VS.phase='wait'; SC='net'; $('mini').style.display='none';
     showOv('<div class="card paper" style="max-width:380px"><h2 style="margin:4px 0">대결 준비 중…</h2><p class="mini">방장과 맵을 맞추는 중이에요</p></div>','center'); }

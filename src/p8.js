@@ -74,7 +74,7 @@ function vsStart(ri,fmt,gun,perk,mapId){
   SC='vs'; $('mini').style.display='flex'; CAM.x=CAM.y=0;
   B={vs:true,t:0,parts:[],texts:[],lights:[],muzzles:[],shake:0,flash:0,whiteT:0,hitStop:0,hsCool:0,reg:REGIONS[rv.ri],dyn:[],bullets:[],eb:[],enemies:[],coins:[],warns:[],haz:[],lobs:[],fires:[],pickups:[],chain:[],hero:null};
   VS={rv,ri,fmt,need:fmt===5?3:2,round:1,score:[0,0],phase:'intro',pt:0,t:0,limit:mapById(mapId).limit,bullets:B.bullets,dyn:B.dyn,fires:[],lost:0,res:null,gunId:gun,perk,msg:'',kos:0,mapId,chain:[],eLast:null,tmo:0};
-  VS.p=chApply(mkFighter(0,gun,perk,undefined,null),myCh()); VS.a=mkFighter(1,rv.gun,['none','fast','hide','quick','bomb'][ri%5===0?0:(ri===2?1:ri===3?3:0)],rv.pal,rv);
+  VS.p=chApply(mkFighter(0,gun,perk,undefined,null),myCh()); VS.p.look=gLook(); /* v17: 장비는 모습만 (능력 · 등급 · 강화 · 레벨 영향 없음) */ VS.a=mkFighter(1,rv.gun,['none','fast','hide','quick','bomb'][ri%5===0?0:(ri===2?1:ri===3?3:0)],rv.pal,rv);
   VS.a.ch=rv.ch||'hero'; vsGenMap(mapId); vsBuildBg(); vsBeginRound(); setMusic('desert'); sfx.round();
 }
 function vsBeginRound(){

@@ -507,6 +507,8 @@ window.addEventListener('keydown',e=>{ keys[e.key]=true;
   if(e.key===' '){ e.preventDefault(); if(inPlay()) actRoll(); else if(SC==='duel') duelShoot(); }
   if((e.key==='r'||e.key==='R')&&inPlay()&&!e.repeat) actReload();
   if((e.key==='f'||e.key==='F')&&inPlay()&&!e.repeat) actPunch();
+  if((e.key==='i'||e.key==='I'||e.key==='b'||e.key==='B')&&SC==='wild'&&!e.repeat){ if(ov.classList.contains('show')&&$('gBag')) hideOv(); else gOpenBag(); }
+  if((e.key==='h'||e.key==='H')&&SC==='wild'&&WD&&!ov.classList.contains('show')&&!e.repeat) gWhistle();
   if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&inPlay()&&!CT.dyn&&!e.repeat) CT.dyn={id:'key',src:'key'};
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){ const close=$('bClose')||$('toJ')||$('unOk')||$('cvOut')||$('lvOk')||$('cvSkip')||$('pwaClose'); if(e.key==='Escape'&&ov.classList.contains('show')&&close){ e.preventDefault(); close.click(); } else togglePause(); } if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault(); });
 window.addEventListener('keyup',e=>{ keys[e.key]=false; if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&CT.dyn&&CT.dyn.id==='key') throwDyn(); });
@@ -530,6 +532,7 @@ function togglePause(){
 }
 function syncAudioBtns(){ $('fxB').className=save.lowfx?'off':''; $('fxB').title=save.lowfx?'효과 줄임 (눌러서 켜기)':'효과 켜짐 (눌러서 줄이기)'; $('musB').className=save.music?'':'off'; $('sndB').className=save.sound?'':'off'; if(musBus) musBus.gain.value=save.music?0.28:0; if(sfxBus) sfxBus.gain.value=save.sound?1:0; }
 $('pauseB').addEventListener('click',()=>{ audioInit(); togglePause(); });
+$('bagB').addEventListener('click',()=>{ audioInit(); if(SC!=='wild') return; sfx.click(); if(ov.classList.contains('show')&&$('gBag')){ hideOv(); return; } gOpenBag(); });
 $('fxB').addEventListener('click',()=>{ save.lowfx=!save.lowfx; persist(); syncAudioBtns(); const T0=save.lowfx?'효과 줄임 (가벼운 모드)':'효과 켜짐'; if(B) text(B.hero?B.hero.x:(VS?VS.p.x:0),(B.hero?B.hero.y:(VS?VS.p.y:0))-52,T0,'#fff',13,1.0); });
 $('musB').addEventListener('click',()=>{ audioInit(); save.music=!save.music; persist(); syncAudioBtns(); });
 $('sndB').addEventListener('click',()=>{ audioInit(); save.sound=!save.sound; persist(); syncAudioBtns(); });
@@ -555,11 +558,13 @@ function resize(){
 }
 window.addEventListener('resize',resize); window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 let last=performance.now(), gT=0;
+let _bagV=null;
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000); last=now; gT+=dt;
   try{
     if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepWild(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
     if(NET.role) netFrame(dt);
+    { const bv=SC==='wild'&&!!WD; if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; } }
     if(TNET.role==='host'&&TM){ tmNetFrame(dt); tmHostPerfFrame(); }
     ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
     if(SC==='battle'&&B){ drawBattle(); }

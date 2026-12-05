@@ -113,7 +113,7 @@ const cardCount=id=>(R&&R.cards[id])||0;
 function tagN(t){ if(!R) return 0; let n=0; for(const c of CARDS) if(c.tag===t) n+=(R.cards[c.id]||0); return n; }
 const syn=t=>tagN(t)>=TAGS[t].n;
 const gunLv=id=>save.gunLv[id]||0;
-function maxHpNow(){ return 6+perm('hp')+cardCount('vest')+(R&&R.drink==='cactus'?1:0); }
+function maxHpNow(){ return 6+perm('hp')+cardCount('vest')+(R&&R.drink==='cactus'?1:0)+gHpB(); }
 const moveSpd=()=>150*(1+0.12*cardCount('boot'));
 const rollCd=()=>1.7*Math.pow(0.85,cardCount('boot'))*(1-0.1*perm('roll'));
 const rollDur=()=>0.28*(1+0.25*cardCount('rollinv'));

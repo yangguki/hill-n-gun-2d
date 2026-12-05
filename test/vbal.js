@@ -6,7 +6,7 @@ const N=+(process.argv[2]||10), BAL=process.argv[3];
   const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu']});
   const pg=await br.newPage(); await pg.setViewport({width:844,height:390}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message)); pg.on('console',m=>{ if(m.type()==='error') errs.push(m.text()); });
   await pg.evaluateOnNewDocument((b)=>{ window.__bridge3=true; window.__tmBot=true; window.__tmLimit=60; window.__noAILoot=true; if(b!=null) window.__balK=+b; },BAL==null?null:BAL);
-  await pg.goto('file:///workspace/healngun-western-demo/v16/index.html'); await new Promise(r=>setTimeout(r,800));
+  await pg.goto('file:///workspace/healngun-western-demo/v17/index.html'); await new Promise(r=>setTimeout(r,800));
   const out=await pg.evaluate((N)=>{ const X=window.__tm; window.__freeze=true; const res={};
     for(const sz of [[1,1],[1,2],[2,1],[1,3],[3,1],[2,2],[2,3],[3,2],[3,3]]){
       const wins=[0,0,0], m0={w:[0,0],ko:0}; let rounds=0, ms=0, mw=[0,0];

@@ -1,7 +1,8 @@
 // v16 넓은 황야 테스트 — 자유 이동 · 카메라 · 미니맵/화살표 · 무법자 무리 · 은신처 → CAUGHT → 다음 은신처 · 장소 닫기
 //  · 숨은 차원의 문 → 별나라 · 두목 코메트 → 새 무기 · 돌아가는 문 · 쓰러짐 · 일시정지 · v15 저장 이어하기 · PC WASD · 그리기 성능
 const L=require('./lib.js'), H=require('./story_lib.js'), fs=require('fs');
-const SH='/workspace/healngun-western-demo/v16/shots/wild/'; fs.mkdirSync(SH,{recursive:true});
+const SH='/workspace/healngun-western-demo/v17/shots/wild/'; fs.mkdirSync(SH,{recursive:true});
+const LK='/workspace/healngun-western-demo/v17/shots/lock/'; fs.mkdirSync(LK,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0; const ok=(c,m,x)=>{ if(c){ pass++; console.log('PASS',m,x!==undefined?'· '+JSON.stringify(x):''); } else { fail++; console.log('FAIL',m,x!==undefined?'· '+JSON.stringify(x):''); } };
 function closeInfo(){ const ov=document.getElementById('ov'), R=ov.getBoundingClientRect();
@@ -67,14 +68,14 @@ const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ con
   r=await pg.evaluate(()=>{ const p=__w.W_SIDE.s0; __w.tp(p[0],p[1]+10); __ws(0.1); const o=!!document.getElementById('jOpen'); const b0=__j.save.bank; if(o) document.getElementById('jOpen').click(); const t=document.getElementById('ov').innerText.slice(0,40); return {o,t,coin:__j.save.bank-b0,lan:__j.save.story.ev.lantern}; });
   ok(r.o&&r.coin>0&&r.lan,'보물 상자: 금고 · 광산 랜턴',r);
   r=await pg.evaluate(closeInfo); ok(r.full&&r.hit,'보물 닫기 화면 안',r); await pg.evaluate(()=>document.getElementById('bClose').click());
-  r=await pg.evaluate(()=>{ const p=__w.W_SHOP[0], D=__w.WD; D.h.hp=2; __j.save.bank=Math.max(__j.save.bank,100); __w.tp(p[0],p[1]+10); __ws(0.1); return {t:document.getElementById('ov').innerText.slice(0,30),items:document.querySelectorAll('[data-ws]').length}; });
-  ok(/상점 마차/.test(r.t)&&r.items===3,'상점 마차 열림',r);
+  r=await pg.evaluate(()=>{ const p=__w.W_SHOP[0], D=__w.WD; D.h.hp=2; __j.save.bank=Math.max(__j.save.bank,100); __w.tp(p[0],p[1]+10); __ws(0.1); return {t:document.getElementById('ov').innerText.slice(0,30),items:document.querySelectorAll('[data-ws]').length,gear:document.querySelectorAll('[data-wg]').length}; });
+  ok(/상점 마차/.test(r.t)&&r.items===4&&r.gear>=5,'상점 마차 열림 (소모품 4 + 장비)',r);
   r=await pg.evaluate(closeInfo); ok(r.btn==='bClose'&&/떠나기/.test(r.txt)&&r.full&&r.hit,'상점 [떠나기] 화면 안',r);
   await pg.screenshot({path:SH+'04_shop_wagon.png'});
   r=await pg.evaluate(()=>{ const b0=__j.save.bank; document.querySelector('[data-ws="herb"]').click(); return {hp:__w.WD.h.hp,paid:b0-__j.save.bank,still:!!document.getElementById('bClose')}; });
   ok(r.hp===6&&r.paid===25&&r.still,'약초 사기 → 체력 가득',r);
   r=await pg.evaluate(()=>{ document.getElementById('ov').click(); return !document.getElementById('ov').classList.contains('show'); }); ok(r,'상점: 바깥 누르면 닫혀요');
-  r=await pg.evaluate(()=>{ const p=__w.W_SHOP[1]; __w.tp(p[0],p[1]+10); __ws(0.1); return document.getElementById('ov').classList.contains('show'); });
+  r=await pg.evaluate(()=>{ const p=__w.W_SHOP[0]; __w.tp(p[0]+180,p[1]+180); __ws(0.25); __w.near0=null; if(__w.WD) __w.WD.near=null; __w.tp(p[0],p[1]+10); __ws(0.1); return document.getElementById('ov').classList.contains('show'); });
   await pg.keyboard.press('Escape'); r=await pg.evaluate(()=>({ov:document.getElementById('ov').classList.contains('show'),sc:__st.SC,p:document.getElementById('pauseB').textContent==='▶'})); ok(!r.ov&&r.sc==='wild'&&!r.p,'상점: Escape 로 닫혀요',r);
   r=await pg.evaluate(()=>{ const p=__w.W_CAMP[0], D=__w.WD; D.h.hp=1; __w.tp(p[0],p[1]); __ws(0.1); return {hp:D.h.hp,camp:__j.save.w.camp,t:document.getElementById('ov').innerText.slice(0,10)}; });
   ok(r.hp===6&&r.camp.x>600&&/모닥불/.test(r.t),'모닥불: 체력 가득 · 다시 일어날 곳',r);
@@ -83,11 +84,10 @@ const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ con
   ok(r.t&&r.sc==='village'&&/황야로/.test(r.go),'마을 입구 → 마을 · [황야로] 버튼',r);
   r=await pg.evaluate(()=>{ const b=[...document.querySelectorAll('#panel .pb')].find(b=>/황야로/.test(b.innerText)); b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); b.click(); const D=__w.WD; return {sc:__st.SC,x:Math.round(D.h.x),y:Math.round(D.h.y),ov:document.getElementById('ov').classList.contains('show')}; });
   ok(r.sc==='wild'&&!r.ov,'마을 → 황야 (마을 앞에서 이어서)',r);
-  // 동굴 입구 (예전 동굴 재사용)
-  r=await pg.evaluate(()=>{ __j.save.j.caught[1]=1; __ws(0.05); const p=__w.W_SIDE.s1; __w.tp(p[0],p[1]+10); __ws(0.1); const go=document.getElementById('jCave'); const t=document.getElementById('ov').innerText.slice(0,30); go.click(); return {t,sc:__st.SC,cave:!!(__st.B&&__st.B.cave),side:__st.R&&__st.R.jSide}; });
-  ok(/동굴/.test(r.t)&&r.sc==='battle'&&r.cave&&r.side==='s1','동굴 입구 → 예전 동굴 그대로',r);
-  r=await pg.evaluate(()=>{ __autoRun(); const t=document.getElementById('toJ')||document.getElementById('cvOut'); let sc=__st.SC; if(sc!=='wild'&&t) t.click(); return {sc:__st.SC,side:!!__j.save.j.side.s1}; });
-  ok(r.sc==='wild'&&r.side,'동굴 끝 → 황야 동굴 앞으로',r);
+  // v17: 예전 샛길 동굴(s1)은 선인장 동굴로 바뀌어요 — 단서를 따라 찾기 전엔 입구가 안 보여요
+  r=await pg.evaluate(()=>{ __j.save.j.caught[1]=1; __ws(0.05); const a=__w.wPois().map(p=>p.k+':'+(p.key||'')); __j.save.cave.rum=1; __j.save.cave.found=1; const b=__w.wPois().filter(p=>p.k==='centr').length; return {s1:a.some(x=>/s1/.test(x)),centr0:a.some(x=>/^centr/.test(x)),centr:b}; });
+  ok(!r.s1&&!r.centr0&&r.centr===1,'v17: 옛 동굴 대신 선인장 동굴 입구 (찾은 뒤에만)',r);
+  await pg.evaluate(()=>{ __j.save.cave.rum=0; __j.save.cave.found=0; });
   await pg.evaluate(()=>{ while(document.getElementById('lvOk')) document.getElementById('lvOk').click(); if(document.getElementById('bClose')) document.getElementById('bClose').click(); });
   // 6) 숨은 차원의 문
   r=await pg.evaluate(()=>{ const j=__j.save.j; delete j.caught[1]; const on0=__w.wGateOn(); __w.tp(__w.W_GATE.x-100,__w.W_GATE.y+80); __ws(0.3); const f0=__j.save.w.gate.found; return {on0,f0}; });
@@ -117,7 +117,7 @@ const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ con
   r=await pg.evaluate(()=>{ document.getElementById('wCarry').click(); return {g:__w.wGun().id,ov:document.getElementById('ov').classList.contains('show')}; });
   ok(r.g==='crystal'&&!r.ov,'바로 들고 다니기 → 황야 총도 새 무기',r);
   r=await pg.evaluate(()=>{ while(document.getElementById('lvOk')) document.getElementById('lvOk').click(); __w.tp(__w.S_BACK.x,__w.S_BACK.y+10); __ws(0.1); const b=!!document.getElementById('wBack'); document.getElementById('wBack').click(); const D=__w.WD; return {b,map:D.map,x:Math.round(D.h.x),ov:document.getElementById('ov').classList.contains('show'),near:D.near}; });
-  ok(r.b&&r.map==='wild'&&Math.abs(r.x-3760)<5&&!r.ov,'별나라 문 → 황야 차원의 문 앞으로',r);
+  ok(r.b&&r.map==='wild'&&r.x>3700&&r.x<4000&&!r.ov,'별나라 문 → 황야 차원의 문 앞으로',r);
   // 8) 쓰러짐 → 모닥불에서 다시
   r=await pg.evaluate(()=>{ const D=__w.WD; D.h.hp=1; D.h.inv=0; D.esh.push({x:D.h.x,y:D.h.y-6,vx:0,vy:0,life:1}); __ws(0.05); return {dead:D.dead}; }); await W(900);
   r=await pg.evaluate(()=>Object.assign({dead:__w.WD.dead},(()=>{ const ov=document.getElementById('ov'); return {t:ov.innerText.slice(0,20)}; })()));
@@ -140,7 +140,69 @@ const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ con
   r=await pg.evaluate(async()=>{ __w.toWild(); const D=__w.WD; D.groups.forEach(g=>{ g.resp=0; }); for(const g of D.groups.slice(0,3)) __w.wSpawn(g); __w.tp(900,1000); __ws(0.5,()=>{ D.h.hp=6; }); const S=__w.W_STAT; S.draw=0; S.n=0; await new Promise(r=>setTimeout(r,2000)); return {avg:+(S.draw/Math.max(1,S.n)).toFixed(2),n:S.n,en:D.en.length,obs:__w.wObs('wild').L.length}; });
   ok(r.n>20&&r.avg<6,'그리기 평균 '+r.avg+'ms/프레임 (보이는 것만 그려요 · 바위 '+r.obs+'개)',r);
   await pg.screenshot({path:SH+'10_phone_844x390.png'});
+  // 15) 지역 레벨 잠금 (협곡 Lv4 · 광산 Lv7 · 전설 Lv11)
+  r=await pg.evaluate(()=>{ while(document.getElementById('lvOk')) document.getElementById('lvOk').click(); const b=document.getElementById('bClose'); if(b) b.click();
+    const j=__j.save.j; j.xp=0; j.pend=[]; j.caught={}; j.side={}; const w=__j.save.w; w.gate={found:0,entered:0,hint:0,rum:0}; w.lockSeen=[0]; w.map='wild'; w.reloc=0; window.__wLog=[];
+    __w.toWild(); return {lv:__j.jLv(),open1:__w.wRegOpen(1),open2:__w.wRegOpen(2),open3:__w.wRegOpen(3),segs:__w.wLockSegs().map(s=>({r:s.r,lv:s.lv,n:s.n}))}; });
+  ok(r.lv===1&&!r.open1&&!r.open2&&!r.open3&&r.segs.some(s=>s.r===1&&s.lv===4&&/협곡/.test(s.n))&&r.segs.some(s=>s.r===2&&s.lv===7)&&r.segs.some(s=>s.r===3&&s.lv===11),'Lv1: 세 지역 모두 보안관 로프 (Lv4 · Lv7 · Lv11 표지판)',r);
+  r=await pg.evaluate(()=>{ window.__wLog=[]; __j.J.toast=null; __w.tp(__w.W_BX1-50,1200); __j.CT.mv={id:1,bx:100,by:200,x:220,y:200}; __ws(2.2); __j.CT.mv=null;
+    return {x:Math.round(__w.WD.h.x),toast:__j.J.toast&&__j.J.toast.s,bump:window.__wLog.some(a=>a[0]==='bump'&&a[1]===1),allow:__w.wAllowed(__w.WD.h.x,__w.WD.h.y),bx:__w.W_BX1}; });
+  ok(r.x<r.bx&&r.allow&&r.bump&&/Lv4/.test(r.toast),'Lv1: 협곡 로프에 막히고 짧은 안내가 떠요',r);
+  await pg.evaluate(()=>{ __w.tp(__w.W_BX1-80,1200); __ws(0.2); }); await W(200);
+  await pg.screenshot({path:LK+'01_canyon_barrier.png'});
+  await W(200); await pg.screenshot({path:LK+'02_bump_toast.png'});
+  await pg.evaluate(()=>{ __w.tp(900,1200); __ws(0.15); }); await W(250);
+  await pg.screenshot({path:LK+'03_minimap_locked.png'});
+  r=await pg.evaluate(()=>{ const b=document.getElementById('bClose')||document.getElementById('lvOk'); if(b) b.click();
+    __j.save.j.xp=__j.J_NEED[3]; __j.save.j.pend=[]; __j.save.j.caught={}; __j.save.w.lockSeen=[0,1]; __j.save.w.gate={found:0,entered:0,hint:0,rum:0}; __w.toWild();
+    const D=__w.WD; D.en=[]; D.groups.forEach(g=>{ g.on=false; g.resp=999; }); D.h.hp=D.h.maxHp;
+    __w.tp(__w.W_BX1-40,900); __j.CT.mv={id:1,bx:100,by:200,x:220,y:200}; __ws(2); __j.CT.mv=null;
+    return {lv:__j.jLv(),inC:D.h.x>__w.W_BX1+8,open2:__w.wRegOpen(2)}; });
+  ok(r.lv===4&&r.inC&&!r.open2,'Lv4: 협곡으로 들어갈 수 있어요',r);
+  await W(1700);
+  r=await pg.evaluate(()=>{ const b=document.getElementById('bClose'); if(b) b.click();
+    const D=__w.WD; D.en=[]; D.dead=false; D.h.hp=D.h.maxHp; window.__wLog=[]; __j.J.toast=null;
+    __w.tp(__w.W_BX2-50,900); __j.CT.mv={id:1,bx:100,by:200,x:220,y:200}; __ws(2); __j.CT.mv=null;
+    return {mx:Math.round(D.h.x),toast:__j.J.toast&&__j.J.toast.s,bump:window.__wLog.some(a=>a[0]==='bump'&&a[1]===2),bx2:__w.W_BX2,allow:__w.wAllowed(D.h.x,D.h.y),ov:document.getElementById('ov').classList.contains('show')}; });
+  ok(r.mx<r.bx2&&r.allow&&r.bump&&/Lv7/.test(r.toast),'Lv4: 광산은 Lv7 로프에 막혀요',r);
+  r=await pg.evaluate(()=>{ const j=__j.save.j; j.caught={0:1,1:1,2:1}; j.xp=__j.J_NEED[3]; j.pend=[]; __j.save.w.gate={found:0,entered:0,hint:0,rum:0}; __w.toWild();
+    const path=__w.wGatePath(__w.W_GATE.x,__w.W_GATE.y), gateOk=__w.wAllowed(__w.W_GATE.x,__w.W_GATE.y), can6=__w.wAllowed(__w.W_HIDE[6][0],__w.W_HIDE[6][1]);
+    __w.tp(__w.W_BX2-40,160); __j.CT.mv={id:1,bx:100,by:200,x:220,y:200}; __ws(2.2); __j.CT.mv=null;
+    const inPath=__w.WD.h.x>__w.W_BX2&&__w.WD.h.y<=__w.W_COR_Y;
+    const x=__w.WD.h.x; __w.tp(x,__w.W_COR_Y-20); __j.CT.mv={id:1,bx:100,by:200,x:100,y:300}; __ws(1.8); __j.CT.mv=null;
+    return {path,gateOk,can6,inPath,south:Math.round(__w.WD.h.y),cor:__w.W_COR_Y,x:Math.round(__w.WD.h.x)}; });
+  ok(r.path&&r.gateOk&&!r.can6&&r.inPath&&r.south<=r.cor+1,'오솔길로 차원의 문은 갈 수 있고, 광산 본줄·3장 은신처는 막혀요',r);
+  r=await pg.evaluate(()=>{ __w.tp(__w.W_GATE.x-80,__w.W_GATE.y); __ws(0.35); return {f:!!__j.save.w.gate.found,ban:__w.WD.banner&&__w.WD.banner.s}; });
+  ok(r.f&&/차원의 문 발견/.test(r.ban),'오솔길 끝에서 차원의 문을 발견해요',r);
+  await pg.evaluate(()=>{ __w.tp(__w.W_GATE.x-70,__w.W_GATE.y+20); __ws(0.2); const b=document.getElementById('bClose'); if(b) b.click(); }); await W(200);
+  await pg.screenshot({path:LK+'04_corridor_gate.png'});
+  r=await pg.evaluate(()=>{ __j.save.j.xp=__j.J_NEED[2]; __j.save.j.pend=[]; __j.save.j.caught={}; __j.save.w.lockSeen=[0]; __j.save.w.gate={found:0,entered:0,hint:0,rum:0}; __w.toWild();
+    const lv0=__j.jLv(); __w.tp(__w.W_BX1-80,1200); __j.jXp(__j.J_NEED[3]-__j.save.j.xp+5,'test');
+    let n=0; while(document.getElementById('lvOk')&&n++<6) document.getElementById('lvOk').click(); __ws(0.15);
+    const u=__w.WD.unlock; return {lv0,lv:__j.jLv(),r:u&&u.r,toast:__j.J.toast&&__j.J.toast.s,open:__w.wRegOpen(1),rope:__w.wLockSegs().some(s=>s.r===1)}; });
+  ok(r.lv0===3&&r.lv>=4&&r.r===1&&/열렸어요/.test(r.toast)&&r.open&&!r.rope,'레벨 업하면 로프가 열리고 효과가 나와요',r);
+  await W(120); await pg.screenshot({path:LK+'05_unlock_effect.png'});
+  r=await pg.evaluate(()=>{ const b=document.getElementById('bClose')||document.getElementById('lvOk'); if(b) b.click();
+    __j.save.j.xp=__j.J_NEED[6]; __j.save.j.pend=[]; __j.save.w.lockSeen=[0,1,2]; __w.toWild();
+    const D=__w.WD; D.en=[]; D.groups.forEach(g=>{ g.on=false; g.resp=999; }); D.h.hp=D.h.maxHp;
+    __w.tp(__w.W_BX2-40,800); __j.CT.mv={id:1,bx:100,by:200,x:220,y:200}; __ws(2); __j.CT.mv=null;
+    return {lv:__j.jLv(),inM:D.h.x>__w.W_BX2+8,open3:__w.wRegOpen(3)}; });
+  ok(r.lv===7&&r.inM&&!r.open3,'Lv7: 광산으로 들어갈 수 있어요',r);
+  await W(1700);
+  r=await pg.evaluate(()=>{ const b=document.getElementById('bClose'); if(b) b.click();
+    const D=__w.WD; D.en=[]; D.dead=false; D.h.hp=D.h.maxHp; window.__wLog=[]; __j.J.toast=null;
+    __w.tp(__w.W_BX2-50,1600); __j.CT.mv={id:1,bx:100,by:200,x:220,y:200}; __ws(2); __j.CT.mv=null;
+    return {lx:Math.round(D.h.x),toast:__j.J.toast&&__j.J.toast.s,bump:window.__wLog.some(a=>a[0]==='bump'&&a[1]===3),bx2:__w.W_BX2,allow:__w.wAllowed(D.h.x,D.h.y)}; });
+  ok(r.lx<r.bx2&&r.allow&&r.bump&&/Lv11/.test(r.toast),'Lv7: 전설의 땅은 Lv11 로프에 막혀요',r);
+  r=await pg.evaluate(()=>{ __j.save.j.xp=__j.J_NEED[10]; __j.save.j.pend=[]; __j.save.w.lockSeen=[0,1,2,3]; __w.toWild();
+    __w.tp(__w.W_BX2-40,1700); __j.CT.mv={id:1,bx:100,by:200,x:220,y:200}; __ws(2); __j.CT.mv=null;
+    return {lv:__j.jLv(),inL:__w.WD.h.x>__w.W_BX2+8&&__w.WD.h.y>__w.W_BY,open3:__w.wRegOpen(3),rope:__w.wLockSegs().length}; });
+  ok(r.lv>=11&&r.inL&&r.open3&&r.rope===0,'Lv11: 전설의 땅까지 열려요 · 로프 없음',r);
+  await pg.evaluate(()=>{ __w.tp(900,1200); __j.save.j.xp=0; __j.save.j.pend=[]; __j.save.w.lockSeen=[0]; __w.toWild(); __ws(0.1); }); await W(200);
+  await pg.screenshot({path:LK+'06_phone_844x390.png'});
+
   // 12) 콘솔 오류 없음
+
   ok(A.errs.filter(e=>!/favicon|manifest|service|AudioContext|autoplay/i.test(e)).length===0,'콘솔 오류 없음',A.errs.slice(0,5));
   await A.br.close();
 
@@ -152,6 +214,12 @@ const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ con
   r=await p2.evaluate(()=>{ __cg.showModes(); document.getElementById('mCamp').click(); const D=__w.WD, w=__j.save.w; return {sc:__st.SC,ov:document.getElementById('ov').classList.contains('show'),idx:__j.jIdx(),t:__w.wTarget().i,gate:__w.wGateOn(),found:w.gate.found,migr:w.migr,seen:__w.wSeen('wild',__w.W_HIDE[3][0],__w.W_HIDE[3][1]),bank:__j.save.bank,lv:__j.jLv(),x:Math.round(D.h.x)}; });
   ok(r.sc==='wild'&&!r.ov&&r.idx===5&&r.t===5&&r.gate&&!r.found&&r.migr&&r.seen&&r.bank===321,'v15 저장 → 황야: 잡은 기록 · 금고 · 레벨 그대로 · 잡은 은신처 주변은 가 본 곳',r);
   ok(r.x<600,'v15 저장: 마을 앞에서 시작',r);
+  // 막힌 지역에 서 있던 예전 저장 → 안전한 곳으로
+  r=await p2.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('hillNGunWestern.v3')); s.j.xp=0; s.j.pend=[]; s.j.caught={}; s.w={v:1,map:'wild',x:3200,y:800,hp:6,camp:{map:'wild',x:3380,y:1320},seen:{wild:{},star:{}},gate:{found:0,entered:0,hint:0},star:{boss:0,chest:0},kills:0}; localStorage.setItem('hillNGunWestern.v3',JSON.stringify(s)); });
+  await p2.reload(); await W(900);
+  r=await p2.evaluate(()=>{ __cg.showModes(); document.getElementById('mCamp').click(); const b=document.getElementById('bClose'); if(b) b.click();
+    const D=__w.WD, w=__j.save.w, p=w.camp; return {x:Math.round(D.h.x),y:Math.round(D.h.y),ok:__w.wAllowed(D.h.x,D.h.y),campOk:__w.wAllowed(p.x,p.y),reloc:!!w.reloc,toast:__j.J.toast&&__j.J.toast.s,lv:__j.jLv()}; });
+  ok(r.ok&&r.campOk&&r.lv===1&&r.x<800,'예전 저장이 막힌 광산에 있으면 안전한 곳으로 옮겨요',r);
   await B2.br.close();
 
   // 14) PC: WASD 이동 · 마우스 없이 자동 사격

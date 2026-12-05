@@ -270,7 +270,7 @@ function jSideOv(sd){
 }
 function jTreasure(sd){ const s=save.story, j=save.j, ci=J_LIST[sd.after].ci; if(j.side[sd.id]) return {coin:0,xp:0};
   let lantern=false; if(!s.ev.lantern&&sd.id==='s0'){ s.ev.lantern=true; lantern=true; }
-  const coin=40+50*ci; save.bank+=coin; j.side[sd.id]=1; persist(); const r=jXp(J_XP.treasure,'treasure'); return {coin,xp:J_XP.treasure,lantern,lv:r.lv1}; }
+  const coin=40+50*ci; save.bank+=coin; j.side[sd.id]=1; persist(); if(wOn()&&WD&&SC==='wild'&&save.gear){ const p=W_SIDE[sd.id], r=p?Math.min(3,wRegAt('wild',p[0],p[1])):0; cvLoot(WD.h.x+20,WD.h.y-6,gDrop('fchest','field',r+1),0,1); } const r=jXp(J_XP.treasure,'treasure'); return {coin,xp:J_XP.treasure,lantern,lv:r.lv1}; }
 function jStartCave(sd){
   const ci=J_LIST[sd.after].ci, bn=jPost(sd.after), cw=stCarryOk(save.story.carry)?save.story.carry:'revolver', bt=BT[bn.t]||BT[1];
   R={bounty:bn,gun:stCarryBase(cw),carrySp:GUNS[cw]?null:cw,first:bt.first,last:bt.last,stage:bt.first,coins:0,hp:0,cards:{},cardsTotal:0,drink:'',kills:0,bossKills:0,coinTotal:0,hits:0,gunname:wName(cw),lastStand:false,caveReg:{},cave:null,caveOffer:null,jSide:sd.id};

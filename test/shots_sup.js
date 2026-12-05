@@ -1,6 +1,6 @@
 // v11 스크린샷: 시대 보급 4종 배달 장면 + 시대 무기 연출 → shots/supply/
 const {launch}=require('./lib');
-const OUT='/workspace/healngun-western-demo/v16/shots/supply/';
+const OUT='/workspace/healngun-western-demo/v17/shots/supply/';
 (async()=>{
   const {br,pg,errs,W}=await launch({wait:900});
   const S=async(n)=>{ await W(180); await pg.screenshot({path:OUT+n+'.png'}); console.log('shot',n); };

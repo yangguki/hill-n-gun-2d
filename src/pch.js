@@ -750,6 +750,7 @@ function drawHeroCh(h,t,opts,id){
   ctx.save(); if(left) ctx.scale(-1,1); if(fl&&!LOWCH()) ctx.filter='brightness(2.2)';
   HC.draw(ctx,id,{view:'front',pose:(h.punchT>0?'action':'idle'),shadow:false,noGun:true});
   ctx.restore();
+  { const LK=opts.look!==undefined?opts.look:h.look; if(LK) drawLookOv(LK); }
   const gun=opts.gun||'revolver', hand=CH_HAND[id]||'#ffe0c4';
   if(!rolling){ ctx.save(); ctx.translate(0,3); const a=h.aim||0; const flp=Math.cos(a)<0; ctx.rotate(a); ctx.translate(-(h.recoil||0)*4,0); if(flp) ctx.scale(1,-1);
     if(opts.glow){ ctx.shadowColor=opts.glow; ctx.shadowBlur=10*scale*dpr; }

@@ -15,7 +15,7 @@ const URL0=mode==='server'?'http://localhost:9000/index.html?sig=ws://localhost:
   out.candidates=await G.pg.evaluate(()=>new Promise(res=>{ const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}); const L=[]; pc.createDataChannel('x'); pc.onicecandidate=e=>{ if(e.candidate) L.push(e.candidate.type); else res(L.length); }; pc.createOffer().then(o=>pc.setLocalDescription(o)); setTimeout(()=>res(L.length),5000); }));
   // 끝까지 기다려 실패 메시지가 우아하게 나오는지
   let fail=null; for(let i=0;i<100&&!fail;i++){ await W(250); fail=await G.pg.evaluate(()=>window.__net.NET.st==='failed'?window.__net.NET.err:(window.__net.NET.st==='lobby'?'CONNECTED':null)); }
-  out.guestOutcome=fail; out.guestOutcomeAfterMs=Date.now()-t1; await G.pg.screenshot({path:'/workspace/healngun-western-demo/v16/shots/net/11_fail_msg_'+mode+'.png'});
+  out.guestOutcome=fail; out.guestOutcomeAfterMs=Date.now()-t1; await G.pg.screenshot({path:'/workspace/healngun-western-demo/v17/shots/net/11_fail_msg_'+mode+'.png'});
   out.errs=[H.errs,G.errs]; console.log(JSON.stringify(out,null,1));
   await H.br.close(); await G.br.close(); process.exit(0);
 })().catch(e=>{ console.error(e); process.exit(2); });

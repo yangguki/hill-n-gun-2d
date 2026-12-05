@@ -11,7 +11,8 @@ function gunSprite(type){
   else if(type==='flare'){ rr(0,-3,10,8,3); outlineFill('#e86a4a',2.6); rr(8,-6,18,11,5); outlineFill('#ff9a5c',2.6); ell(26,-0.5,3,5,'#ffe34c',2); rr(0,2,7,10,3); outlineFill('#8a5a38',2.6); }
 }
 function drawHero(h,t,opts){
-  opts=opts||{}; { const chId=opts.ch!==undefined?opts.ch:h.ch; if(chId&&chId!=='hero'&&HC.has(chId)){ drawHeroCh(h,t,opts,chId); return; } } const PAL=Object.assign({cape:'#4fb87e',pon:'#79d9a2',scarf:'#ff9a5c',hair:'#9c6a45',brim:'#e1b36a',hat:'#f0c984',band:'#79d9a2',skin:'#ffe0c4'},opts.pal||{}); const rolling=h.roll>0; const mv=Math.hypot(h.dx||0,h.dy||0); const moving=mv>0.1;
+  opts=opts||{}; { const chId=opts.ch!==undefined?opts.ch:h.ch; if(chId&&chId!=='hero'&&HC.has(chId)){ drawHeroCh(h,t,opts,chId); return; } } const LK=opts.look!==undefined?opts.look:h.look, LP=LK?lookPal(LK):null; const PAL=Object.assign({cape:'#4fb87e',pon:'#79d9a2',scarf:'#ff9a5c',hair:'#9c6a45',brim:'#e1b36a',hat:'#f0c984',band:'#79d9a2',skin:'#ffe0c4',boot:'#9a6a3a'},opts.pal||{});
+  if(LP){ if(LP.boot) PAL.boot=LP.boot; if(opts.pal){ if(LP.band) PAL.band=LP.hat; } else { if(LP.hat){ PAL.hat=LP.hat; PAL.brim=LP.brim; PAL.band=LP.band; } if(LP.pon){ PAL.pon=LP.pon; PAL.cape=LP.cape; } } } const rolling=h.roll>0; const mv=Math.hypot(h.dx||0,h.dy||0); const moving=mv>0.1;
   const ph=(h.step||t*0)*1; const sq=moving?Math.sin(ph*2)*0.06:Math.sin(t*3)*0.025;
   const blinkInv=h.inv>0&&!rolling&&Math.floor(t*24)%2===0;
   ctx.save(); ctx.translate(h.x,h.y);
@@ -28,7 +29,8 @@ function drawHero(h,t,opts){
   ctx.fillStyle=FLASH?'#fff':'#fff4d6'; ctx.fillRect(-16,4,32,3); ctx.fillStyle=FLASH?'#fff':'#ffcf4a'; ctx.fillRect(-17,8,34,2.5);
   // 장화 (걷기)
   const lg=moving&&!rolling?Math.sin(ph)*3:0;
-  ell(-6,15-Math.max(0,lg),5,3.6,'#9a6a3a',2.4); ell(6,15-Math.max(0,-lg),5,3.6,'#9a6a3a',2.4);
+  ell(-6,15-Math.max(0,lg),5,3.6,PAL.boot,2.4); ell(6,15-Math.max(0,-lg),5,3.6,PAL.boot,2.4);
+  if(LP&&LP.pon&&opts.pal){ ctx.beginPath(); ctx.moveTo(-14,0); ctx.lineTo(-9,-3); ctx.lineTo(15,10); ctx.lineTo(10,12); ctx.closePath(); outlineFill(LP.pon,2); }
   ctx.beginPath(); ctx.moveTo(-9,-3); ctx.lineTo(9,-3); ctx.lineTo(0,7); ctx.closePath(); outlineFill(PAL.scarf,2.4);
   // 머리
   ell(0,-14,16,14.5,PAL.skin,3);

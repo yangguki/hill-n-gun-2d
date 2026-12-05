@@ -1,7 +1,7 @@
 // v14 마을 건물·도감·동굴 입구: 닫기/나가기가 짧은 화면에서도 바로 보이고, 눌러서 나올 수 있는지
 const L=require('./lib.js');
 const fs=require('fs');
-const SH='/workspace/healngun-western-demo/v16/shots/fix/';
+const SH='/workspace/healngun-western-demo/v17/shots/fix/';
 fs.mkdirSync(SH,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0;
@@ -223,6 +223,13 @@ async function rich(pg){
     pause:()=>{ __w.toWild(); __w.wPause(); },
     starBack:()=>{ __j.save.j.pend=[]; __w.wEnterStar(); __w.near0=null; __w.WD.near=null; __w.tp(__w.S_BACK.x,__w.S_BACK.y+10); __w.stepWild(0.02); },
     starChest:()=>{ __j.save.j.pend=[]; __j.save.w.star.boss=1; __j.save.w.star.chest=0; __j.save.w.gate.entered=1; __j.save.w.map='star'; __w.toWild(); __w.near0=null; __w.WD.near=null; const p=__w.wPois().find(q=>q.k==='schest'); __w.tp(p.x,p.y+10); __w.stepWild(0.02); },
+    bag:()=>{ __w.toWild(); __w.gBagOv(null); },
+    shopSell:()=>{ __w.toWild(); __w.WD.near='shop0'; __w.gShopOv('sell'); },
+    caveEnt:()=>{ const C=__w.C; C.rum=1; C.found=1; __j.save.j.pend=[]; __w.wStash(); const w=__j.save.w; w.map='wild'; w.x=__w.CV_ENT.x; w.y=__w.CV_ENT.y+200; __w.toWild(); __w.near0=null; __w.WD.near=null; __w.tp(__w.CV_ENT.x,__w.CV_ENT.y+20); for(let i=0;i<4;i++) __w.stepWild(0.025); },
+    caveStairs:()=>{ __j.save.j.pend=[]; if(__w.WD.map!=='cv1') __w.cvEnter(); else __w.toWild(); const D=__w.WD; D.en=[]; __w.near0=null; D.near=null; const S=__w.cvSpots(1); __w.tp(S.down.x,S.down.y); __w.stepWild(0.02); },
+    caveCamp:()=>{ __j.save.j.pend=[]; __w.toWild(); const D=__w.WD; D.en=[]; __w.near0=null; D.near=null; const S=__w.cvSpots(1); __w.tp(S.camp.x,S.camp.y); __w.stepWild(0.02); },
+    caveBag:()=>{ __j.save.j.pend=[]; __w.toWild(); __w.WD.en=[]; __w.gBagOv(null); },
+    cavePause:()=>{ __j.save.j.pend=[]; __w.toWild(); __w.WD.en=[]; __w.wPause(); },
     dead:()=>{ __w.toWild(); __w.wDie(); }
   };
   for(const k of Object.keys(wOpen)){
