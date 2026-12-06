@@ -257,7 +257,7 @@ function wPause(){ if(!WD||WD.dead||wOvShown()) return; paused=true; ctReset(); 
     (onbPending()?'<div class="row" style="margin-top:6px"><button class="big sm" id="wOnbOff" style="flex:1;margin:0">초반 안내 끄기 (힌트만)</button></div>':'')+'</div><button class="big" id="bClose">계속하기</button></div>','center');
   if($('wOnbOff')) $('wOnbOff').onclick=()=>{ sfx.click(); onbHintsOff(); const b=$('wOnbOff'); b.textContent='안내를 껐어요'; b.disabled=true; };
   $('bClose').onclick=()=>{ sfx.click(); res(); };
-  $('wHero').onclick=()=>{ sfx.click(); jHeroPick(); const b=$('bClose'); if(b) b.onclick=()=>{ sfx.click(); res(); }; };
+  $('wHero').onclick=()=>{ sfx.click(); jHeroPick(res); };
   $('wBagB').onclick=()=>{ sfx.click(); paused=false; if($('pauseB')) $('pauseB').textContent='II'; hideOv(); gBagOv(null); };
   $('wTownB').onclick=()=>{ sfx.click(); paused=false; wStash(); hideOv(); if(WD.cv) cvExit(false); else if(WD.map==='star'||WD.map==='jo') showModes(); else toVillage(); };
 }

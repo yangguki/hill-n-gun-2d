@@ -289,7 +289,7 @@ function jFlush(){ const j=save.j; if(!j||!j.pend.length||ov.classList.contains(
   $('lvOk').onclick=()=>{ sfx.click(); hideOv(); if(!jFlush()){ if(SC==='journey') jPanel(); else if(SC==='village') refreshVillagePanel(); else if(SC==='wild'&&WD) WD.flushAt=gT+0.3; } };
   return true; }
 // 주인공 고르기 (만난 캐릭터만)
-function jHeroPick(){
+function jHeroPick(back){
   const cur=jHeroCh(); let h='<div class="board paper" style="max-width:720px"><div class="plank wood">주인공 고르기</div><div class="boardIn"><p class="mini" style="text-align:center;margin:0 0 4px">길에서 만난 친구가 주인공이 될 수 있어요 · 대전에서는 모두 고를 수 있어요</p><div class="chgrid">';
   for(const q of CH_LIST){ const met=!!save.j.met[q.id];
     h+=met?'<button class="rv chcard'+(cur===q.id?' on':'')+'" data-jh="'+q.id+'"><img src="'+chImg(q.id)+'"><b>'+q.short+'</b><small style="color:#3b2a2a">'+q.role+'</small></button>'
@@ -298,9 +298,9 @@ function jHeroPick(){
       :'<div class="rv chcard" id="jhYeoniLock" style="opacity:.62;cursor:default"><img src="'+chImg('yeoni')+'" style="filter:brightness(0) opacity(.5)"><b>???</b><small style="font-weight:900;color:#7a4a2a;font-size:11px">구미호를 잡으면 해금</small></div>'; }
   h+='</div>'+(cur==='yeoni'?'<p class="mini" id="jhYeoniInfo" style="text-align:center;margin:4px 0 0"><b>연이</b> · 편전 자동 사격(빠르고 좁게) · 회피 걸음 · 포승줄(묶으면 그 적에게 +20% 피해)</p>':'')+'</div><button class="big" id="bClose">닫기</button></div>';
   showOv(h,'center');
-  ov.querySelectorAll('[data-jh]').forEach(el=>el.onclick=()=>{ setMyCh(el.dataset.jh); yeoniSet(false); sfx.click(); jHeroPick(); });
-  ov.querySelectorAll('[data-jy]').forEach(el=>el.onclick=()=>{ yeoniSet(true); sfx.click(); jHeroPick(); });
-  $('bClose').onclick=()=>{ sfx.click(); hideOv(); jPanel(); };
+  ov.querySelectorAll('[data-jh]').forEach(el=>el.onclick=()=>{ setMyCh(el.dataset.jh); yeoniSet(false); sfx.click(); jHeroPick(back); });
+  ov.querySelectorAll('[data-jy]').forEach(el=>el.onclick=()=>{ yeoniSet(true); sfx.click(); jHeroPick(back); });
+  $('bClose').onclick=()=>{ sfx.click(); if(typeof back==='function') back(); else { hideOv(); if(SC==='wild'&&paused){ paused=false; if($('pauseB')) $('pauseB').textContent='II'; } else jPanel(); } };
 }
 function jLockOv(msg){ showOv('<div class="card paper" style="max-width:460px"><img src="'+iconFor('lock')+'" style="width:56px"><h2 style="margin:4px 0">'+msg+'</h2><p class="mini">지금 Lv'+jLv()+' · 수배범을 잡으면 레벨이 올라요</p><button class="big" id="bClose">닫기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); hideOv(); if(SC==='title') showModes(); }; }
 function jTips(){ if(!jOn()||window.__classic||save.j.adv) return null; return ['왼쪽 아래를 끌면 이동 · 총은 가까운 적을 알아서 쏴요 · 장전도 자동','구르기 버튼 = 굴러서 총알 피하기 (구르는 동안 무적)','폭탄 버튼 = 탭하면 적이 모인 곳에 · 누른 채 끌면 직접 조준','PC: WASD 이동 · Space 구르기 · Q 폭탄','고급 조작(수동 조준)은 Lv'+J_GATE.adv+'에 설정에서 켤 수 있어요']; }

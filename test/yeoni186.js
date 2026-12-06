@@ -87,6 +87,72 @@ async function run(vp,suf){
   ok(r.sc==='wild'&&r.sy==='yeoni'&&r.comp===1&&r.yn&&r.lab.includes('포승줄'),'[연이 시험]: 해금 + 연이로 황야 시작 (저장)',r);
   await pg.evaluate(()=>{ window.__freeze=true; const D=__w.WD; D.groups.forEach(g=>{ g.on=false; g.resp=999; }); __ws(0.3); });
   await shot('08_yeoni_test_start');
+  // ---- v18-7: 황야 일시정지에서 주인공 바꾸기 (연이↔판초) · 화면이 멈추지 않아요
+  const SH7='/workspace/healngun-western-demo/v17/shots/yeoni187/';
+  require('fs').mkdirSync(SH7,{recursive:true});
+  const shot7=async n=>{ await pg.evaluate(()=>{ if(window.__j&&__j.J) __j.J.toast=null; if(__w.WD) __w.WD.banner=null; }); await W(350); await pg.screenshot({path:SH7+n+suf+'.png'}); };
+  const midSwap=async (to)=>{
+    return pg.evaluate((to)=>{
+      const D=__w.WD; D.groups.forEach(g=>{ g.on=false; g.resp=999; }); D.en=[]; D.esh=[]; D.sh=[];
+      window.__freeze=true;
+      if(!document.getElementById('ov').classList.contains('show')) __cg.togglePause();
+      document.getElementById('wHero').click();
+      if(to==='yeoni') document.getElementById('jhYeoni').click();
+      else document.querySelector('[data-jh="hero"]').click();
+      const picked={ch:__j.jHeroCh(), ovOn:document.getElementById('ov').classList.contains('show'), pauseTxt:document.getElementById('pauseB').textContent};
+      document.getElementById('bClose').click();
+      return {picked, paused:__cg.paused, ov:document.getElementById('ov').classList.contains('show'), pauseTxt:document.getElementById('pauseB').textContent, ch:__j.jHeroCh(), lab:__j.ctBtns().map(b=>b.txt), t0:D.t, sc:__st.SC};
+    },to);
+  };
+  const framesAdvance=async ()=>{
+    const t0=await pg.evaluate(()=>{ window.__freeze=false; return __w.WD.t; });
+    await W(400);
+    return pg.evaluate((t0)=>{ const t1=__w.WD.t; window.__freeze=true; return {t0,t1,dt:+(t1-t0).toFixed(3),paused:__cg.paused}; },t0);
+  };
+  // 연이 → 판초
+  r=await midSwap('hero');
+  ok(r.picked.ovOn&&r.ch==='hero'&&r.paused===false&&r.ov===false&&r.pauseTxt==='II'&&r.sc==='wild','황야: 연이→판초 후 오버레이가 닫히고 일시정지가 풀려요',r);
+  ok(r.lab.includes('폭탄')&&!r.lab.includes('포승줄'),'황야: 판초로 바꾸면 버튼이 폭탄으로 바뀌어요',r.lab);
+  await shot7('01_after_swap_pancho');
+  r=await framesAdvance();
+  ok(r.dt>0.1&&!r.paused,'황야: 연이→판초 뒤 프레임이 진행돼요 (화면이 안 멈춰요)',r);
+  r=await pg.evaluate(()=>{ const D=__w.WD, h=D.h; h.roll=0; h.rollCd=0; h.dynCd=0; h.reload=0; h.fireCd=0; h.mag=99; D.sh=[]; D.dyn=[];
+    __w.wRoll(); const roll={mx:h.rollMax,cd:+h.rollCd.toFixed(2)};
+    const e={g:-1,x:h.x+160,y:h.y,hx:h.x+160,hy:h.y,hp:9999,max:9999,r:15,col:'#c8a070',reg:0,lead:false,spd:0,fire:99,agg:true,hit:0,face:1,wt:2,wx:h.x,wy:h.y,ph:0};
+    D.en=[e]; __ws(0.6,()=>{ h.hp=h.maxHp; e.hp=9999; });
+    const shots=D.shots, ar=D.sh.some(s=>s.ar);
+    h.dynCd=0; __w.wDyn(e.x,e.y); const rope=!!(D.dyn[0]&&D.dyn[0].rope);
+    return {roll,ar,rope,lab:__j.ctBtns().map(b=>b.txt)}; });
+  ok(r.roll.mx>=0.28&&r.roll.cd>=0.8&&!r.ar&&!r.rope,'황야: 판초 키트(보통 구르기 · 총탄 · 폭탄)가 바로 동작해요',r);
+  // 판초 → 연이
+  r=await midSwap('yeoni');
+  ok(r.ch==='yeoni'&&r.paused===false&&r.ov===false&&r.pauseTxt==='II','황야: 판초→연이 후 일시정지가 풀려요',r);
+  ok(r.lab.includes('포승줄')&&!r.lab.includes('폭탄'),'황야: 연이로 바꾸면 버튼이 포승줄로 바뀌어요',r.lab);
+  await shot7('02_after_swap_yeoni');
+  r=await framesAdvance();
+  ok(r.dt>0.1&&!r.paused,'황야: 판초→연이 뒤 프레임이 진행돼요',r);
+  r=await pg.evaluate(()=>{ const D=__w.WD, h=D.h; D.groups.forEach(g=>{ g.on=false; g.resp=999; });
+    __w.tp(1500,1500); h.roll=0; h.rollCd=0; h.dynCd=0; h.reload=0; h.fireCd=0; h.mag=99; D.sh=[]; D.dyn=[]; D.fx=[]; D.en=[]; D.esh=[];
+    __w.wRoll(); const roll={mx:h.rollMax,cd:+h.rollCd.toFixed(2)};
+    h.roll=0; h.rollCd=0; // 구르기 값은 확인만, 사격 체크는 멈춘 뒤
+    const e={g:-1,x:h.x+160,y:h.y,hx:h.x+160,hy:h.y,hp:9999,max:9999,r:15,col:'#c8a070',reg:0,lead:false,spd:0,fire:99,agg:true,hit:0,face:1,wt:2,wx:h.x,wy:h.y,ph:0};
+    D.en=[e]; D.shots=0; let ar=false; __ws(1.2,()=>{ h.hp=h.maxHp; e.hp=9999; if(D.sh.some(s=>s.ar)) ar=true; });
+    h.dynCd=0; __w.yeoniWThrow(e.x,e.y); __ws(0.55,()=>{ h.hp=h.maxHp; e.hp=9999; });
+    return {roll,ar,sn:e.snare>0,shots:D.shots,lab:__j.ctBtns().map(b=>b.txt)}; });
+  ok(r.roll.mx<=0.23&&r.roll.cd<=0.7&&r.ar&&r.sn,'황야: 연이 키트(회피 걸음 · 편전 화살 · 포승줄)가 바로 동작해요',r);
+  // 길 지도 [주인공] 경로도 멈추지 않아요
+  r=await pg.evaluate(()=>{ window.__freeze=true; const c=document.getElementById('bClose'); if(c) c.click();
+    window.__jMap=true; __j.toJourney();
+    const heroBtn=document.getElementById('hero'); if(heroBtn) heroBtn.click(); else __j.jHeroPick();
+    document.querySelector('[data-jh="hero"]').click();
+    document.getElementById('bClose').click();
+    const a={sc:__st.SC,ch:__j.jHeroCh(),ov:document.getElementById('ov').classList.contains('show'),paused:__cg.paused};
+    const heroBtn2=document.getElementById('hero'); if(heroBtn2) heroBtn2.click(); else __j.jHeroPick();
+    document.getElementById('jhYeoni').click(); document.getElementById('bClose').click();
+    const b={sc:__st.SC,ch:__j.jHeroCh(),ov:document.getElementById('ov').classList.contains('show'),paused:__cg.paused};
+    window.__jMap=false; return {a,b}; });
+  ok(r.a.sc==='journey'&&r.a.ch==='hero'&&!r.a.ov&&!r.a.paused&&r.b.sc==='journey'&&r.b.ch==='yeoni'&&!r.b.ov&&!r.b.paused,'길 지도 [주인공]: 양쪽 모두 닫히고 지도가 그대로예요',r);
+
   // ---- 대전은 판초 그대로 (연이가 새지 않아요)
   r=await pg.evaluate(()=>{ const m=__ch.chApply({hpMax:10,hp:10,spd:100,rollMax:0.28,rollCdMax:1,dynMax:8},__j.save.sy); return {ch:m.ch}; });
   ok(r.ch==='hero','대전 쪽 chApply 에 연이를 넣어도 판초로 떨어져요',r);

@@ -7449,7 +7449,7 @@ function jFlush(){ const j=save.j; if(!j||!j.pend.length||ov.classList.contains(
   $('lvOk').onclick=()=>{ sfx.click(); hideOv(); if(!jFlush()){ if(SC==='journey') jPanel(); else if(SC==='village') refreshVillagePanel(); else if(SC==='wild'&&WD) WD.flushAt=gT+0.3; } };
   return true; }
 // 주인공 고르기 (만난 캐릭터만)
-function jHeroPick(){
+function jHeroPick(back){
   const cur=jHeroCh(); let h='<div class="board paper" style="max-width:720px"><div class="plank wood">주인공 고르기</div><div class="boardIn"><p class="mini" style="text-align:center;margin:0 0 4px">길에서 만난 친구가 주인공이 될 수 있어요 · 대전에서는 모두 고를 수 있어요</p><div class="chgrid">';
   for(const q of CH_LIST){ const met=!!save.j.met[q.id];
     h+=met?'<button class="rv chcard'+(cur===q.id?' on':'')+'" data-jh="'+q.id+'"><img src="'+chImg(q.id)+'"><b>'+q.short+'</b><small style="color:#3b2a2a">'+q.role+'</small></button>'
@@ -7458,9 +7458,9 @@ function jHeroPick(){
       :'<div class="rv chcard" id="jhYeoniLock" style="opacity:.62;cursor:default"><img src="'+chImg('yeoni')+'" style="filter:brightness(0) opacity(.5)"><b>???</b><small style="font-weight:900;color:#7a4a2a;font-size:11px">구미호를 잡으면 해금</small></div>'; }
   h+='</div>'+(cur==='yeoni'?'<p class="mini" id="jhYeoniInfo" style="text-align:center;margin:4px 0 0"><b>연이</b> · 편전 자동 사격(빠르고 좁게) · 회피 걸음 · 포승줄(묶으면 그 적에게 +20% 피해)</p>':'')+'</div><button class="big" id="bClose">닫기</button></div>';
   showOv(h,'center');
-  ov.querySelectorAll('[data-jh]').forEach(el=>el.onclick=()=>{ setMyCh(el.dataset.jh); yeoniSet(false); sfx.click(); jHeroPick(); });
-  ov.querySelectorAll('[data-jy]').forEach(el=>el.onclick=()=>{ yeoniSet(true); sfx.click(); jHeroPick(); });
-  $('bClose').onclick=()=>{ sfx.click(); hideOv(); jPanel(); };
+  ov.querySelectorAll('[data-jh]').forEach(el=>el.onclick=()=>{ setMyCh(el.dataset.jh); yeoniSet(false); sfx.click(); jHeroPick(back); });
+  ov.querySelectorAll('[data-jy]').forEach(el=>el.onclick=()=>{ yeoniSet(true); sfx.click(); jHeroPick(back); });
+  $('bClose').onclick=()=>{ sfx.click(); if(typeof back==='function') back(); else { hideOv(); if(SC==='wild'&&paused){ paused=false; if($('pauseB')) $('pauseB').textContent='II'; } else jPanel(); } };
 }
 function jLockOv(msg){ showOv('<div class="card paper" style="max-width:460px"><img src="'+iconFor('lock')+'" style="width:56px"><h2 style="margin:4px 0">'+msg+'</h2><p class="mini">지금 Lv'+jLv()+' · 수배범을 잡으면 레벨이 올라요</p><button class="big" id="bClose">닫기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); hideOv(); if(SC==='title') showModes(); }; }
 function jTips(){ if(!jOn()||window.__classic||save.j.adv) return null; return ['왼쪽 아래를 끌면 이동 · 총은 가까운 적을 알아서 쏴요 · 장전도 자동','구르기 버튼 = 굴러서 총알 피하기 (구르는 동안 무적)','폭탄 버튼 = 탭하면 적이 모인 곳에 · 누른 채 끌면 직접 조준','PC: WASD 이동 · Space 구르기 · Q 폭탄','고급 조작(수동 조준)은 Lv'+J_GATE.adv+'에 설정에서 켤 수 있어요']; }
@@ -7756,7 +7756,7 @@ function wPause(){ if(!WD||WD.dead||wOvShown()) return; paused=true; ctReset(); 
     (onbPending()?'<div class="row" style="margin-top:6px"><button class="big sm" id="wOnbOff" style="flex:1;margin:0">초반 안내 끄기 (힌트만)</button></div>':'')+'</div><button class="big" id="bClose">계속하기</button></div>','center');
   if($('wOnbOff')) $('wOnbOff').onclick=()=>{ sfx.click(); onbHintsOff(); const b=$('wOnbOff'); b.textContent='안내를 껐어요'; b.disabled=true; };
   $('bClose').onclick=()=>{ sfx.click(); res(); };
-  $('wHero').onclick=()=>{ sfx.click(); jHeroPick(); const b=$('bClose'); if(b) b.onclick=()=>{ sfx.click(); res(); }; };
+  $('wHero').onclick=()=>{ sfx.click(); jHeroPick(res); };
   $('wBagB').onclick=()=>{ sfx.click(); paused=false; if($('pauseB')) $('pauseB').textContent='II'; hideOv(); gBagOv(null); };
   $('wTownB').onclick=()=>{ sfx.click(); paused=false; wStash(); hideOv(); if(WD.cv) cvExit(false); else if(WD.map==='star'||WD.map==='jo') showModes(); else toVillage(); };
 }
@@ -10518,7 +10518,7 @@ function pauseBoard(){
     '<div class="row"><button class="big" id="resumeB" style="flex:1.4">계속하기</button><button class="big sm" id="quitB" style="flex:1">'+(vs?'기권하고 나가기':(jOn()?'포기하고 길 지도로':'포기하고 마을로'))+'</button></div></div>';
 }
 function togglePause(){
-  if(SC==='wild'){ wPause(); return; }
+  if(SC==='wild'){ if(paused&&!wOvShown()){ paused=false; if($('pauseB')) $('pauseB').textContent='II'; return; } wPause(); return; }
   if(SC==='boss'){ if(TB&&!paused) tbPause(); else if(paused&&TB){ paused=false; if($('pauseB')) $('pauseB').textContent='II'; hideOv(); } return; }
   if(SC==='tm'&&TM){ tmPauseMenu(); return; }
   if(SC==='vs'&&VS&&VS.net){ netPauseMenu(); return; }
@@ -10589,7 +10589,7 @@ function drawMap2(t){ if(R&&SC!=='result'&&SC!=='vsres') drawMap(t); else drawTi
 function touchSim(type,id,x,y,pty){ const r=cv.getBoundingClientRect(); const ev=new PointerEvent(type,{pointerId:id,pointerType:pty||'touch',clientX:r.left+x*r.width/W,clientY:r.top+y*r.height/H,bubbles:true,cancelable:true,button:0,isPrimary:id===1}); cv.dispatchEvent(ev); }
 /* 테스트용 훅 (플레이엔 영향 없음) */
 window.__net={NET,netCreate,netJoin,netQuit,showNetMenu,netSend,netMirrorAR,mapHash,netLost,get VS(){return VS;},get AR(){return AR;},get B(){return B;},get SC(){return SC;},get CAM(){return CAM;},mP:(x,y)=>mP(x,y),mA:a=>mA(a),get NM(){return NM;}};
-window.__cg={HE,ERA,ERA_IDS,ERA_ALL,isEra,eraFire,eraHold,exStep,exBoom,exFx,supStep,supStart,supPlanTM,supPickEra,supWeights,supMapKind,supScatter,supHits,eAddRock,tmFire,tmNewRound,slowMul,fullMag,get eFire(){return eraFire;},vsPunch,campPunch,actPunch,spawnDrop,stepDrops,equipSp,revertSp,wantSp,rollSp,maybeLoot,SPG,RAR,PUNCH,spGun,vsBeginRound,vsFire,vsSeen,navDir,navPath,bushAt,vsGenMap,vsBreak,vsDestroyAt,vsExplode,segFree,vsBuildBg,VMAPS,mapById,get CAM(){return CAM;},get SC(){return SC;},get R(){return R;},get B(){return B;},get D(){return D;},get V(){return V;},get M(){return M;},get AR(){return AR;},get VS(){return VS;},get W(){return W;},get CT(){return CT;},RIVALS,VG,step,stepDuel,stepVS,keys,save,persist,PERMS,CARDS,TAGS,STAGES,REGIONS,GUNS,doRoll,doDyn,startRun,nextBattle,openBuilding,duelShoot,toVillage,toMap,showVsSelect,showModes,showSettings,vsStart,vsDyn,vsRoll,vsReload,rlMode,fireMode,setRlMode,setFireMode,ctlIntent,visibleFoe,tickAutoReload,markShot,ctlSets,
+window.__cg={HE,ERA,ERA_IDS,ERA_ALL,isEra,eraFire,eraHold,exStep,exBoom,exFx,supStep,supStart,supPlanTM,supPickEra,supWeights,supMapKind,supScatter,supHits,eAddRock,tmFire,tmNewRound,slowMul,fullMag,get eFire(){return eraFire;},vsPunch,campPunch,actPunch,spawnDrop,stepDrops,equipSp,revertSp,wantSp,rollSp,maybeLoot,SPG,RAR,PUNCH,spGun,vsBeginRound,vsFire,vsSeen,navDir,navPath,bushAt,vsGenMap,vsBreak,vsDestroyAt,vsExplode,segFree,vsBuildBg,VMAPS,mapById,get CAM(){return CAM;},get SC(){return SC;},get paused(){return paused;},get R(){return R;},get B(){return B;},get D(){return D;},get V(){return V;},get M(){return M;},get AR(){return AR;},get VS(){return VS;},get W(){return W;},get CT(){return CT;},RIVALS,VG,step,stepDuel,stepVS,keys,save,persist,PERMS,CARDS,TAGS,STAGES,REGIONS,GUNS,doRoll,doDyn,startRun,nextBattle,openBuilding,duelShoot,toVillage,toMap,showVsSelect,showModes,showSettings,vsStart,vsDyn,vsRoll,vsReload,rlMode,fireMode,setRlMode,setFireMode,ctlIntent,visibleFoe,tickAutoReload,markShot,ctlSets,
   stepAlien,alienFire,alB,ufoPlan,stepUfo,ALIEN_IDS,isAlien,fireGun,swatDrone,alWell,alPuddle,alSwat,slowMul,visGun,ufoStart,HW,aiCrateTarget2,runEvent,showShop,showCamp,toCards,leaveEvent,pickCard,gunStats,maxHpNow,areaAt,connAt,navTo,tagN,syn,heroHigh,hurt:(d)=>hurtHero(d),setPaused:(v)=>{paused=v;},showTitle,toResult,touchSim,startReload,inPlay,ctDown,ctUp,ctMoveEv,throwDyn,resize,togglePause,setCT:(o)=>Object.assign(CT,o),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='battle'&&B) drawBattle(); else if(SC==='vs'&&VS) drawVS(gT); else if(SC==='tm'&&TM) drawTM(gT); else if(SC==='village') drawVillage(gT); else drawTitle(gT); }};
 window.__tm={TNET,TEAMS,TM_MAPS,get TM(){return TM;},get AR(){return AR;},get SC(){return SC;},get CAM(){return CAM;},get B(){return B;},tmCreate,tmGoOnline,tmResize,tmSavedSz,tmBal,tmMapsFor,tmRange,tmSetAi,tmAi,tmRv,TM_AI,tmJoin,tmQuit,tmStartGame,tmPick,tmSel,tmReady,showTmMenu,showTmLobby,tmShowResult,mapHash,tmVisTeam,tmFArr,stepTM:(dt)=>stepTM(dt),tdraw:()=>{ ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0); if(SC==='tm'&&TM) drawTM(gT); else drawTitle(gT); }};
 syncAudioBtns(); resize(); showTitle(); if(!netAutoJoin()) tmAutoJoin(); requestAnimationFrame(frame);
