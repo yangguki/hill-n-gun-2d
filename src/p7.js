@@ -48,14 +48,16 @@ function vsIcon(){ if(_vsIcon) return _vsIcon; const [c,x]=mkCanvas(92,92,2); wi
     for(const s of[-1,1]){ ctx.save(); ctx.translate(46,50); ctx.rotate(s*0.5); ctx.scale(s*1.7,1.7); ctx.translate(-14,-2); gunSprite('revolver'); ctx.restore(); }
     starPath(46,22,9,0); outlineFill('#ffd42a',2.4); }); _vsIcon=c.toDataURL(); return _vsIcon; }
 function showModes(){
-  SC='title'; setTip('');
+  SC='title'; setTip(''); JO_FORCE=false;
   showOv('<div class="hdr" style="font-size:22px">게임 모드를 골라요</div><div class="modes">'+
     '<button class="mode" id="mCamp" style="background:linear-gradient(180deg,#fff4d8,#ffd9a0)"><img src="'+iconFor('hat')+'"><b>수배의 길</b><span>'+(save.j&&save.j.started?'수배범을 하나씩 생포하며 길을 따라가요<br>샛길 보물 · 동굴 · 마을 키우기':'수배 전단을 보고 길을 떠나요!<br>조작은 3개뿐 · 총은 알아서 쏴요')+'</span><span style="font-weight:900;color:#2f7a3f">Lv'+jLv()+' · 생포 '+Object.keys(save.j.caught).length+'/'+J_N+' · 금고 $'+Math.floor(save.bank)+'</span></button>'+
     '<button class="mode'+(jGate('vs')?'':' lockd')+'" id="mVs" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)'+(jGate('vs')?'':';filter:grayscale(.7);opacity:.75')+'"><img src="'+iconFor('duel')+'"><b>대전</b><span>1대1부터 3대3까지 · 빈 자리는 AI 봇<br>친구와 온라인 · 방 코드로 연결(P2P)</span><span style="font-weight:900;color:#2f5f9a">'+(!jGate('vs')?'🔒 Lv'+J_GATE.vs+'에 열려요':((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!'))+'</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px;margin-bottom:6px"><button class="big sm" id="mBoss" style="flex:1;margin:0;background:linear-gradient(180deg,#fff4d8,#e8d6a6);border-style:dashed">보스전 시험 · 태엽 장군 <span style="font-size:11px;opacity:.75">(시험용 · 이야기와 무관)</span></button></div>'+
+    '<div class="row" style="max-width:520px;width:100%;gap:8px;margin-bottom:6px"><button class="big sm" id="mJo" style="flex:1;margin:0;background:linear-gradient(180deg,#fff4d8,#d6e6c0);border-style:dashed">조선 차원문 시험 · 붉은 협곡 문틀 앞 <span style="font-size:11px;opacity:.75">(시험용 · 조건 무시)</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px"><button class="big sm" id="mChar" style="flex:1.3;margin:0;display:flex;align-items:center;justify-content:center;gap:6px"><img src="'+chImg(myCh())+'" style="width:30px;height:36px;border-radius:8px;border:2px solid #3b2a2a">캐릭터: '+chById(myCh()).short+'</button><button class="big sm" id="mBack" style="flex:1;margin:0">← 처음으로</button></div>','center');
   $('mChar').onclick=()=>{ sfx.click(); showChSelect(showModes); };
   $('mBoss').onclick=()=>{ sfx.click(); audioInit(); tbStart(); };
+  $('mJo').onclick=()=>{ sfx.click(); audioInit(); joDevStart(); };
   $('mCamp').onclick=()=>{ sfx.click(); if(jOn()) jEnter(); else toVillage(); };
   $('mVs').onclick=()=>{ sfx.click(); if(!jGate('vs')){ jLockOv('대전은 Lv'+J_GATE.vs+'에 열려요'); return; } showTmMenu(); };
   $('mBack').onclick=()=>{ sfx.click(); showTitle(); };

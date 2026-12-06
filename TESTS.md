@@ -197,3 +197,7 @@
 ## v18-3 — 미니맵·하늘 겹침 (캐시 hng-v18-3)
 - `node restyle.js v183` 에 검사 추가: 복엽기·비행선이 미니맵 화면 칸과 안 겹침
 - 지나가는 장면 전/후: shots/restyle/v183/before_war_{phone,desktop}.png · after_war_{phone,desktop}.png · after_war_mid_{phone,desktop}.png
+## v18-4 — 조선 차원문 (캐시 hng-v18-4)
+- `node joseon_gate.js` → 73개(폰+PC 2회 + 시험 버튼): 잠김 조건 카드 · Lv7 열림 · 전환 · 도착 저장 · 지형 · 적 4종 · 전투 · 불여우 불꽃 · 광장 안전 · 고을 상자(한 번) · 관아 닫힘 · 새로 열어 이어하기 · 돌아오는 문 · 재입장 · 일시정지 · #mJo 시험 버튼(저장 안 건드림 · 시작 화면에서 꺼짐) · 금지어/NET_V/TM_V/캐시
+- 스크린샷: shots/joseon/ (01 잠김 · 02 조건 카드 · 03 열림 · 04 전환 · 05 도착 · 06/06b 전투 · 07 고을 · 08 성곽 · 08b 숲 · 09 돌아가는 문 · 10 돌아오는 전환 · 11 돌아온 황야) × _phone/_desktop
+- 바뀐 기존 테스트: pwa.js/onboarding.js/restyle.js 캐시 이름만
