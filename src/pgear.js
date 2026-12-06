@@ -302,12 +302,13 @@ function gShopStock(i){ const G=gInit(), key=gShopKey(i); let S=G.shop[i];
   if(!S||S.key!==key){ const t=W_SHOP_T[i]||1, rnd=seeded(1000+i*37+wCaughtN()*101+new Date().getDate()); const uid0=G.uid;
     const L=[gMk('gun',0,t,GUN_ORDER[Math.floor(rnd()*GUN_ORDER.length)],rnd),gMk('hat',0,t,null,rnd),gMk('cloth',0,t,null,rnd),gMk('shoe',0,t,null,rnd)];
     const sl=['gun','hat','cloth','shoe'][Math.floor(rnd()*4)]; const hi=gMk(sl,1,t,sl==='gun'?GUN_ORDER[Math.floor(rnd()*GUN_ORDER.length)]:null,rnd); hi.today=1; L.push(hi);
+    if(i===3) joShopNames(L);
     for(const it of L) it.keep=1; S=G.shop[i]={key,items:L,sold:{}}; persist(); }
   return S; }
 let G_SHOPTAB='buy', G_SELLSEL=null;
 function gShopOv(tab){ if(tab) G_SHOPTAB=tab; const s=save.story, h=WD.h, lan=s.ev&&s.ev.lantern, gOn=wGateOn(), w=save.w, G=gInit(), si=+String(WD.near||'shop0').replace(/\D/g,'')||0, S=gShopStock(si), C=cvInit();
-  let rum=''; if(!C.rum){ C.rum=1; persist(); rum='<div class="mini" style="opacity:1;margin:0 0 4px"><b>마차 주인:</b> 「모래 황야 북쪽, 선인장 언덕에서 밤마다 박쥐 떼가 날아오른대. 옛 광차 레일도 그쪽으로 끊겨 있고…」 <i>작은 지도에 물음표가 생겼어요</i></div>'; if(window.__wLog) window.__wLog.push(['rumor','shop']); }
-  const cons=[
+  const JOS=WD.map==='jo'; let rum=''; if(!JOS&&!C.rum){ C.rum=1; persist(); rum='<div class="mini" style="opacity:1;margin:0 0 4px"><b>마차 주인:</b> 「모래 황야 북쪽, 선인장 언덕에서 밤마다 박쥐 떼가 날아오른대. 옛 광차 레일도 그쪽으로 끊겨 있고…」 <i>작은 지도에 물음표가 생겼어요</i></div>'; if(window.__wLog) window.__wLog.push(['rumor','shop']); }
+  const cons=JOS?joShopCons(G,h):[
     {id:'herb',ic:'herb',n:'치유 약초',d:'체력을 가득 채워요',c:25,ok:h.hp<h.maxHp,no:h.hp>=h.maxHp?'이미 튼튼해요':''},
     {id:'whistle',ic:'star',wh:1,n:'귀환 호루라기',d:'3초 동안 가만히 있으면 마지막 모닥불로 · 지금 '+G.wh+'개',c:G_WH,ok:G.wh<9,no:G.wh>=9?'가득 가졌어요':''},
     {id:'rumor',ic:'star',n:'소문 지도',d:gOn?'차원의 문이 있는 쪽을 작은 지도에 표시해요':'수배범 '+W_GATE_NEED+'명을 잡으면 이상한 소문이 돌아요',c:60,ok:gOn&&!w.gate.hint&&!w.gate.found,no:!gOn?'아직 소문 없음':(w.gate.hint||w.gate.found?'이미 알아요':'')},
@@ -325,7 +326,7 @@ function gShopOv(tab){ if(tab) G_SHOPTAB=tab; const s=save.story, h=WD.h, lan=s.
     body+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">';
     for(const it of G.bag) body+='<button class="cd'+(G_SELLSEL===it.id?' on':'')+'" data-gs="'+it.id+'" style="padding:5px 8px"><img src="'+gIcon(it,48)+'" style="width:36px;height:36px"><div style="min-width:0"><b style="font-size:13px">'+it.n+'</b><span style="font-size:11px">'+'★'.repeat(it.g+1)+' '+G_GR[it.g].n+' · $'+gSellP(it)+'</span></div></button>';
     body+='</div>'; }
-  showOv('<div class="board paper" id="gShop" style="max-width:820px"><div class="plank wood">떠돌이 상점 마차 · T'+(W_SHOP_T[si]||1)+' · 금고 $'+Math.floor(save.bank)+'</div><div class="boardIn">'+rum+tabs+body+'</div><button class="big" id="bClose">떠나기</button></div>','center');
+  showOv('<div class="board paper" id="gShop" style="max-width:820px"><div class="plank wood">'+(JOS?'도깨비 고을 장터 · 방물장수':'떠돌이 상점 마차')+' · T'+(W_SHOP_T[si]||1)+' · 금고 $'+Math.floor(save.bank)+'</div><div class="boardIn">'+rum+tabs+body+'</div><button class="big" id="bClose">떠나기</button></div>','center');
   $('gTabB').onclick=()=>{ sfx.click(); gShopOv('buy'); }; $('gTabS').onclick=()=>{ sfx.click(); G_SELLSEL=null; gShopOv('sell'); };
   ov.querySelectorAll('[data-ws]').forEach(el=>el.onclick=()=>{ const it=cons.find(q=>q.id===el.dataset.ws); if(!it||!it.ok||save.bank<it.c){ sfx.dry&&sfx.dry(); return; }
     save.bank-=it.c; sfx.coin(); if(it.id==='herb') h.hp=h.maxHp; else if(it.id==='rumor') w.gate.hint=1; else if(it.id==='lantern') s.ev.lantern=true; else if(it.id==='whistle') G.wh++;

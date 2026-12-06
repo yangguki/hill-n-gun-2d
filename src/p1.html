@@ -257,6 +257,9 @@ const PAT={
   desert:{bpm:112,bass:[0,-1,0,7,-1,0,5,-1,0,-1,0,7,-1,3,5,-1],mel:[5,-1,-1,4,5,-1,7,-1,6,-1,5,-1,4,-1,-1,-1, 2,-1,3,4,-1,5,4,-1,2,-1,1,-1,0,-1,-1,-1]},
   canyon:{bpm:118,bass:[-2,-1,-2,5,-1,-2,3,-1,0,-1,0,7,-1,0,5,-1],mel:[7,-1,6,-1,5,-1,6,7,-1,-1,5,-1,4,-1,-1,-1, 3,-1,4,-1,5,-1,4,3,-1,-1,2,-1,0,-1,-1,-1]},
   mine:{bpm:100,bass:[0,-1,-1,0,-1,-1,3,-1,-2,-1,-1,-2,-1,-1,0,-1],mel:[2,-1,-1,3,-1,2,-1,-1,0,-1,-1,1,-1,-1,-1,-1, 4,-1,-1,3,-1,2,-1,-1,1,-1,2,-1,0,-1,-1,-1]},
+  // v18-5 조선: 평조(장조 5음) 대금풍 가락 + 장구 장단 (덩 D · 쿵 K · 덕 T · 더러러 r)
+  joseon:{bpm:84,scale:[0,2,4,7,9,12,14,16,19,21],gugak:1,jang:'D--T--K-T-r-D-T-',bass:[0,-1,-1,-1,7,-1,-1,-1,5,-1,-1,-1,7,-1,4,-1],mel:[4,-1,-1,5,6,-1,5,4,2,-1,-1,-1,3,-1,4,-1, 5,-1,6,7,6,-1,5,-1,4,-1,3,2,4,-1,-1,-1]},
+  joboss:{bpm:132,gugak:1,jang:'D-TKD-TKD-T-K-rr',bass:[0,0,-1,7,0,-1,5,3,0,0,-1,7,3,-1,5,7],mel:[7,-1,6,5,-1,6,7,-1,8,-1,7,6,5,-1,4,-1, 5,-1,6,-1,7,8,7,-1,6,5,4,-1,2,3,4,-1]},
   boss:{bpm:138,bass:[0,0,7,0,0,7,5,3,0,0,7,0,3,3,5,7],mel:[7,-1,7,6,-1,5,-1,6,7,-1,8,7,-1,6,5,-1, 4,-1,4,5,-1,6,-1,5,4,-1,2,3,-1,2,0,-1]}
 };
 function startMusic(){ if(!AC||MUS.timer) return; MUS.next=AC.currentTime+0.1; MUS.timer=setInterval(musTick,60); }
@@ -265,8 +268,9 @@ function musTick(){ if(!AC||!save.music) { if(AC) MUS.next=AC.currentTime+0.1; r
   const p=PAT[MUS.mode]||PAT.town; const sp=60/p.bpm/2;
   while(MUS.next<AC.currentTime+0.2){ const s=MUS.step, d=MUS.next-AC.currentTime;
     const b=p.bass[s%16]; if(b!==-1){ const f=NOTE(b-12); tone('triangle',f,f*0.99,sp*1.6,0.16,d,musBus); }
-    const m=p.mel[s%p.mel.length]; if(m!==-1){ const f=NOTE(SCALE[m]+12); tone('square',f,f,sp*0.9,0.025,d,musBus); tone('triangle',f*2,f*2,sp*0.6,0.03,d,musBus); }
-    if(s%4===0) tone('sine',130,45,0.12,0.22,d,musBus);
-    if(s%4===2) noise(0.05,0.05,'highpass',6000,d,1,musBus);
+    const SC0=p.scale||SCALE, m=p.mel[s%p.mel.length]; if(m!==-1){ const f=NOTE(SC0[m]+12); if(p.gugak){ tone('triangle',f*0.985,f,sp*1.5,0.045,d,musBus); tone('sine',f*2,f*2*1.004,sp*1.1,0.018,d,musBus); } else { tone('square',f,f,sp*0.9,0.025,d,musBus); tone('triangle',f*2,f*2,sp*0.6,0.03,d,musBus); } }
+    if(p.jang){ const c=p.jang[s%p.jang.length]; if(c==='D'){ tone('sine',110,60,0.18,0.24,d,musBus); noise(0.06,0.06,'bandpass',2400,d,2,musBus); } else if(c==='K') tone('sine',95,55,0.16,0.2,d,musBus); else if(c==='T') noise(0.05,0.07,'bandpass',3000,d,3,musBus); else if(c==='r'){ noise(0.03,0.05,'bandpass',2800,d,3,musBus); noise(0.03,0.04,'bandpass',2800,d+sp*0.33,3,musBus); noise(0.03,0.04,'bandpass',2800,d+sp*0.66,3,musBus); } }
+    else { if(s%4===0) tone('sine',130,45,0.12,0.22,d,musBus);
+    if(s%4===2) noise(0.05,0.05,'highpass',6000,d,1,musBus); }
     if(MUS.mode==='boss'&&s%2===1) noise(0.03,0.04,'highpass',8000,d,1,musBus);
     MUS.next+=sp; MUS.step++; } }

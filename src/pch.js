@@ -696,7 +696,38 @@ function drawChorong(ctx,o){
   ctx.restore();
 }
 
-const DRAW={jwi:drawJwi,sam:drawSam,ruby:drawRuby,hat:drawHat,gugu:drawGugu,dutum:drawDutum,narae:drawNarae,mul:drawMul,hosun:drawHosun,chorong:drawChorong};
+
+/* ---- v18-6: 군관 연이 (스토리 전용 주인공 · CHARS/CH_LIST 밖 → 대전·온라인에 안 나와요) ---- */
+function drawYeoni(ctx,o){
+  const pose=o.pose||'idle', ph=o.step||0, mv=!!o.moving, lg=mv?Math.sin(ph)*3:0;
+  const coat='#3f5a8f', coat2='#2f4670', trim='#f4f4f0', hatc='#3a3a46', skin='#f3d6b6', hair='#2a2430', gold='#e0b040';
+  ctx.save();
+  if(o.shadow!==false) softShadow(ctx,0,17,16,6,0.33);
+  if(pose==='action') ctx.rotate(-0.05);
+  // 신발 (걷기 때 번갈아)
+  ell(ctx,-6,15-Math.max(0,lg),5,3.4,'#2a2f45',2.2); ell(ctx,6,15-Math.max(0,-lg),5,3.4,'#2a2f45',2.2);
+  // 말총머리 (뒤로 흔들)
+  ctx.save(); ctx.translate(-9,-20); ctx.rotate(0.5+(mv?Math.sin(ph*2)*0.18:0)); ctx.beginPath(); ctx.ellipse(-3,6,4,10,0,0,6.28); outlineFill(ctx,hair,2.4); ctx.restore();
+  // 철릭 (감색 상의 + 치마폭) · 흰 깃 · 금 허리띠
+  ctx.beginPath(); ctx.moveTo(-14,15); ctx.quadraticCurveTo(-14,0,-9,-5); ctx.lineTo(9,-5); ctx.quadraticCurveTo(14,0,14,15); ctx.closePath(); outlineFill(ctx,coat,3);
+  ctx.beginPath(); ctx.moveTo(-14,15); ctx.lineTo(-10,3); ctx.lineTo(10,3); ctx.lineTo(14,15); ctx.closePath(); outlineFill(ctx,coat2,2.2);
+  ctx.fillStyle=gold; ctx.fillRect(-12.5,4.5,25,3); ctx.fillStyle=trim; ctx.fillRect(-13.5,9,27,2);
+  ctx.beginPath(); ctx.moveTo(-8,-5); ctx.lineTo(0,5); ctx.lineTo(8,-5); ctx.lineWidth=2.8; ctx.strokeStyle=INK; ctx.stroke(); ctx.lineWidth=1.8; ctx.strokeStyle=trim; ctx.stroke();
+  // 머리
+  ell(ctx,0,-17,14,13.4,skin,3);
+  ctx.beginPath(); ctx.moveTo(-13,-20); ctx.quadraticCurveTo(-6,-13,0,-21); ctx.quadraticCurveTo(7,-13,13,-20); ctx.lineTo(13,-24); ctx.lineTo(-13,-24); ctx.closePath(); outlineFill(ctx,hair,2.2);
+  if(o.blink>0&&o.blink<0.14){ ctx.strokeStyle=INK; ctx.lineWidth=2.2; for(const s of[-1,1]){ ctx.beginPath(); ctx.moveTo(s*5-3,-13); ctx.lineTo(s*5+3,-13); ctx.stroke(); } }
+  else for(const s of[-1,1]){ ell(ctx,s*5,-13,2.3,3.2,INK,0); ell(ctx,s*5-0.7,-14.2,0.9,0.9,'#fff',0); }
+  ell(ctx,-8,-9,3,2,'rgba(255,140,150,.5)',0); ell(ctx,8,-9,3,2,'rgba(255,140,150,.5)',0);
+  ctx.strokeStyle=INK; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(0,-8,2.4,0.2*Math.PI,0.8*Math.PI); ctx.stroke();
+  // 전립 (회색 · 흰 갓끈 · 하늘색 깃)
+  ctx.save(); ctx.translate(0,-27); ctx.beginPath(); ctx.ellipse(0,2,21,6,0,0,6.28); outlineFill(ctx,hatc,2.8);
+  ctx.beginPath(); ctx.ellipse(0,-3,10,9,0,Math.PI,0); ctx.closePath(); outlineFill(ctx,hatc,2.8);
+  ctx.beginPath(); ctx.moveTo(-11,3); ctx.quadraticCurveTo(0,10,11,3); ctx.lineWidth=2.6; ctx.strokeStyle=trim; ctx.stroke();
+  ctx.save(); ctx.translate(9,-8); ctx.rotate(0.55); ctx.beginPath(); ctx.ellipse(0,-6,3.2,9,0,0,6.28); outlineFill(ctx,'#8fdcff',2); ctx.restore(); ctx.restore();
+  ctx.restore();
+}
+const DRAW={yeoni:drawYeoni,jwi:drawJwi,sam:drawSam,ruby:drawRuby,hat:drawHat,gugu:drawGugu,dutum:drawDutum,narae:drawNarae,mul:drawMul,hosun:drawHosun,chorong:drawChorong};
 function draw(c,id,opt){ const fn=DRAW[id]; if(!fn) return; NOGUN=!!(opt&&opt.noGun); MUTE++; try{ fn(c,opt||{}); } finally { NOGUN=false; MUTE--; } }
 return {CHARS,CMAP,ERA,has:id=>!!DRAW[id],draw,gunSprite};
 })();
@@ -719,9 +750,10 @@ const CH_MOD={
   hosun:{hp:1.15,spd:0.92,stun:1.5,tip:'체력 +15% · 주먹 스턴 1.5배'},
   chorong:{hp:0.92,spd:1.0,rlW:0.06,tip:'PERFECT 창이 가장 넓어요'}
 };
-const CH_HAND={hero:'#ffe0c4',jwi:'#b8b1c2',sam:'#7fd38a',ruby:'#ffb36b',hat:'#f0d0b8',gugu:'#c8c0b8',dutum:'#c4894a',narae:'#6a7a8a',mul:'#9a6a48',hosun:'#ffb04a',chorong:'#3a3a48'};
+const CH_YEONI={id:'yeoni',name:'포도청 군관 연이',short:'연이',era:'joseon',role:'민첩 사수 (스토리 전용)',gun:'revolver',gunN:'편전',line:'같은 도둑을 쫓는 사이네요, 보안관!',skill:'편전 · 회피 걸음 · 포승줄',skillD:'빠르고 좁게 쏘는 짧은 활, 짧고 잦은 구르기, 포승줄로 적을 묶어요.',stats:{spd:4,hp:3,aim:4,melee:2,hide:3,boom:2}};
+const CH_HAND={yeoni:'#f3d6b6',hero:'#ffe0c4',jwi:'#b8b1c2',sam:'#7fd38a',ruby:'#ffb36b',hat:'#f0d0b8',gugu:'#c8c0b8',dutum:'#c4894a',narae:'#6a7a8a',mul:'#9a6a48',hosun:'#ffb04a',chorong:'#3a3a48'};
 function chOk(id){ return CH_IDS.includes(id)?id:'hero'; }
-function chById(id){ return CH_LIST.find(c=>c.id===id)||CH_HERO; }
+function chById(id){ return CH_LIST.find(c=>c.id===id)||(id==='yeoni'?CH_YEONI:CH_HERO); }
 function myCh(){ return chOk(save.ch); }
 function setMyCh(id){ save.ch=chOk(id); persist(); }
 function chRand(rng){ const r=rng||Math.random; return CH_IDS[1+Math.floor(r()*(CH_IDS.length-1))]; }
@@ -748,10 +780,11 @@ function drawHeroCh(h,t,opts,id){
   if(blinkInv||(h.hurt>0&&Math.floor(t*30)%2===0)) ctx.globalAlpha*=0.6;
   const fl=h.hurt>0.18; const left=Math.cos(h.aim||0)<0;
   ctx.save(); if(left) ctx.scale(-1,1); if(fl&&!LOWCH()) ctx.filter='brightness(2.2)';
-  HC.draw(ctx,id,{view:'front',pose:(h.punchT>0?'action':'idle'),shadow:false,noGun:true});
+  HC.draw(ctx,id,{view:'front',pose:(h.punchT>0?'action':'idle'),shadow:false,noGun:true,step:ph,moving:moving,blink:h.blink});
   ctx.restore();
   { const LK=opts.look!==undefined?opts.look:h.look; if(LK) drawLookOv(LK); }
   const gun=opts.gun||'revolver', hand=CH_HAND[id]||'#ffe0c4';
+  if(id==='yeoni'){ if(!rolling) yeoniBow(h); ctx.restore(); return; }
   if(!rolling){ ctx.save(); ctx.translate(0,3); const a=h.aim||0; const flp=Math.cos(a)<0; ctx.rotate(a); ctx.translate(-(h.recoil||0)*4,0); if(flp) ctx.scale(1,-1);
     if(opts.glow){ ctx.shadowColor=opts.glow; ctx.shadowBlur=10*scale*dpr; }
     if(gun==='gat') HW.setSpin(h.spinPh||0);
@@ -759,6 +792,13 @@ function drawHeroCh(h,t,opts,id){
     else { gunSprite(gun); ell(2,1,4.6,4.4,hand,2.4); } ctx.restore(); }
   ctx.restore();
 }
+// 편전(짧은 활): 조준 방향으로 · 쏜 직후 시위가 당겨졌다 놓여요
+function yeoniBow(h){ ctx.save(); ctx.translate(0,3); const a=h.aim||0, flp=Math.cos(a)<0; ctx.rotate(a); if(flp) ctx.scale(1,-1);
+  const ld=Math.max(0,Math.min(1,h.recoil||0)), sx=9-4*(1-ld); // 쏜 직후(ld=1) 시위가 튕겨 앞으로 · 다시 당겨져요
+  ctx.beginPath(); ctx.moveTo(9,-13); ctx.quadraticCurveTo(24,0,9,13); ctx.lineWidth=5.2; ctx.strokeStyle=INK; ctx.stroke(); ctx.lineWidth=3; ctx.strokeStyle='#e8c88a'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(9,-13); ctx.lineTo(sx,0); ctx.lineTo(9,13); ctx.lineWidth=1.4; ctx.strokeStyle='#fff'; ctx.stroke();
+  if(ld<0.3){ ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(31,0); ctx.lineWidth=2.4; ctx.strokeStyle=INK; ctx.stroke(); ctx.lineWidth=1.2; ctx.strokeStyle='#d8c6a0'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(31,0); ctx.lineTo(27,-2.8); ctx.lineTo(27,2.8); ctx.closePath(); ctx.fillStyle='#8fdcff'; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle=INK; ctx.stroke(); }
+  ell(15,0,4.4,4.2,'#f3d6b6',2.2); ell(sx,0,3.6,3.4,'#f3d6b6',2); ctx.restore(); }
 function LOWCH(){ return !!(save&&save.lowfx); }
 
 /* ---- 초상 (선택 화면용, 캐시) ---- */
@@ -786,4 +826,4 @@ function showChSelect(back){
   $('chGo').onclick=()=>{ sfx.click(); (back||showModes)(); };
   $('chGun').onclick=()=>{ const g=chById(myCh()).gun; save.vs.sel=Object.assign(save.vs.sel||vsDefaults(),{gun:g}); save.vs.gun=g; persist(); sfx.click(); (back||showModes)(); };
 }
-window.__ch={CH_LIST,CH_IDS,CH_MOD,chApply,chOk,chById,myCh,setMyCh,chImg,chRand,showChSelect,rlA,rlB,HC,drawHeroCh,get save(){ return save; }};
+window.__ch={CH_YEONI,CH_LIST,CH_IDS,CH_MOD,chApply,chOk,chById,myCh,setMyCh,chImg,chRand,showChSelect,rlA,rlB,HC,drawHeroCh,get save(){ return save; }};

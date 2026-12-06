@@ -74,7 +74,7 @@ function jGate(k){ return !jOn()||jLv()>=(J_GATE[k]||1); }
 function jChOpen(ci){ return !jOn()||jLv()>=J_CH[ci].lv; }
 function jDmgMul(){ return (SC==='battle'&&jOn()&&save.j)?1+0.02*(jLv()-1):1; }
 function jCtl(){ return (!jOn()||!save.j)?{roll:true,dyn:true}:save.j.ctl; }
-function jHeroCh(){ const c=myCh(); return (!jOn()||(save.j&&save.j.met[c]))?c:'hero'; }
+function jHeroCh(){ if(jYeoni()) return 'yeoni'; const c=myCh(); return (!jOn()||(save.j&&save.j.met[c]))?c:'hero'; }
 function jBldNeed(id){ return {store:J_GATE.build,smith:J_GATE.build,saloon:J_GATE.saloon,museum:J_GATE.museum,sheriff:J_GATE.sheriff}[id]||0; }
 function jPost(i){ const c=J_LIST[i]; const p=stMkPost(c.t,c.name,c.col,c.rid,''); p.jIdx=i; p.jStory=c.story; return p; }
 // 무기 해금 · 대전 → 작은 경험치
@@ -294,9 +294,12 @@ function jHeroPick(){
   for(const q of CH_LIST){ const met=!!save.j.met[q.id];
     h+=met?'<button class="rv chcard'+(cur===q.id?' on':'')+'" data-jh="'+q.id+'"><img src="'+chImg(q.id)+'"><b>'+q.short+'</b><small style="color:#3b2a2a">'+q.role+'</small></button>'
       :'<div class="rv chcard" style="opacity:.55;cursor:default"><img src="'+chImg(q.id)+'" style="filter:brightness(0) opacity(.45)"><b>???</b><small>길에서 만나요</small></div>'; }
-  h+='</div></div><button class="big" id="bClose">닫기</button></div>';
+  { const yu=yeoniUnlocked(); h+=yu?'<button class="rv chcard'+(cur==='yeoni'?' on':'')+'" data-jy="1" id="jhYeoni"><img src="'+chImg('yeoni')+'"><b>연이</b><small style="color:#3b2a2a">편전 · 포승줄</small><small class="era" style="background:'+HC.ERA.joseon.c+'">조선</small></button>'
+      :'<div class="rv chcard" id="jhYeoniLock" style="opacity:.62;cursor:default"><img src="'+chImg('yeoni')+'" style="filter:brightness(0) opacity(.5)"><b>???</b><small style="font-weight:900;color:#7a4a2a;font-size:11px">구미호를 잡으면 해금</small></div>'; }
+  h+='</div>'+(cur==='yeoni'?'<p class="mini" id="jhYeoniInfo" style="text-align:center;margin:4px 0 0"><b>연이</b> · 편전 자동 사격(빠르고 좁게) · 회피 걸음 · 포승줄(묶으면 그 적에게 +20% 피해)</p>':'')+'</div><button class="big" id="bClose">닫기</button></div>';
   showOv(h,'center');
-  ov.querySelectorAll('[data-jh]').forEach(el=>el.onclick=()=>{ setMyCh(el.dataset.jh); sfx.click(); jHeroPick(); });
+  ov.querySelectorAll('[data-jh]').forEach(el=>el.onclick=()=>{ setMyCh(el.dataset.jh); yeoniSet(false); sfx.click(); jHeroPick(); });
+  ov.querySelectorAll('[data-jy]').forEach(el=>el.onclick=()=>{ yeoniSet(true); sfx.click(); jHeroPick(); });
   $('bClose').onclick=()=>{ sfx.click(); hideOv(); jPanel(); };
 }
 function jLockOv(msg){ showOv('<div class="card paper" style="max-width:460px"><img src="'+iconFor('lock')+'" style="width:56px"><h2 style="margin:4px 0">'+msg+'</h2><p class="mini">지금 Lv'+jLv()+' · 수배범을 잡으면 레벨이 올라요</p><button class="big" id="bClose">닫기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); hideOv(); if(SC==='title') showModes(); }; }

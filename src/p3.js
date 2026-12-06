@@ -143,6 +143,7 @@ function gunStats(){
     pellets:g.pellets, spread:g.spread, range:g.range*(high?1+0.25*(c.wind||0):1), spd:g.spd, spid:_hsp};
   if(_hsp&&(SPG[_hsp].alien||SPG[_hsp].era)){ const S=SPG[_hsp], g=S.g; s.dmg=g.dmg*0.55*(1+0.2*(c.dmg||0))*zb*hb; s.mag=Math.max(1,Math.min(g.mag,B.hero.sp.ammo)); s.rate=g.rate*(1+0.15*(c.rate||0)); s.reload=g.reload*Math.pow(0.75,c.fast||0); s.pellets=g.pellets; s.spread=g.spread; s.range=g.range*(high?1+0.25*(c.wind||0):1); s.spd=g.spd; s.crit=0; s.pierce=0; }
   else if(_hsp){ const S=SPG[_hsp], g2=GUNS[S.look]; s.dmg=g2.dmg*S.dm*(1+0.2*(c.dmg||0))*zb*hb; s.mag=Math.max(1,Math.min(Math.max(2,Math.round(g2.mag*S.mg)),B.hero.sp.ammo)); s.rate=g2.rate*S.rm*(1+0.15*(c.rate||0)); s.reload=g2.reload*S.rl*Math.pow(0.75,c.fast||0); s.pellets=g2.pellets+(S.pel||0); s.spread=g2.spread; s.range=g2.range*S.rng*(high?1+0.25*(c.wind||0):1); s.spd=g2.spd; s.crit=Math.max(s.crit,0.1); s.pierce=Math.max(s.pierce,g2.pierce); }
+  if(jYeoni()){ s.rate*=1.25; s.dmg*=0.84; s.spread*=0.55; s.yn=1; }
   if(B){ _gsT=B.t; _gs=s; } return s;
 }
 

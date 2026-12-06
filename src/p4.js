@@ -111,8 +111,8 @@ function doDyn(tx,ty){
   if(tx==null){ tx=h.x+Math.cos(h.aim)*170; ty=h.y+Math.sin(h.aim)*170; }
   const d=Math.hypot(tx-h.x,ty-h.y); if(d>DYN_MAX){ tx=h.x+(tx-h.x)/d*DYN_MAX; ty=h.y+(ty-h.y)/d*DYN_MAX; }
   tx=clamp(tx,10,W-10); ty=clamp(ty,TOP,H-10); h.rev=Math.max(h.rev,1.0);
-  B.dyn.push({x0:h.x,y0:h.y-8,tx,ty,t:0,dur:0.6,fuse:0.8,x:h.x,y:h.y,z:0,big:true}); h.dynCd=dynCd(); sfx.click(); sfx.throw();
-  if(cardCount('cluster')) for(let i=0;i<3;i++){ const a=i*2.094+rand(-0.3,0.3); B.dyn.push({x0:h.x,y0:h.y-8,tx:tx+Math.cos(a)*55,ty:ty+Math.sin(a)*45,t:0,dur:0.7,fuse:0.95+i*0.08,x:h.x,y:h.y,z:0,big:false}); }
+  const rope=jYeoni(); B.dyn.push({x0:h.x,y0:h.y-8,tx,ty,t:0,dur:0.6,fuse:rope?0.62:0.8,x:h.x,y:h.y,z:0,big:true,rope}); h.dynCd=dynCd()*(rope?0.65:1); sfx.click(); sfx.throw();
+  if(!rope&&cardCount('cluster')) for(let i=0;i<3;i++){ const a=i*2.094+rand(-0.3,0.3); B.dyn.push({x0:h.x,y0:h.y-8,tx:tx+Math.cos(a)*55,ty:ty+Math.sin(a)*45,t:0,dur:0.7,fuse:0.95+i*0.08,x:h.x,y:h.y,z:0,big:false}); }
 }
 // 아군 폭발
 function explode(x,y,r,dmg,src,depth){
@@ -132,6 +132,7 @@ function hexplode(x,y,r){
 function damageEnemy(e,d,crit,src,b){
   if(e.dead) return;
   if(e.type==='armadillo'&&e.dashV>0) d*=0.35;
+  if(e.snU>B.t) d*=YN_AMP;
   e.hp-=d; e.flash=e.boss?0.045:0.09; e.bump=1;
   const big=crit||d>=40;
   text(e.x+rand(-8,8),e.y-e.r-8,Math.round(d)+(crit?'!':''),crit?'#ffcf1f':(src==='dep'?'#bfe4ff':'#fff'),crit?20:(big?16:13),crit?0.75:0.55);
@@ -313,7 +314,7 @@ function step(dt){
   if(B.deputy) stepDeputy(B.deputy,dt);
   // 다이너마이트
   for(let i=B.dyn.length-1;i>=0;i--){ const d=B.dyn[i]; d.t+=dt; const p=Math.min(1,d.t/d.dur); d.x=d.x0+(d.tx-d.x0)*p; d.y=d.y0+(d.ty-d.y0)*p; d.z=Math.sin(p*Math.PI)*50; d.rot=(d.rot||0)+dt*12*(p<1?1:0);
-    if(d.t>=d.fuse){ B.dyn.splice(i,1); explode(d.tx,d.ty,d.big?66:40,d.big?dynDmg():dynDmg()*0.4,'dyn',0); } else if(Math.random()<dt*16) addP({k:'dot',x:d.x,y:d.y-d.z-8,vx:rand(-10,10),vy:-20,life:0.25,max:0.25,c:'#ffd23f',s:3,rot:0,vr:0,g:0}); }
+    if(d.t>=d.fuse){ B.dyn.splice(i,1); if(d.rope) yeoniBSnare(d.tx,d.ty); else explode(d.tx,d.ty,d.big?66:40,d.big?dynDmg():dynDmg()*0.4,'dyn',0); } else if(Math.random()<dt*16) addP({k:'dot',x:d.x,y:d.y-d.z-8,vx:rand(-10,10),vy:-20,life:0.25,max:0.25,c:'#ffd23f',s:3,rot:0,vr:0,g:0}); }
   for(let i=B.chain.length-1;i>=0;i--){ const c=B.chain[i]; c.t-=dt; if(c.t<=0){ B.chain.splice(i,1); if(c.star){ starBurst(c.x,c.y,c.dmg); } else explode(c.x,c.y,46,dynDmg()*0.5,'chain',c.depth); } }
   // 불길 (조명탄)
   for(let i=B.fires.length-1;i>=0;i--){ const f=B.fires[i]; f.t-=dt; f.tick-=dt; if(Math.random()<dt*14) addP({k:'flame',x:f.x+rand(-f.r*0.7,f.r*0.7),y:f.y+rand(-f.r*0.4,f.r*0.4),vx:0,vy:rand(-40,-20),life:0.4,max:0.4,c:pick(['#ffb347','#ffe34c','#ff9ad0']),s:rand(4,7),rot:0,vr:0,g:0});

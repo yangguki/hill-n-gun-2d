@@ -142,6 +142,7 @@ function fireGun(){
   if(id&&isAlien(id)){ const st=gunStats(), base=magnetAngle(h,h.aim,st); alienFire(h,base,id,false); h.sp.ammo--; if(h.sp.ammo<=0) revertSp(h,'탄약 소진! 기본 총으로'); return; }
   const n0=B.bullets.length, st=gunStats(); fireGun1();
   tagBullets(B.bullets,n0,vk,RS[wrk(vk)]||1);
+  if(jYeoni()) for(let i=n0;i<B.bullets.length;i++) B.bullets[i].yn=1;
   const b=B.bullets[n0]; if(vk==='gat'){ h.spin=Math.min(1,(h.spin||0)+0.1); h.fireT=1/(st.rate*(0.4+0.6*h.spin)); }
   if(b) muzzleFx(vk,b.px,b.py,Math.atan2(b.vy,b.vx),0); else muzzleFx(vk,h.x+Math.cos(h.aim)*26,h.y-6+Math.sin(h.aim)*26,h.aim,0);
 }
@@ -159,6 +160,7 @@ function drawBulletsFx(L,vs){
   ctx.lineCap='round';
   for(const b of L){
     if(b.hide) continue;
+    if(b.yn&&!vs){ yeoniDrawArrow(b.x,b.y,b.vx,b.vy); continue; }
     if(!b.vk){ const tl=b.flare?0.05:0.035; ctx.strokeStyle=(vs&&b.own===1)?'rgba(255,140,90,.6)':(b.crit?'rgba(255,200,40,.55)':(b.flare?'rgba(255,150,80,.55)':(b.dep?'rgba(150,200,255,.5)':'rgba(255,245,170,.5)'))); ctx.lineWidth=b.r*1.4; ctx.beginPath(); ctx.moveTo(b.x-b.vx*tl,b.y-b.vy*tl); ctx.lineTo(b.x,b.y); ctx.stroke();
       ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.28); outlineFill((vs&&b.own===1)?'#ffb089':(b.crit?'#ffcf1f':(b.flare?'#ff9a5c':(b.dep?'#bfe4ff':'#fff7b0'))),2); continue; }
     if(b.vk==='bow'){ const a=Math.atan2(b.vy,b.vx); if(vs&&b.own===1){ ctx.save(); ctx.globalAlpha=0.9; ctx.strokeStyle='#ff7a4a'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(b.x,b.y,9,0,6.28); ctx.stroke(); ctx.restore(); } HE.drawProj(ctx,'arrow',b.x,b.y,a,{len:22+(b.q||0)*10}); continue; }

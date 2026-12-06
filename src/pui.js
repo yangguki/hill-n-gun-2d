@@ -29,6 +29,9 @@ function uiRevolver(s){ ctx.save(); ctx.scale(s,s);
 function uiIcon(id,r,t){ const s=r/32; ctx.save(); ctx.scale(s,s);
   if(id==='roll'){ ctx.translate(0,-3); ctx.beginPath(); ctx.arc(0,0,11,0.35,5.3); ctx.lineCap='round'; ctx.lineWidth=7; ctx.strokeStyle=INK; ctx.stroke(); ctx.lineWidth=3.6; ctx.strokeStyle='#5fb3cc'; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(6,-15); ctx.lineTo(15,-6); ctx.lineTo(4,-4); ctx.closePath(); outlineFill('#5fb3cc',2.2); }
+  else if(id==='rope'){ ctx.translate(0,-3); ctx.lineCap='round'; for(const [rx,ry,c] of [[13,11,'#9a7a4a'],[10,8,'#d9c6a0']]){ ctx.beginPath(); ctx.ellipse(0,2,rx,ry,0,0,6.28); ctx.lineWidth=c==='#9a7a4a'?7:4; ctx.strokeStyle=c==='#9a7a4a'?INK:c; ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(0,2,13,11,0,0,6.28); ctx.lineWidth=3.4; ctx.strokeStyle='#9a7a4a'; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(10,-6); ctx.quadraticCurveTo(20,-16,12,-22); ctx.lineWidth=5.4; ctx.strokeStyle=INK; ctx.stroke(); ctx.lineWidth=3; ctx.strokeStyle='#d9c6a0'; ctx.stroke(); ell(0,2,4.4,4.4,'#8fdcff',2.2); }
   else if(id==='dyn'){ ctx.translate(-1,-2); ctx.rotate(0.62); rr(-7,-15,14,28,4); outlineFill('#f2803e',2.6); ctx.fillStyle='rgba(255,236,200,.85)'; ctx.fillRect(-7,-7,14,3); ctx.fillRect(-7,5,14,3); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(-4,-13,3,24);
     ctx.beginPath(); ctx.moveTo(0,-15); ctx.quadraticCurveTo(2,-21,7,-22); ctx.lineWidth=2.4; ctx.strokeStyle=INK; ctx.stroke(); starPath(8,-23,5.5,(t||0)*3); outlineFill('#ffe34c',1.5); }
   else if(id==='gun'||id==='rl'){ ctx.translate(-2,id==='rl'?-7:-1); uiRevolver(1); }
@@ -38,7 +41,7 @@ function uiIcon(id,r,t){ const s=r/32; ctx.save(); ctx.scale(s,s);
 function uiBtn(b,st){ ctx.save(); ctx.translate(b.x,b.y); if(st.pop&&st.pop!==1) ctx.scale(st.pop,st.pop); ctx.globalAlpha=st.alpha==null?1:st.alpha;
   uiBtnBase(b.r,st.down,b.col2); ctx.translate(0,st.down?2:0);
   if(st.cd>0){ ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,b.r-2,-1.57,-1.57+6.28*clamp(st.cd,0,1)); ctx.closePath(); ctx.fillStyle='rgba(59,42,42,.42)'; ctx.fill(); }
-  const lab=b.r>=26; uiIcon(b.id,b.r*(lab?0.86:1),gT); if(st.extra) st.extra();
+  const lab=b.r>=26; uiIcon((b.id==='dyn'&&jYeoni())?'rope':b.id,b.r*(lab?0.86:1),gT); if(st.extra) st.extra();
   if(lab&&b.txt) T(b.txt,0,b.r*0.6,b.r>36?11.5:10,INK,'center',0);
   ctx.restore(); if(!st.touch&&b.key) T(b.key,b.x,b.y+b.r+11,10,'#fff7d0','center',3); }
 // 스토리 3버튼 옆 '총 바꾸기' 버튼: 퀵 슬롯 총이 2개 이상일 때만 (퀵 슬롯 아이콘과 같은 동작)
