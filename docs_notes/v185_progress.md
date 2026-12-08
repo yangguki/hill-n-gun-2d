@@ -19,7 +19,7 @@
 - Kit (wild + battle engines; boss/TB = look only): 편전 (rate x1.25, dmg x0.84, spread x0.55, arrow shots), 회피 걸음 (shorter/faster roll), 포승줄 (replaces bomb: roots small foes 2.6s, slows bosses, +20% dmg on snared).
 - Unlock: save.w.jo.comp. UI: jHeroPick card (locked silhouette + "구미호를 잡으면 해금"), title shortcut 「연이 시험」.
 ## v18-6 milestones
-- 22:55 code written: HC.DRAW.yeoni + yeoniBow (pch.js), src/pyn.js (kit, snare, arrows, dev start), hooks in pj/pc/p2/p3/p4/p6/pw/pwild/p7; cache hng-v18-7; BUILD_OK. NEXT: test/yeoni186.js, shots, suites, zips
+- 22:55 code written: HC.DRAW.yeoni + yeoniBow (pch.js), src/pyn.js (kit, snare, arrows, dev start), hooks in pj/pc/p2/p3/p4/p6/pw/pwild/p7; cache hng-v18-8; BUILD_OK. NEXT: test/yeoni186.js, shots, suites, zips
 - 23:05 test/yeoni186.js 48 pass (phone+desktop); shots in shots/yeoni186/ 01-08. NEXT: run joseon_gate/chars/versus + full suite (bg /tmp/v186r), docs, zips
 - 23:40 full suite run1: all exit 0 except joseon_gate (build.sh regex, fixed), pwa (label, fixed), versus_net(flaky). Text updated for 연이 playable; rerunning solo set /tmp/v186r/solo.txt
 
@@ -30,6 +30,7 @@
 ## done 23:40 KST (Asia/Seoul)
 - Solo reruns all exit 0: joseon_gate 199/0, yeoni186 48/0, pwa 18/0, onboarding, restyle, chars 31/0, versus 94/94, versus_net 138/138
 - First full suite (except the 3 label/regex fails that were fixed, plus versus_net flake): wilderness/alien/journey/t3/net all exit 0 already
-- Zips: /workspace/hill-n-gun-v18-6.zip (131121 KB, 16 yeoni shots + all shots) and -slim.zip (1488 KB, no shots). sw.js hng-v18-7, pyn.js, yeoni186.js inside. Forbidden-word scan clean.
+- Zips: /workspace/hill-n-gun-v18-6.zip (131121 KB, 16 yeoni shots + all shots) and -slim.zip (1488 KB, no shots). sw.js hng-v18-8, pyn.js, yeoni186.js inside. Forbidden-word scan clean.
 - Nothing pushed or copied to Mac.
 - 23:55 v18-7: root cause confirmed (jHeroPick resets bClose, paused stuck). Fixed jHeroPick(back). yeoni186 66/0. Running joseon/chars/versus/pwa. Shots yeoni187. Next: zips.
+- 00:00 tests all pass: yeoni186 66/0, joseon 199/0, chars 31/0, versus 94/94, pwa 18/0. Zips hill-n-gun-v18-7.zip and -slim.zip. No push.
