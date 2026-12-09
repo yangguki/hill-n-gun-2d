@@ -101,7 +101,7 @@ function ok(n,c,x){ R.push([n,!!c]); console.log((c?'PASS ':'FAIL ')+n+(x!==unde
     for(const n of names){ const c=await caches.open(n); for(const r of await c.keys()) urls.push(new URL(r.url).pathname); }
     return {names,urls:urls.sort()};
   });
-  ok('버전 캐시 이름 hng-v18-12', (cached.names||[]).includes('hng-v18-12'),cached.names);
+  ok('버전 캐시 이름 hng-v18-13', (cached.names||[]).includes('hng-v18-13'),cached.names);
   ok('셸에 index.html · manifest · 아이콘', (cached.urls||[]).some(u=>u.endsWith('/index.html')||u.endsWith('/'))&&(cached.urls||[]).some(u=>u.endsWith('manifest.webmanifest')),cached.urls);
 
   // 3) 오프라인에서도 로드 + 싱글플레이 시작

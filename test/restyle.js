@@ -74,7 +74,7 @@ async function run(vp,suf){
   await run({width:1280,height:720,deviceScaleFactor:1,isMobile:false,hasTouch:false},'_desktop');
   const src=fs.readFileSync('/workspace/healngun-western-demo/v17/index.html','utf8'), sw=fs.readFileSync('/workspace/healngun-western-demo/v17/sw.js','utf8');
   ok(/NET_V=13\b/.test(src)&&/TM_V=17\b/.test(src),'네트워크 버전 그대로 (NET_V 13 · TM_V 17)');
-  ok(/CACHE='hng-v18-12'/.test(sw),'캐시 hng-v18-12');
+  ok(/CACHE='hng-v18-13'/.test(sw),'캐시 hng-v18-13');
   ok(!new RegExp('\uCE74\uBC1C|\uC624\uBC1C').test(src),'금지 단어 없음');
   console.log('SHOTS',SH); console.log('RESULT restyle: '+pass+' pass, '+fail+' fail'); process.exit(fail?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -223,7 +223,7 @@ function joDrawGatePoi(p,t){ const st=joGateInfo(), x=p.x, y=p.y, mode=st.open?'
   if(st.open) wPlate(x,y-90,'들어가 볼까요?','#d8f5c0');
   else { wPlate(x,y-90,'잠김 · 단서 '+st.clueN+'/3 · Lv'+st.lv+'/'+st.needLv,'#ffd0a0'); } }
 function joDrawBackPoi(p,t){ joDrawFrame(p.x,p.y+8,1.15,t,'back'); wPlate(p.x,p.y-112,'황야로 돌아가는 문'); }
-function joMapName(map,x,y){ return (map==='rdd'||map==='rdf')?RD_NAME[map][0]+' · 사거리':map==='town'?'먼지마을 · '+TOWN_AREA[townAreaAt(x,y)]:map==='star'?'별나라':(map==='jo'?JO_RN[joRegAt(x,y)]:W_RN[wRegAt(map,x,y)]); }
+function joMapName(map,x,y){ return map==='a1w'?'뜨거운 황야 · '+AW_ZN[awZone(x,y)][0]:(map==='rdd'||map==='rdf')?RD_NAME[map][0]+' · 사거리':map==='town'?'먼지마을 · '+TOWN_AREA[townAreaAt(x,y)]:map==='star'?'별나라':(map==='jo'?JO_RN[joRegAt(x,y)]:W_RN[wRegAt(map,x,y)]); }
 function joMiniDeco(mw,mh){ const M=WMAPS.jo, sx=mw/M.w, sy=mh/M.h; ctx.lineCap='round'; ctx.lineJoin='round';
   for(const pts of JO_ROADS){ ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0]*sx,p[1]*sy):ctx.moveTo(p[0]*sx,p[1]*sy)); ctx.lineWidth=2.4; ctx.strokeStyle='#efe2ba'; ctx.stroke(); }
   ctx.beginPath(); ctx.ellipse(JO_TOWN.x*sx,JO_TOWN.y*sy,JO_TOWN.r*sx,JO_TOWN.r*0.86*sy,0,0,6.28); ctx.fillStyle='rgba(240,230,200,.8)'; ctx.fill();

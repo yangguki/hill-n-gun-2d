@@ -4,13 +4,13 @@
    그림은 전부 코드로 그려요 (지도풍 샘플 느낌 · 얇은 진갈색 선). */
 WMAPS.rdd={w:1800,h:1200,name:'뜨거운 황야 길'}; WMAPS.rdf={w:1800,h:1200,name:'깊은 숲길'};
 const RD_C={x:900,y:600}, RD_HW=72, RD_CAP=24, RD_WAVES=[10,13,16], RD_SPI=0.42;
-const RD_NAME={rdd:['뜨거운 황야 길','사거리 교차로'],rdf:['깊은 숲길','사거리 교차로']};
+const RD_NAME={rdd:['뜨거운 황야 길','사거리 교차로'],rdf:['깊은 숲길','사거리 교차로'],a1w:['뜨거운 황야','1막 첫 사건']};
 const RD_SIGN={rdd:[['먼지마을',-1,0],['붉은 협곡',1,0],['깊은 숲',0,-1]],rdf:[['먼지마을',-1,0],['붉은 협곡',1,0],['선인장 동굴',0,1]]};
 // 무리 종류: 돌진 · 원거리 · 폭발 · 분열 · 소환 (+ 기본 · 꼬마)
 const RD_KIND={gob:{hp:16,spd:92,r:12},imp:{hp:7,spd:112,r:9},brute:{hp:64,spd:52,r:20},gun:{hp:22,spd:66,r:12},boom:{hp:12,spd:104,r:12},slime:{hp:30,spd:58,r:16},sham:{hp:34,spd:48,r:13}};
 const RD_MIX={rdd:{gob:30,brute:12,gun:20,boom:15,slime:13,sham:10},rdf:{gob:28,brute:12,gun:20,boom:15,slime:13,sham:12}};
 const RD_LOOK={rdd:{gob:'고블린',brute:'뿔 마물',gun:'무법자',boom:'선인장 폭탄벌레',slime:'모래 젤리',sham:'고블린 주술사',imp:'꼬마 고블린'},rdf:{gob:'숲 고블린',brute:'그루터기 거인',gun:'포자 버섯',boom:'펑 버섯',slime:'이끼 젤리',sham:'도깨비불 부름이',imp:'꼬마 도깨비불'}};
-function rdOn(){ return !!(WD&&(WD.map==='rdd'||WD.map==='rdf')); }
+function rdOn(){ return !!(WD&&(WD.map==='rdd'||WD.map==='rdf'||WD.map==='a1w')); }
 function rdBiome(i){ return (i|0)%2?'rdf':'rdd'; }
 function rdWant(){ return jOn()&&!window.__noRoad&&SC==='wild'&&WD&&WD.map==='wild'; }
 /* ---- 빛줄기 자동 총: 한 번에 한 발 · 레벨이 오를수록 빨라져요 ---- */
@@ -97,7 +97,7 @@ function rdDrawObs(o,t){ const x=o.x, y=o.y, s=o.s||1; ctx.save(); ctx.translate
 function rrr(x,y,w,h,r){ r=Math.min(r||0,Math.abs(w)/2,Math.abs(h)/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 const RD_DECO={};
 const RDD_R={cclus:30,sags:12,pcac:16,barrelc:10,rpile:20,mesa:48,dmound:26,dbush:13,wheel:20,fence:34,barrels:20,post:12};
-function rdDeco(map){ if(RD_DECO[map]) return RD_DECO[map]; for(const k in RD_DECO) delete RD_DECO[k]; if(map!=='rdd') return (RD_DECO[map]={L:[],G:{}});
+function rdDeco(map){ if(map==='a1w') return awDeco(); if(RD_DECO[map]) return RD_DECO[map]; for(const k in RD_DECO) delete RD_DECO[k]; if(map!=='rdd') return (RD_DECO[map]={L:[],G:{}});
   const M=WMAPS[map], rnd=seeded(18111), L=[], occ=[];
   const add=(x,y,k,o)=>{ const r=RDD_R[k]; if(rdRoad(x,y,r*0.75+12)) return false; if(x<r*0.6||y<10||x>M.w-r*0.6) return false;
     for(const q of occ){ if(Math.hypot(q.x-x,(q.y-y)*1.25)<(q.r+r)*0.56) return false; }

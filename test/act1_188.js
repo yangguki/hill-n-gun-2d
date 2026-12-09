@@ -19,7 +19,7 @@ async function run(vp,suf){
     ok(!BAN.some(w=>src.includes(w)),'금지어 없음 (index.html)');
     ok(!/#e8573f|#ff3b30|#d22|#c00|crimson|blood/i.test(a1),'1막 그림에 빨간색 · 피 없음');
     ok(/ptown\.js pact1\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 pact1.js');
-    ok(fs.readFileSync(ROOT+'sw.js','utf8').includes("hng-v18-12"),'캐시 이름 hng-v18-12');
+    ok(fs.readFileSync(ROOT+'sw.js','utf8').includes("hng-v18-13"),'캐시 이름 hng-v18-13');
   }
   // ---- 새 세이브 → 1막 바로 시작 (전단 카드 없음)
   r=await pg.evaluate(()=>{ __cg.showModes(); document.getElementById('mCamp').click(); return {sc:__st.SC,a1:JSON.parse(JSON.stringify(__w.a1)),ov:ovShow(),map:__w.WD&&__w.WD.map,onb:__j.save.j.onb,started:__j.save.j.started,ctl:__j.save.j.ctl}; });

@@ -20,7 +20,7 @@ async function run(vp,suf){
     ok(!BAN.some(w=>src.includes(w)||tw.includes(w)),'금지어 없음 (index.html · ptown.js)');
     ok(!/#e8573f|#ff3b30|#d22|#c00|crimson|blood|kenney/i.test(tw),'마을 그림에 빨간색 · 피 · 외부 에셋 없음');
     ok(/ptown\.js pact1\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 ptown.js');
-    ok(/CACHE='hng-v18-12'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-12');
+    ok(/CACHE='hng-v18-13'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-13');
   }
   await pg.evaluate(()=>localStorage.clear()); await boot();
   // ---- 새 세이브 → 먼지마을

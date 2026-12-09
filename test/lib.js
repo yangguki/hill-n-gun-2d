@@ -11,6 +11,8 @@ exports.launch=async(opts={})=>{
   if(opts.jMap) await pg.evaluateOnNewDocument(()=>{ window.__jMap=true; });
   if(!opts.act1) await pg.evaluateOnNewDocument(()=>{ window.__noAct1=true; });
   if(!opts.road) await pg.evaluateOnNewDocument(()=>{ window.__noRoad=true; });
+  // v18-13: 1막 새 황야(a1w)는 opts.a1w=true 일 때만 · 예전 테스트는 예전 황야 · 좁은 아레나 그대로
+  if(!opts.a1w) await pg.evaluateOnNewDocument(()=>{ window.__noA1W=true; });
   await pg.goto('file:///workspace/healngun-western-demo/v17/index.html'); await new Promise(r=>setTimeout(r,opts.wait||900));
   return {br,pg,errs,W:ms=>new Promise(r=>setTimeout(r,ms))};
 };

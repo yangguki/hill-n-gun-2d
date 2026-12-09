@@ -82,7 +82,7 @@ function ctBtns(){
     if(c.roll) L.push({id:'roll',x:W-88,y:H-84,r:42,key:'Space',txt:'구르기',col:'#bfe4ff'});
     const tw=SC==='wild'&&WD&&WD.map==='town'; // v18-10 먼지마을: 폭탄 대신 의뢰 · 가까운 NPC가 있으면 대화
     if(c.dyn&&!tw) L.push({id:'dyn',x:W-196,y:H-56,r:33,key:'Q',txt:jYeoni()?'포승줄':'폭탄',col:jYeoni()?'#ead9b0':'#ffc9a0'});
-    if(tw){ L.push({id:'quest',x:W-196,y:H-56,r:33,key:'Q',txt:'의뢰',col:'#ffe9a8'}); if(townNear()>=0) L.push({id:'talk',x:W-88,y:H-164,r:34,key:'E',txt:'대화',col:'#fff4dc'}); }
+    if(tw){ L.push({id:'quest',x:W-110,y:H-88,r:48,key:'Q',txt:'의뢰',col:'#ffe34c'}); if(townNear()>=0) L.push({id:'talk',x:W-210,y:H-168,r:36,key:'E',txt:'대화',col:'#fff4dc'}); if(a1On()&&a1S().st===3) L.push({id:'roll',x:W-210,y:H-70,r:36,key:'Space',txt:'구르기',col:'#bfe4ff'}); }
     return L; }
   return [
   {id:'roll',x:W-200,y:H-56,r:29,key:'Space',txt:'구르기',col:'#bfe4ff'},
