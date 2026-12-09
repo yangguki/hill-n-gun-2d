@@ -286,7 +286,7 @@ function joCaseTarget(){ const w=save.w, jo=w.jo, nx=JO_CLUE.findIndex((c,i)=>!j
   if(nx>=0&&!joGateInfo().catchOk) return {x:JO_CLUE[nx].x,y:JO_CLUE[nx].y,n:'사건 단서 '+(joClueN()+1)+'/3'};
   if(!jo.entered&&joGateInfo().seen){ const p=joGateXY(); return {x:p.x,y:p.y,n:'낡은 문틀 · 조선'}; } return null; }
 function joCasePauseLine(){ const w=save.w; if(!w||!w.jo||!w.jo.wit||w.jo.boss) return ''; return '<p class="mini" style="text-align:center;margin:2px 0">📒 사건 「붉은 협곡 금고 털이」 · 단서 '+joClueN()+'/3'+(joGateInfo().open?' · 문틀이 열려요':'')+'</p>'; }
-function joCaseChip(t){ const w=save.w; if(!joCaseActive()) return; const D=WD; if(D.tr) return;
+function joCaseChip(t){ const w=save.w; if(typeof a2Want==='function'&&a2Want()) return; if(!joCaseActive()) return; const D=WD; if(D.tr) return;
   const n=joClueN(), jo=D.map==='jo', txt=jo?'사건 수첩 · 범인 구미호를 찾아요':(n<3?'사건 수첩 · 단서 '+n+'/3':(joGateInfo().open?'사건 수첩 · 낡은 문틀로 가요':'사건 수첩 · Lv'+JO_NEED_LV+'이 되면 문틀이 열려요'));
   const wd=Math.min(W-420,jo?236:(n<3?150:236)); ctx.save(); const x=W/2-wd/2, y=4; rr(x,y,wd,22,11); ctx.fillStyle='rgba(255,247,222,.94)'; ctx.fill(); ctx.lineWidth=2.2; ctx.strokeStyle=INK; ctx.stroke();
   if(!jo) for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(x+14+i*13,y+11,4.4,0,6.28); ctx.fillStyle=w.jo.clue[i]?'#8fdcff':'rgba(120,100,70,.25)'; ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); }

@@ -4,13 +4,13 @@
    그림은 전부 코드로 그려요 (지도풍 샘플 느낌 · 얇은 진갈색 선). */
 WMAPS.rdd={w:1800,h:1200,name:'뜨거운 황야 길'}; WMAPS.rdf={w:1800,h:1200,name:'깊은 숲길'};
 const RD_C={x:900,y:600}, RD_HW=72, RD_CAP=24, RD_WAVES=[10,13,16], RD_SPI=0.42;
-const RD_NAME={rdd:['뜨거운 황야 길','사거리 교차로'],rdf:['깊은 숲길','사거리 교차로'],a1w:['뜨거운 황야','1막 첫 사건']};
+const RD_NAME={rdd:['뜨거운 황야 길','사거리 교차로'],rdf:['깊은 숲길','사거리 교차로'],a1w:['뜨거운 황야','1막 첫 사건'],a2w:['붉은 협곡','2막 금고 털이']};
 const RD_SIGN={rdd:[['먼지마을',-1,0],['붉은 협곡',1,0],['깊은 숲',0,-1]],rdf:[['먼지마을',-1,0],['붉은 협곡',1,0],['선인장 동굴',0,1]]};
 // 무리 종류: 돌진 · 원거리 · 폭발 · 분열 · 소환 (+ 기본 · 꼬마)
 const RD_KIND={gob:{hp:16,spd:92,r:12},imp:{hp:7,spd:112,r:9},brute:{hp:64,spd:52,r:20},gun:{hp:22,spd:66,r:12},boom:{hp:12,spd:104,r:12},slime:{hp:30,spd:58,r:16},sham:{hp:34,spd:48,r:13}};
 const RD_MIX={rdd:{gob:30,brute:12,gun:20,boom:15,slime:13,sham:10},rdf:{gob:28,brute:12,gun:20,boom:15,slime:13,sham:12}};
 const RD_LOOK={rdd:{gob:'고블린',brute:'뿔 마물',gun:'무법자',boom:'선인장 폭탄벌레',slime:'모래 젤리',sham:'고블린 주술사',imp:'꼬마 고블린'},rdf:{gob:'숲 고블린',brute:'그루터기 거인',gun:'포자 버섯',boom:'펑 버섯',slime:'이끼 젤리',sham:'도깨비불 부름이',imp:'꼬마 도깨비불'}};
-function rdOn(){ return !!(WD&&(WD.map==='rdd'||WD.map==='rdf'||WD.map==='a1w')); }
+function rdOn(){ return !!(WD&&(WD.map==='rdd'||WD.map==='rdf'||awMap(WD.map))); }
 function rdBiome(i){ return (i|0)%2?'rdf':'rdd'; }
 function rdWant(){ return jOn()&&!window.__noRoad&&SC==='wild'&&WD&&WD.map==='wild'; }
 /* ---- 빛줄기 자동 총: 한 번에 한 발 · 레벨이 오를수록 빨라져요 ---- */
@@ -76,7 +76,7 @@ function rdGround(map){ if(RD_GROUND[map]) return RD_GROUND[map]; for(const k in
 function rdDrawFloor(t,x0,x1,y0,y1){ const map=WD.map, c=rdGround(map), S=1.25, M=WMAPS[map]; const sx=Math.max(0,x0), sy=Math.max(0,y0), ex=Math.min(M.w,x1), ey=Math.min(M.h,y1); if(ex<=sx||ey<=sy) return;
   ctx.drawImage(c,sx*S,sy*S,(ex-sx)*S,(ey-sy)*S,sx,sy,ex-sx,ey-sy); }
 /* ---- 소품 ---- */
-function rdDrawObs(o,t){ const x=o.x, y=o.y, s=o.s||1; ctx.save(); ctx.translate(x,y);
+function rdDrawObs(o,t){ if(o.dr) return o.dr(o,t); const x=o.x, y=o.y, s=o.s||1; ctx.save(); ctx.translate(x,y);
   if(o.k==='sign'){ softShadow(ctx,0,2,16,5,0.3); rr(-4,-104,8,106,3); twFill('#8a5a38'); const S=RD_SIGN[o.b];
     S.forEach((q,i)=>{ const yy=-96+i*28, dir=q[1]||1, w=96; ctx.save(); ctx.translate(0,yy); if(q[2]){ ctx.rotate(q[2]<0?-0.25:0.25); } ctx.beginPath(); if(dir>0){ ctx.moveTo(-6,-10); ctx.lineTo(w-14,-10); ctx.lineTo(w,0); ctx.lineTo(w-14,10); ctx.lineTo(-6,10); } else { ctx.moveTo(6,-10); ctx.lineTo(-w+14,-10); ctx.lineTo(-w,0); ctx.lineTo(-w+14,10); ctx.lineTo(6,10); } ctx.closePath(); twFill(i%2?'#d8a868':'#e8bd7c',1.8); T(q[0],dir>0?w/2-6:-w/2+6,0.5,10.5,TW_INK,'center',0); ctx.restore(); });
     ctx.restore(); return; }
@@ -97,7 +97,7 @@ function rdDrawObs(o,t){ const x=o.x, y=o.y, s=o.s||1; ctx.save(); ctx.translate
 function rrr(x,y,w,h,r){ r=Math.min(r||0,Math.abs(w)/2,Math.abs(h)/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 const RD_DECO={};
 const RDD_R={cclus:30,sags:12,pcac:16,barrelc:10,rpile:20,mesa:48,dmound:26,dbush:13,wheel:20,fence:34,barrels:20,post:12};
-function rdDeco(map){ if(map==='a1w') return awDeco(); if(RD_DECO[map]) return RD_DECO[map]; for(const k in RD_DECO) delete RD_DECO[k]; if(map!=='rdd') return (RD_DECO[map]={L:[],G:{}});
+function rdDeco(map){ if(awMap(map)) return awDeco(map); if(RD_DECO[map]) return RD_DECO[map]; for(const k in RD_DECO) delete RD_DECO[k]; if(map!=='rdd') return (RD_DECO[map]={L:[],G:{}});
   const M=WMAPS[map], rnd=seeded(18111), L=[], occ=[];
   const add=(x,y,k,o)=>{ const r=RDD_R[k]; if(rdRoad(x,y,r*0.75+12)) return false; if(x<r*0.6||y<10||x>M.w-r*0.6) return false;
     for(const q of occ){ if(Math.hypot(q.x-x,(q.y-y)*1.25)<(q.r+r)*0.56) return false; }
@@ -133,7 +133,7 @@ function rddSag(x,y,h,w,arms,col){ ctx.save(); ctx.translate(x,y); rrr(-w/2,-h,w
   if(arms&2){ rrr(w/2+w*0.33,-h*0.74,w*0.62,h*0.34,w*0.3); twFill(col,1.6); rrr(w/2+w*0.33,-h*0.74-h*0.24,w*0.62,h*0.32,w*0.3); twFill(col,1.6); }
   ctx.strokeStyle='rgba(30,60,30,.28)'; ctx.lineWidth=1.1; for(const dx of[-w*0.22,0,w*0.22]){ ctx.beginPath(); ctx.moveTo(dx,-h+w*0.4); ctx.lineTo(dx,-3); ctx.stroke(); }
   ctx.strokeStyle='rgba(255,255,220,.4)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(-w*0.2,-h+w*0.5); ctx.lineTo(-w*0.2,-h*0.3); ctx.stroke(); ctx.restore(); }
-function rdDrawDeco(o){ const s=o.s||1; ctx.save(); ctx.translate(o.x,o.y); ctx.scale(s*(o.k==='fence'||o.k==='wheel'?o.f:1),s); const v=o.v;
+function rdDrawDeco(o){ if(o.dr) return o.dr(o); const s=o.s||1; ctx.save(); ctx.translate(o.x,o.y); ctx.scale(s*(o.k==='fence'||o.k==='wheel'?o.f:1),s); const v=o.v;
   if(o.k==='cclus'){ softShadow(ctx,4,3,40,11,0.26);
     rddSag(-22,0,44+v*4,11,1,'#5f9a5a'); rddSag(0,-2,66+v*6,14,3,'#5aa060'); rddSag(22,1,36,10,2,'#6aa868');
     ctx.beginPath(); ctx.ellipse(9,0,8,8,0,0,6.28); twFill('#79b06a',1.5); if(v%2===0){ ctx.fillStyle='#ffd76a'; ctx.beginPath(); ctx.arc(0,-68-v*6,3.2,0,6.28); ctx.fill(); } }
@@ -234,7 +234,7 @@ function rdAI(e,dt,D,h){ e.t+=dt; e.cd-=dt; const dx=h.x-e.x, dy=h.y-e.y, d=Math
       mv(e.spd,d>270?1:(d<190?-0.8:0.05)); if(e.cd<=0&&d<430){ e.st='aim'; e.stT=0.55; } break;
     case 'boom': if(e.st==='fuse'){ e.stT-=dt; if(e.stT<=0){ D.fx.push({k:'boom',x:e.x,y:e.y,t:0}); sfx.boom(); if(Math.hypot(h.x-e.x,(h.y-e.y)*1.2)<80) wHurtHero(1); D.shake=Math.max(D.shake||0,5); rdKill(e,true); } break; }
       mv(e.spd,1); if(d<78){ e.st='fuse'; e.stT=0.85; } break;
-    case 'sham': if(e.st==='cast'){ e.stT-=dt; if(e.stT<=0){ e.st='walk'; e.cd=5.5; const n=D.en.filter(q=>q.rk&&!q.dead).length; for(let k=0;k<2&&n+k<RD_CAP+4;k++) rdFoe('imp',e.cx+(k?16:-16),e.cy,{}); D.fx.push({k:'poof',x:e.cx,y:e.cy,t:0}); } break; }
+    case 'sham': if(e.st==='cast'){ e.stT-=dt; if(e.stT<=0){ e.st='walk'; e.cd=5.5; const n=D.en.filter(q=>q.rk&&!q.dead).length; for(let k=0,cp=awOn()?awCap()+2:RD_CAP+4;k<2&&n+k<cp;k++) rdFoe('imp',e.cx+(k?16:-16),e.cy,{}); D.fx.push({k:'poof',x:e.cx,y:e.cy,t:0}); } break; }
       mv(e.spd,d>290?1:(d<220?-0.7:0.1)); if(e.cd<=0&&d<480){ e.st='cast'; e.stT=0.9; e.cx=e.x+ux*60; e.cy=e.y+uy*60; } break;
   }
   if(d>520){ e.far=(e.far||0)+dt; if(e.far>3){ e.x+=ux*90*dt; e.y+=uy*90*dt; } } else e.far=0;

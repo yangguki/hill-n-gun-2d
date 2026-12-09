@@ -22,7 +22,7 @@ async function run(vp,suf){
     ok(!BAN.some(w=>src.includes(w)||mp.includes(w)),'금지어 없음 (index.html · pwmap.js)');
     ok(!/#e8573f|#ff3b30|#d22\b|#c00\b|crimson|blood|kenney|red cross|적십자|십자가|2차 ?대전|세계 ?대전|국기|new Image|\.png|\.jpg|\.svg|https?:/i.test(mp),'지도 그림: 피 · 빨간 십자 · 실제 나라/깃발 · 외부 이미지 없음');
     ok(/pbob\.js pwmap\.js ptown\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 pwmap.js');
-    ok(/CACHE='hng-v18-13'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-13');
+    ok(/CACHE='hng-v18-14'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-14');
   }
   await pg.evaluate(()=>localStorage.clear()); await boot();
   // ---- 1) 13곳 순서 · 길

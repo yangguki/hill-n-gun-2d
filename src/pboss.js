@@ -3,6 +3,8 @@
    패턴: 대포 연발 / 쿵쿵 충격파 / 복엽기 폭탄 · 50% 아래 2단계(빨라짐 + 증기 구멍)
    이야기 진행과 상관없는 시험 모드예요. 그림은 전부 코드로 그려요. */
 let TB=null, TB_BG=null, TB_BGK='';
+const TB_K={}; // v18-14: 보스 종류별 패턴 · 그림 (pa2.js 구미호가 같은 넓은 판을 써요)
+function tbK(){ return TB&&TB_K[TB.kind]||null; }
 const TB_FY=206, TB_HP=1500;
 const TB_C={brass:'#d9a845',brassD:'#a8782c',brassL:'#f3d27a',grn:'#6b9a43',grnD:'#4f7832',grnL:'#94c464',steel:'#646a72',steelD:'#3f444b',ring:'#ffd84a'};
 function tbPS(y){ return 0.8+0.3*clamp((y-210)/(H-215),0,1); }
@@ -22,14 +24,15 @@ function tbLay(){ const w=W, ky=(H-218)/182, Y=y=>Math.round(TB_FY+(y-TB_FY)*ky)
 function tbHeroNew(){ const mh=wMaxHp(); const h={x:W*0.2,y:330,dx:0,dy:0,face:1,aim:0,roll:0,rollMax:0.3,rdx:1,rvx:0,rvy:0,inv:0,hurt:0,step:0,recoil:0,blink:1,rollCd:0,dynCd:0,fireCd:0.3,mag:0,reload:0,hp:mh,maxHp:mh,dynR:1};
   h.mag=wGun().g.mag||6; h.look=gLook(); return h; }
 function tbStart(o){ o=o||{};
-  if(o.wide&&!o._in){ const aw=Math.round(Math.max(W*2.1,1500)), ah=660, s={W,H}; TB=null; W=aw; H=ah; try{ tbStart(Object.assign({},o,{_in:1})); } finally{ W=s.W; H=s.H; } TB.wide={aw,ah}; TB.h.x=aw*0.3; TB.h.y=ah*0.66; TB.b.x=aw*0.52; TB.b.y=ah*0.56; TB.cam=null; TB_BG=null; tbCam(1); if(window.__tbLog) window.__tbLog.push(['wide',aw,ah]); return; }
+  if(o.wide&&!o._in){ const aw=Math.round(Math.max(W*2.1,1500)), ah=660, s={W,H}; TB=null; W=aw; H=ah; try{ tbStart(Object.assign({},o,{_in:1})); } finally{ W=s.W; H=s.H; } TB.o=o; TB.wide={aw,ah}; TB.h.x=aw*0.3; TB.h.y=ah*0.66; TB.b.x=aw*0.52; TB.b.y=ah*0.56; TB.cam=null; TB_BG=null; tbCam(1); if(window.__tbLog) window.__tbLog.push(['wide',aw,ah]); return; }
   const kind=o.kind||'tb', hp0=o.hp||TB_HP, mx0=o.max||TB_HP;
   jInit(); if(typeof gInit==='function') gInit(); SC='boss'; B=null; R=null; VS=null; paused=false; ctReset(); hideOv(); setTip(''); CAM.x=CAM.y=0;
   $('mini').style.display='flex'; if($('pauseB')) $('pauseB').textContent='II'; setMusic('boss');
   const L=tbLay();
   TB={kind,o,say:null,hs:0,hsCd:0,t:0,h:tbHeroNew(),b:{x:W*0.6,y:274,hp:hp0,max:mx0,ph:1,st:'intro',stT:2.2,pat:null,last:null,key:0,keyV:2.2,wp:0,mv:0,recL:0,recR:0,hit:0,lift:0,crouch:0,dt:0,boomT:0,aimL:Math.PI*0.92,aimR:0.15,seq:0},
-    props:L.props,vents:L.vents.map(v=>({x:v.x,y:v.y,st:'hide',t:0})),ventCd:1.5,sh:[],dyn:[],marks:[],shells:[],bombs:[],waves:[],plane:null,fx:[],decal:[],smokeT:0,shake:0,banner:kind==='bob'?{s:'보스전 · 빈털터리 밥의 바퀴 통메카',sub:'노란 원이 뜨면 굴러서 피해요',t:0}:{s:'보스전 시험 · 태엽 장군',sub:'시험 모드 · 이야기 진행과 상관없어요',t:0},over:null,overT:0,log:[],hits:0,force:null,time:0};
+    props:L.props,vents:L.vents.map(v=>({x:v.x,y:v.y,st:'hide',t:0})),ventCd:1.5,sh:[],dyn:[],marks:[],shells:[],bombs:[],waves:[],plane:null,fx:[],decal:[],smokeT:0,shake:0,banner:o.banner?Object.assign({},o.banner):kind==='bob'?{s:'보스전 · 빈털터리 밥의 바퀴 통메카',sub:'노란 원이 뜨면 굴러서 피해요',t:0}:{s:'보스전 시험 · 태엽 장군',sub:'시험 모드 · 이야기 진행과 상관없어요',t:0},over:null,overT:0,log:[],hits:0,force:null,time:0};
   if(kind==='bob') setMusic('boss');
+  if(TB_K[kind]&&TB_K[kind].init) TB_K[kind].init(TB);
   if(window.__tbLog) window.__tbLog.push(['start',kind]);
 }
 function tbResize(oldW){ if(!TB) return; if(TB.wide){ TB_BG=null; tbCam(1); return; } const L=tbLay(), k=W/(oldW||W); TB.props=L.props; TB.vents.forEach((v,i)=>{ v.x=L.vents[i].x; v.y=L.vents[i].y; });
@@ -50,13 +53,14 @@ function tbHurt(n){ const h=TB.h; if(h.inv>0||h.roll>0||h.hp<=0||TB.over) return
   if(h.hp<=0){ h.hp=0; TB.over='lose'; TB.overT=0; tbLog(['lose']); sfx.lose&&sfx.lose(); } return true; }
 /* ---- 보스 몸 기하 (발 기준, s=원근 배율) ---- */
 function tbBodyY(b){ return -84-b.lift*18+b.crouch*8+Math.sin(TB.t*3.2*(b.ph>1?1.5:1))*2.2; }
-function tbCore(b){ const s=tbBK(b.y); return {x:b.x,y:b.y+tbBodyY(b)*s,r:50*s}; }
+function tbCore(b){ const K=tbK(); if(K&&K.core) return K.core(b); const s=tbBK(b.y); return {x:b.x,y:b.y+tbBodyY(b)*s,r:50*s}; }
 function tbShoulder(b,side){ const s=tbBK(b.y), by=tbBodyY(b); return {x:b.x+side*46*s,y:b.y+(by+4)*s}; }
 function tbMuzzle(b,side){ const s=tbBK(b.y), sh=tbShoulder(b,side), a=side<0?b.aimL:b.aimR, rec=side<0?b.recL:b.recR, ex=sh.x+side*12*s, ey=sh.y+16*s, d=(46-rec*9)*s; return {x:ex+Math.cos(a)*d,y:ey+Math.sin(a)*d}; }
 /* ---- 패턴 ---- */
 function tbSpd(){ return TB.b.ph>1?1.38:1; }
 function tbMark(o){ const m=Object.assign({t:0,done:false},o); TB.marks.push(m); return m; }
 function tbPat(name){ const b=TB.b, h=TB.h, sp=tbSpd(); b.pat=name; b.last=name; b.seq++; tbLog(['pat',name,b.ph]);
+  { const K=tbK(); if(K&&K.pat&&K.pat(name)) return; }
   if(name==='volley'){ const n=b.ph>1?5:3, tele=(b.ph>1?0.78:1.08); b.st='volley'; b.stT=tele+n*0.16+0.6;
     for(let k=0;k<n;k++){ let x=h.x, y=h.y; if(k>0){ const a=rand(0,6.28), r=rand(60,135); x+=Math.cos(a)*r; y+=Math.sin(a)*r*0.55; }
       x=clamp(x,30,W-30); y=clamp(y,TB_FY+26,H-16); tbMark({kind:'shell',x,y,r:34,d:tele+k*0.16,side:k%2?1:-1,fly:0.62}); } sfx.warn&&sfx.warn(); }
@@ -69,8 +73,9 @@ function tbPat(name){ const b=TB.b, h=TB.h, sp=tbSpd(); b.pat=name; b.last=name;
     for(const mx of xs){ const my=clamp(h.y+rand(-22,22),TB_FY+26,H-16); const td=(mx-x0)/vx; tbMark({kind:'bomb',x:mx,y:my,r:30,d:td+0.55,drop:td}); }
     b.st='call'; b.stT=0.7; sfx.warn&&sfx.warn(); }
 }
-function tbNext(){ const b=TB.b; if(TB.force){ const f=TB.force; TB.force=null; return f; } const opts=(TB.kind==='bob'?['volley','stomp','dust']:['volley','stomp','plane']).filter(p=>p!==b.last&&!(p==='plane'&&TB.plane)); return opts[Math.floor(Math.random()*opts.length)]||'volley'; }
+function tbNext(){ const b=TB.b; if(TB.force){ const f=TB.force; TB.force=null; return f; } const K=tbK(), opts=(K&&K.opts?K.opts:TB.kind==='bob'?['volley','stomp','dust']:['volley','stomp','plane']).filter(p=>p!==b.last&&!(p==='plane'&&TB.plane)); return opts[Math.floor(Math.random()*opts.length)]||'volley'; }
 function tbResolve(m){ const h=TB.h, b=TB.b; m.done=true;
+  { const K=tbK(); if(K&&K.resolve&&K.resolve(m)) return; }
   if(m.kind==='shell'||m.kind==='bomb'){ tbBoom(m.x,m.y,m.kind==='bomb'?46:42); const dx=(h.x-m.x)/tbPS(m.y), dy=(h.y-m.y)/0.55; if(Math.hypot(dx,dy)<m.r+10) tbHurt(1); tbLog(['hit',m.kind]); }
   else if(m.kind==='stomp'){ tbWave(); }
   else if(m.kind==='vent'){ }
@@ -80,10 +85,10 @@ function tbHitBoss(dm,x,y,crit){ const b=TB.b; if(b.hp<=0||b.st==='intro') retur
   tbFx({k:'spark',x,y,t:0,life:0.22}); if(crit) tbFx({k:'txt',s:'치명타!',x,y:y-14,t:0,life:0.6});
   if(b.ph===1&&b.hp<=b.max*0.5&&b.hp>0) tbPhase2();
   if(b.hp<=0) tbDown(); }
-function tbPhase2(){ const b=TB.b; b.ph=2; b.st='rage'; b.stT=1.5; b.keyV=5; TB.marks=TB.marks.filter(m=>m.kind!=='stomp'); TB.banner=TB.kind==='bob'?{s:'2단계! 통메카가 달아올랐어요',sub:'바닥 증기 구멍을 조심해요',t:0}:{s:'2단계! 태엽이 빨라졌어요',sub:'바닥 증기 구멍을 조심해요',t:0}; if(TB.kind==='bob') tbBobSay('훔친 게 아니라 빌린 거야! 진짜로!',2.6); TB.shake=12; sfx.zone&&sfx.zone();
+function tbPhase2(){ const b=TB.b; b.ph=2; b.st='rage'; b.stT=1.5; b.keyV=5; TB.marks=TB.marks.filter(m=>m.kind!=='stomp'); const K=tbK(); TB.banner=K&&K.ph2?Object.assign({},K.ph2):TB.kind==='bob'?{s:'2단계! 통메카가 달아올랐어요',sub:'바닥 증기 구멍을 조심해요',t:0}:{s:'2단계! 태엽이 빨라졌어요',sub:'바닥 증기 구멍을 조심해요',t:0}; if(TB.kind==='bob') tbBobSay('훔친 게 아니라 빌린 거야! 진짜로!',2.6); if(K&&K.ph2Say) TB.say={s:K.ph2Say,t:0,d:2.6}; TB.shake=12; sfx.zone&&sfx.zone();
   for(const v of TB.vents){ v.st='off'; v.t=0; tbSmoke(v.x,v.y,3,{vy:-50,r:8}); } TB.ventCd=1.6; tbLog(['phase2']); }
 function tbDown(){ const b=TB.b; if(b.st==='down') return; b.st='down'; b.stT=2.1; b.boomT=0; TB.marks=[]; TB.shells=[]; TB.bombs=[]; TB.waves=[]; for(const v of TB.vents) if(v.st!=='hide'){ v.st='off'; v.t=0; } tbLog(['down']); sfx.boom(); }
-function tbWin(){ if(TB.o&&TB.o.onWin){ tbLog(['win',0,0]); sfx.win(); const f=TB.o.onWin; showOv('<div class="board paper" id="tbWin" style="max-width:480px"><div class="plank wood">빈털터리 밥을 잡았어요!</div><div class="boardIn"><p style="text-align:center;margin:4px 0">통메카 바퀴가 멈췄어요 · 걸린 시간 '+Math.round(TB.time)+'초</p><button class="big" id="bClose">황야로 · 이야기 계속</button></div></div>','center'); $('bClose').onclick=()=>{ sfx.click(); hideOv(); f(); }; return; }
+function tbWin(){ if(TB.o&&TB.o.onWin){ tbLog(['win',0,0]); sfx.win(); const f=TB.o.onWin; showOv('<div class="board paper" id="tbWin" style="max-width:480px"><div class="plank wood">'+(TB.o.winT||'빈털터리 밥을 잡았어요!')+'</div><div class="boardIn"><p style="text-align:center;margin:4px 0">'+(TB.o.winSub||'통메카 바퀴가 멈췄어요')+' · 걸린 시간 '+Math.round(TB.time)+'초</p><button class="big" id="bClose">'+(TB.o.winBtn||'황야로 · 이야기 계속')+'</button></div></div>','center'); $('bClose').onclick=()=>{ sfx.click(); hideOv(); f(); }; return; }
   const n=(save.tbBoss&&save.tbBoss.n)|0, first=!n, coin=first?80:20, xp=first?20:5, tm=Math.round(TB.time);
   save.tbBoss={n:n+1,best:Math.min((save.tbBoss&&save.tbBoss.best)||9999,tm)}; save.bank+=coin; let lv=null; if(typeof jXp==='function'&&jOn()) lv=jXp(xp,'tbBoss'); persist(); sfx.win(); tbLog(['win',coin,xp]);
   TB.reward={coin,xp,first,tm};
@@ -95,7 +100,7 @@ function tbWin(){ if(TB.o&&TB.o.onWin){ tbLog(['win',0,0]); sfx.win(); const f=T
   $('tbAgain').onclick=()=>{ sfx.click(); tbStart(); }; $('bClose').onclick=()=>{ sfx.click(); tbQuit(); };
 }
 function tbLoseOv(){ tbLog(['loseOv']); if(TB.o&&TB.o.onLose){ const o=TB.o, hp=Math.max(1,Math.round(TB.b.hp));
-    showOv('<div class="board paper" id="tbLose" style="max-width:500px"><div class="plank wood">판초가 쓰러졌어요</div><div class="boardIn"><p style="text-align:center;margin:4px 0">밥 통메카 체력 '+Math.ceil(TB.b.hp/TB.b.max*100)+'% 남음 · 깎은 체력은 그대로예요 · 노란 원이 뜨면 굴러요!</p><div class="row"><button class="big" id="tbAgain" style="flex:1;margin:0">다시 도전</button><button class="big sm" id="bClose" style="flex:1;margin:0">황야로</button></div></div></div>','center');
+    showOv('<div class="board paper" id="tbLose" style="max-width:500px"><div class="plank wood">판초가 쓰러졌어요</div><div class="boardIn"><p style="text-align:center;margin:4px 0">'+(o.loseTxt||'밥 통메카 체력 {p}% 남음 · 깎은 체력은 그대로예요 · 노란 원이 뜨면 굴러요!').replace('{p}',Math.ceil(TB.b.hp/TB.b.max*100))+'</p><div class="row"><button class="big" id="tbAgain" style="flex:1;margin:0">다시 도전</button><button class="big sm" id="bClose" style="flex:1;margin:0">'+(o.loseBtn||'황야로')+'</button></div></div></div>','center');
     $('tbAgain').onclick=()=>{ sfx.click(); tbStart(Object.assign({},o,{hp})); }; $('bClose').onclick=()=>{ sfx.click(); hideOv(); o.onLose(); }; return; }
   showOv('<div class="board paper" id="tbLose" style="max-width:500px"><div class="plank wood">판초가 쓰러졌어요</div><div class="boardIn">'+
     '<p style="text-align:center;margin:4px 0">태엽 장군 체력 '+Math.ceil(TB.b.hp/TB.b.max*100)+'% 남음 · 노란 표시가 뜨면 굴러서 피해요!</p>'+
@@ -104,7 +109,7 @@ function tbLoseOv(){ tbLog(['loseOv']); if(TB.o&&TB.o.onLose){ const o=TB.o, hp=
 }
 function tbPause(){ if(!TB||TB.over||ov.classList.contains('show')) return; paused=true; ctReset(); if($('pauseB')) $('pauseB').textContent='▶';
   const res=()=>{ paused=false; if($('pauseB')) $('pauseB').textContent='II'; hideOv(); };
-  showOv('<div class="board paper" id="tbPauseB" style="max-width:520px"><div class="plank wood">잠깐 · '+(TB.kind==='bob'?'빈털터리 밥':'보스전 시험')+'</div><div class="boardIn">'+
+  showOv('<div class="board paper" id="tbPauseB" style="max-width:520px"><div class="plank wood">잠깐 · '+(TB.o&&TB.o.pauseN||(TB.kind==='bob'?'빈털터리 밥':'보스전 시험'))+'</div><div class="boardIn">'+
     '<p class="mini" style="text-align:center;margin:2px 0">왼쪽 아래를 끌어 이동 · 총은 자동 · 구르기는 무적 · 노란 표시 = 곧 공격 · PC: WASD · Space · Q · C 총 바꾸기</p>'+
     '<div class="row"><button class="big sm" id="tbRetry" style="flex:1;margin:0">처음부터</button><button class="big sm" id="tbOut" style="flex:1;margin:0">나가기</button></div></div><button class="big" id="bClose">계속하기 ✕</button></div>','center');
   $('bClose').onclick=()=>{ sfx.click(); res(); }; $('tbRetry').onclick=()=>{ sfx.click(); tbStart(TB.o&&TB.o.kind?Object.assign({},TB.o,{hp:TB.b.hp}):undefined); }; $('tbOut').onclick=()=>{ sfx.click(); tbQuit(); };
@@ -121,8 +126,8 @@ function tbStep(dt){
   D.fx=D.fx.filter(f=>f.t<(f.life||0.5));
   // 굴뚝 연기 · 증기
   b.key+=dt*b.keyV*(b.st==='down'?Math.max(0,1-b.boomT/1.6):1); D.smokeT-=dt;
-  if(D.smokeT<=0&&b.st!=='down'){ D.smokeT=(lowfx()?0.34:0.17)/(b.ph>1?1.4:1); const s=tbBK(b.y), by=tbBodyY(b); tbFx({k:'smoke',x:b.x+8*s+rand(-3,3),y:b.y+(by-112)*s,vx:rand(10,30),vy:rand(-62,-44),t:0,life:2.2,r:10*s,grow:30,col:'#fbf8f0',soft:1}); }
-  if(b.ph>1&&b.st!=='down'&&Math.random()<dt*(lowfx()?1.2:3)){ const sd=Math.random()<0.5?-1:1, p=tbShoulder(b,sd); tbFx({k:'smoke',x:p.x,y:p.y,vx:sd*rand(30,60),vy:rand(-40,-20),t:0,life:0.6,r:5,grow:14,col:'#ffffff'}); }
+  const K0=tbK(); if(D.smokeT<=0&&b.st!=='down'&&!(K0&&K0.noSmoke)){ D.smokeT=(lowfx()?0.34:0.17)/(b.ph>1?1.4:1); const s=tbBK(b.y), by=tbBodyY(b); tbFx({k:'smoke',x:b.x+8*s+rand(-3,3),y:b.y+(by-112)*s,vx:rand(10,30),vy:rand(-62,-44),t:0,life:2.2,r:10*s,grow:30,col:'#fbf8f0',soft:1}); }
+  if(b.ph>1&&b.st!=='down'&&!(K0&&K0.noSmoke)&&Math.random()<dt*(lowfx()?1.2:3)){ const sd=Math.random()<0.5?-1:1, p=tbShoulder(b,sd); tbFx({k:'smoke',x:p.x,y:p.y,vx:sd*rand(30,60),vy:rand(-40,-20),t:0,life:0.6,r:5,grow:14,col:'#ffffff'}); }
   b.hit=Math.max(0,b.hit-dt); b.recL=Math.max(0,b.recL-dt*4); b.recR=Math.max(0,b.recR-dt*4);
   if(D.over){ D.overT+=dt; tbStepAir(dt,true);
     if(D.over==='lose'&&D.overT>1.1&&!D.ovShown){ D.ovShown=true; tbLoseOv(); }
@@ -173,6 +178,7 @@ function tbStepBoss(dt){ const D=TB, b=D.b, h=D.h, sp=tbSpd();
   if(b.st==='down'){ b.boomT+=dt; D.bt=(D.bt||0)-dt; if(D.bt<=0&&b.boomT<1.7){ D.bt=lowfx()?0.34:0.2; const c=tbCore(b); tbBoom(c.x+rand(-55,55),c.y+rand(-50,40),rand(22,34),{air:1,sh:6}); }
     if(b.stT<=0){ D.over='win'; D.overT=0; tbBoom(b.x,b.y-60,58,{air:1,sh:14}); } return; }
   if(b.st==='rage'){ b.crouch=Math.max(b.crouch,0.6); if(Math.random()<dt*8) tbSmoke(b.x+rand(-50,50),b.y-rand(20,110),1,{vy:-60,r:7,col:'#ffffff',life:0.7}); if(b.stT<=0){ b.st='idle'; b.stT=0.6; } return; }
+  { const K=tbK(); if(K&&K.step&&K.step(dt,b,h,sp)) return; }
   if(b.st==='idle'||b.st==='call'){ const wd=!!D.wide, tx=wd?clamp(h.x,W*0.15,W*0.85):clamp(h.x,W*0.3,W*0.7), dx=tx-b.x; if(wd){ const ty=clamp(h.y-120,TB_FY+130,H-190), dy=ty-b.y; if(Math.abs(dy)>10) b.y+=Math.sign(dy)*40*sp*dt; } if(Math.abs(dx)>14){ const v=Math.sign(dx)*(wd&&Math.abs(dx)>260?90:30)*sp*dt; b.x+=v; b.wp+=dt*7*sp; b.mv=1; }
     if(b.st==='call'&&b.stT<=0){ b.st='idle'; b.stT=(b.ph>1?0.7:1.1); }
     else if(b.st==='idle'&&b.stT<=0) tbPat(tbNext()); return; }
@@ -196,7 +202,7 @@ function tbStepAir(dt,frozen){ const D=TB, b=D.b, h=D.h, sp=frozen?1:tbSpd();
 }
 /* ---- 배경 (한 번만 그려 두기) ---- */
 function tbBuildBg(){ const k=W+'x'+scale+'x'+dpr+'x'+(TB&&TB.kind||'tb'); if(TB_BG&&TB_BGK===k) return TB_BG; TB_BGK=k; const rs=Math.min(TB&&TB.wide?1.5:2.5,scale*dpr), [c,x]=mkCanvas(W,H,rs);
-  withCtx(x,()=>{ const sp=seeded(77); if(TB&&TB.kind==='bob'){ tbBgBob(sp); return; }
+  withCtx(x,()=>{ const sp=seeded(77); { const K=tbK(); if(K&&K.bg){ K.bg(sp); return; } } if(TB&&TB.kind==='bob'){ tbBgBob(sp); return; }
     // 하늘
     let g=ctx.createLinearGradient(0,0,0,150); g.addColorStop(0,'#f6cf8c'); g.addColorStop(0.6,'#f8dfa6'); g.addColorStop(1,'#f6e7bf'); ctx.fillStyle=g; ctx.fillRect(0,0,W,170);
     const sun=ctx.createRadialGradient(W*0.62,40,10,W*0.62,40,260); sun.addColorStop(0,'rgba(255,250,220,.75)'); sun.addColorStop(1,'rgba(255,250,220,0)'); ctx.fillStyle=sun; ctx.fillRect(0,0,W,170);
@@ -241,7 +247,7 @@ function tbBuildBg(){ const k=W+'x'+scale+'x'+dpr+'x'+(TB&&TB.kind||'tb'); if(TB
   });
   return (TB_BG=c); }
 /* ---- 소품 그리기 ---- */
-function tbDrawProp(p){ const s=tbPS(p.y)*(p.sm?0.8:1); ctx.save(); ctx.translate(p.x,p.y); ctx.scale(s,s);
+function tbDrawProp(p){ { const K=tbK(); if(K&&K.prop&&K.prop(p)) return; } const s=tbPS(p.y)*(p.sm?0.8:1); ctx.save(); ctx.translate(p.x,p.y); ctx.scale(s,s);
   if(p.k==='crate'||p.k==='crate2'){ const z=p.k==='crate2'?1.3:1; softShadow(ctx,2,2,24*z,7*z,0.3);
     const box=(ox,oy,w)=>{ ctx.beginPath(); ctx.moveTo(ox-w/2,oy); ctx.lineTo(ox-w/2,oy-w*0.8); ctx.lineTo(ox-w/2+w*0.25,oy-w*1.0); ctx.lineTo(ox+w/2+w*0.25,oy-w*1.0); ctx.lineTo(ox+w/2+w*0.25,oy-w*0.2); ctx.lineTo(ox+w/2,oy); ctx.closePath(); ctx.fillStyle='#9a6a3c'; ctx.fill(); ctx.lineWidth=2.6; ctx.strokeStyle=INK; ctx.stroke();
       rr(ox-w/2,oy-w*0.8,w,w*0.8,2); ctx.fillStyle='#c48d52'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(ox-w/2+3,oy-w*0.8+3); ctx.lineTo(ox+w/2-3,oy-3); ctx.moveTo(ox-w/2+3,oy-w*0.4); ctx.lineTo(ox+w/2-3,oy-w*0.4); ctx.lineWidth=2; ctx.strokeStyle='rgba(90,55,30,.75)'; ctx.stroke(); };
@@ -275,7 +281,7 @@ function tbKey(b,y0){ const a=b.key, sx=Math.cos(a), fr=sx>=0; ctx.save(); ctx.t
   const col=fr?TB_C.brass:TB_C.brassD;
   for(const d of[-1,1]){ ctx.beginPath(); ctx.arc(d*30,-6,22,0,6.28); ctx.arc(d*30,-6,10,0,6.28,true); outlineFill(col,3.2); ctx.beginPath(); ctx.arc(d*30,-6,16,3.5,4.8); ctx.lineWidth=3; ctx.strokeStyle=fr?'rgba(255,242,190,.7)':'rgba(255,230,160,.3)'; ctx.stroke(); }
   rr(-12,-14,24,16,6); outlineFill(col,3); ctx.restore(); }
-function tbDrawMech(b,t){ if(TB.kind==='bob') return tbDrawBob(b,t); const s=tbBK(b.y), by=tbBodyY(b), ph2=b.ph>1, flash=false, hl=b.hit>0, sink=b.st==='down'?clamp(b.boomT/1.8,0,1):0;
+function tbDrawMech(b,t){ { const K=tbK(); if(K&&K.draw) return K.draw(b,t); } if(TB.kind==='bob') return tbDrawBob(b,t); const s=tbBK(b.y), by=tbBodyY(b), ph2=b.ph>1, flash=false, hl=b.hit>0, sink=b.st==='down'?clamp(b.boomT/1.8,0,1):0;
   ctx.save(); ctx.translate(b.x,b.y); ctx.scale(s,s);
   softShadow(ctx,0,2,80,18,0.4);
   if(sink){ ctx.rotate(Math.sin(b.boomT*14)*0.04*(1-sink)+sink*0.12); ctx.translate(0,sink*10); }
@@ -352,7 +358,7 @@ function tbDrawFx(f){ if(f.t<0) return; const q=f.t/(f.life||0.5);
 function tbRing(x,y,r,p,col,dash){ const ry=r*0.45; ctx.save(); ctx.beginPath(); ctx.ellipse(x,y,r,ry,0,0,6.28); ctx.fillStyle='rgba(255,216,74,'+(0.1+0.22*p)+')'; ctx.fill();
   ctx.lineWidth=7; ctx.strokeStyle='rgba(59,42,42,.55)'; ctx.stroke(); ctx.setLineDash(dash||[16,9]); ctx.lineDashOffset=-gT*30; ctx.lineWidth=4.2; ctx.strokeStyle=col||TB_C.ring; ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.ellipse(x,y,r*p,ry*p,0,0,6.28); ctx.lineWidth=2.4; ctx.strokeStyle='rgba(255,240,150,.95)'; ctx.stroke(); ctx.restore(); }
-function tbDrawVent(v,t){ const s=tbPS(v.y), pop=v.st==='hide'?0:1; if(!pop) return; ctx.save(); ctx.translate(v.x,v.y); ctx.scale(s,s);
+function tbDrawVent(v,t){ { const K=tbK(); if(K&&K.vent&&K.vent(v,t)) return; } const s=tbPS(v.y), pop=v.st==='hide'?0:1; if(!pop) return; ctx.save(); ctx.translate(v.x,v.y); ctx.scale(s,s);
   ctx.beginPath(); ctx.ellipse(0,0,20,8,0,0,6.28); outlineFill('#6a6f76',2.6); ctx.beginPath(); ctx.ellipse(0,0,14,5,0,0,6.28); ctx.fillStyle='#2f2b28'; ctx.fill();
   for(const xx of[-8,-3,2,7]){ ctx.beginPath(); ctx.moveTo(xx,-4); ctx.lineTo(xx+1,4); ctx.lineWidth=1.8; ctx.strokeStyle='#8d939a'; ctx.stroke(); }
   ctx.restore(); if(v.st==='tele'){ tbRing(v.x,v.y,34*s,clamp(v.t/0.85,0,1)); if(Math.floor(t*10)%3===0&&!lowfx()) tbFx({k:'smoke',x:v.x+rand(-6,6),y:v.y-4,vx:0,vy:-30,t:0,life:0.4,r:3,grow:5,col:'#ffffff'}); } }
@@ -360,9 +366,9 @@ function tbDrawHud(t){ const D=TB, h=D.h, b=D.b, x=10, jb=jXpBar(), hud=uiHud({h
   if(h.reload>0) T('장전 중…',gQsShow()?64:x+8,y+hud.h+12,10.5,'#fff7d0','left',3);
   uiMiniArena({x0:0,x1:D.wide?D.wide.aw:W,y0:TB_FY,y1:D.wide?D.wide.ah:H,hero:h,foes:[{x:b.x,y:b.y,big:true}].concat((D.adds||D.mins||[]).filter(e=>!e.dead).map(e=>({x:e.x,y:e.y}))),ground:'#c9b07e'});
   // 보스 체력 막대 (시안처럼 위 가운데)
-  const mw=Math.min(300,W-2*(pw+30)), mx=W/2-mw/2; if(mw>120){ bar(mx,16,mw,12,b.hp/b.max,TB.kind==='bob'?'#f59a3c':'#ee5a48','#4a3d36'); ctx.beginPath(); ctx.moveTo(mx+mw/2,13); ctx.lineTo(mx+mw/2,31); ctx.lineWidth=2; ctx.strokeStyle='rgba(255,244,200,.85)'; ctx.stroke();
-    T((TB.kind==='bob'?'빈털터리 밥 · 바퀴 통메카':'태엽 장군')+(b.ph>1?' · 2단계':''),W/2,40,11.5,'#fff4c8','center',3.4); }
-  T(TB.kind==='bob'?'1막 보스전':'보스전 시험',W/2,54,9.5,'#ffe9a8','center',3); }
+  const mw=Math.min(300,W-2*(pw+30)), mx=W/2-mw/2; if(mw>120){ bar(mx,16,mw,12,b.hp/b.max,TB.o&&TB.o.col||(TB.kind==='bob'?'#f59a3c':'#ee5a48'),'#4a3d36'); ctx.beginPath(); ctx.moveTo(mx+mw/2,13); ctx.lineTo(mx+mw/2,31); ctx.lineWidth=2; ctx.strokeStyle='rgba(255,244,200,.85)'; ctx.stroke();
+    T((TB.o&&TB.o.hud||(TB.kind==='bob'?'빈털터리 밥 · 바퀴 통메카':'태엽 장군'))+(b.ph>1?' · 2단계':''),W/2,40,11.5,'#fff4c8','center',3.4); }
+  T(TB.o&&TB.o.hudSub||(TB.kind==='bob'?'1막 보스전':'보스전 시험'),W/2,54,9.5,'#ffe9a8','center',3); }
 function tbDrawAll(t){ const D=TB; if(!D) return; const b=D.b, h=D.h; if(D._sw) tbSwapOut(D._sw); const SW=tbSwapIn();
   ctx.save(); if(SW&&D.cam) ctx.translate(-Math.round(D.cam.x),-Math.round(D.cam.y)); if(D.shake>0&&!lowfx()) ctx.translate(rand(-1,1)*D.shake*0.4,rand(-1,1)*D.shake*0.4);
   const bg=tbBuildBg(); ctx.drawImage(bg,0,0,W,H);
@@ -371,7 +377,8 @@ function tbDrawAll(t){ const D=TB; if(!D) return; const b=D.b, h=D.h; if(D._sw) 
   for(const d of D.decal){ const s=tbPS(d.y); ctx.save(); ctx.globalAlpha=0.35*(1-d.t/5); ctx.beginPath(); ctx.ellipse(d.x,d.y,d.r*s,d.r*0.4*s,0,0,6.28); ctx.fillStyle='#6b4428'; ctx.fill(); ctx.restore(); }
   for(const v of D.vents) tbDrawVent(v,t);
   for(const w of D.waves){ const a=1-w.r/w.max; ctx.save(); ctx.globalAlpha=Math.min(1,a*1.6); ctx.beginPath(); ctx.ellipse(w.x,w.y,w.r,w.r*0.42,0,0,6.28); ctx.lineWidth=13; ctx.strokeStyle='rgba(59,42,42,.5)'; ctx.stroke(); ctx.lineWidth=9; ctx.strokeStyle='#ecd0a0'; ctx.stroke(); ctx.lineWidth=3; ctx.strokeStyle=TB_C.ring; ctx.stroke(); ctx.restore(); }
-  for(const m of D.marks){ const p=clamp(m.t/m.d,0,1), s=tbPS(m.y);
+  const KD=tbK(); for(const m of D.marks){ const p=clamp(m.t/m.d,0,1), s=tbPS(m.y);
+    if(KD&&KD.mark&&KD.mark(m,p,s)) continue;
     if(m.kind==='bomb'){ ctx.save(); ctx.globalAlpha=0.2+0.35*p; ctx.beginPath(); ctx.ellipse(m.x,m.y,m.r*s*(0.4+0.6*p),m.r*0.42*s*(0.4+0.6*p),0,0,6.28); ctx.fillStyle='#3b2416'; ctx.fill(); ctx.restore(); tbRing(m.x,m.y,m.r*s,p,null,[8,6]); }
     else tbRing(m.x,m.y,m.r*s,p); }
   // y 정렬: 소품 · 보스 · 주인공
@@ -388,7 +395,7 @@ function tbDrawAll(t){ const D=TB; if(!D) return; const b=D.b, h=D.h; if(D._sw) 
   for(const f of D.fx) tbDrawFx(f);
   if(D.plane) tbDrawPlane(D.plane,t);
   if(D.plane&&((D.plane.dir>0&&D.plane.x<0)||(D.plane.dir<0&&D.plane.x>W))){ const ax=D.plane.dir>0?26:W-26, pu=0.5+0.5*Math.sin(t*12); ctx.save(); ctx.translate(ax,D.plane.y); ctx.scale(D.plane.dir,1); ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-6,-12); ctx.lineTo(-6,12); ctx.closePath(); outlineFill('rgba(255,216,74,'+(0.6+0.4*pu)+')',3); ctx.restore(); T('!',ax-D.plane.dir*18,D.plane.y,18,TB_C.ring,'center',4); }
-  if(b.st==='stomp'||(b.st==='volley'&&D.marks.length)){ const c=tbCore(b), pu=0.5+0.5*Math.sin(t*14); T('!',c.x,c.y-82*tbBK(b.y)-pu*4,22,TB_C.ring,'center',4.4); }
+  if(b.st==='stomp'||(b.st==='volley'&&D.marks.length)||(KD&&KD.warn&&KD.warn())){ const c=tbCore(b), pu=0.5+0.5*Math.sin(t*14); T('!',c.x,c.y-82*tbBK(b.y)-pu*4,22,TB_C.ring,'center',4.4); }
   ctx.restore(); tbSwapOut(SW);
   tbDrawHud(t);
   if(D.banner){ const q=D.banner.t, a=clamp(Math.min(q*4,(2.6-q)*2.5),0,1); ctx.save(); ctx.globalAlpha=a; const bw=Math.min(W-60,360); woodPlate(W/2-bw/2,H*0.32,bw,52); T(D.banner.s,W/2,H*0.32+19,16,'#ffe34c','center',3.6); T(D.banner.sub,W/2,H*0.32+38,10.5,'#fff4c8','center',3); ctx.restore(); }

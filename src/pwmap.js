@@ -48,12 +48,12 @@ let WM_SEGS=null;
 function wmSegs(){ if(WM_SEGS) return WM_SEGS; WM_SEGS=WM_MID.map((mid,i)=>{ const a=WM_P[i], b=WM_P[(i+1)%13]; const pts=[[a.x,a.y]].concat(mid,[[b.x,b.y]]); return {i:i+1,from:i+1,to:((i+1)%13)+1,pts,dots:wmSpline(pts,11.5)}; }); return WM_SEGS; }
 /* ---- 진행: 가 본 곳 수 u (1~13) · 다음 목표 · 지금 있는 곳 ---- */
 function wmCaught(){ const j=save&&save.j; return j&&j.caught?Object.keys(j.caught).length:0; }
-function wmU(){ const w=save&&save.w; let u=1+wmCaught(); if(w&&w.jo&&w.jo.entered) u=Math.max(u,5); if(w&&w.gate&&w.gate.entered) u=Math.max(u,9); return clamp(u,1,13); }
+function wmU(){ const w=save&&save.w; let u=1+wmCaught(); if(save&&save.a2&&save.a2.done) u=Math.max(u,4); if(w&&w.jo&&w.jo.entered) u=Math.max(u,5); if(w&&w.gate&&w.gate.entered) u=Math.max(u,9); return clamp(u,1,13); }
 function wmLoopDone(){ return wmCaught()>=J_N; }
 function wmObj(){ const u=wmU(); if(u<13) return u+1; return wmLoopDone()?0:1; }
-function wmHere(){ let m=wmU(); if(SC==='wild'&&WD){ const mp=WD.map; if(mp==='town') m=1; else if(mp==='jo') m=5; else if(mp==='star') m=9; else if(WD.cv) m=2; } return clamp(m,1,13); }
+function wmHere(){ let m=wmU(); if(SC==='wild'&&WD){ const mp=WD.map; if(mp==='town') m=1; else if(mp==='a2w') m=4; else if(mp==='jo') m=5; else if(mp==='star') m=9; else if(WD.cv) m=2; } return clamp(m,1,13); }
 function wmStat(k){ const u=wmU(), o=wmObj(); if(k===o) return 'next'; if(k<=u) return 'seen'; return 'fog'; }
-function wmObjText(){ const u=wmU(), o=wmObj(); if(!o) return {t:'모든 길을 한 바퀴 돌았어요!',s:'먼지마을에서 새 수배를 기다려요'}; const i=wmCaught(), bn=i<J_N?J_LIST[i]:null;
+function wmObjText(){ const u=wmU(), o=wmObj(); if(typeof a2Want==='function'&&a2Want()) return {t:'2막 · 4 붉은 협곡 마을',s:'사건 「붉은 협곡 금고 털이」 · '+a2StepTxt()}; if(save&&save.a2&&save.a2.done&&u===4&&o===5) return {t:'다음 목표 · 5 '+WM_P[4].name,s:'2막 해결! · 톱니 인장의 주인을 찾아요'}; if(!o) return {t:'모든 길을 한 바퀴 돌았어요!',s:'먼지마을에서 새 수배를 기다려요'}; const i=wmCaught(), bn=i<J_N?J_LIST[i]:null;
   if(u>=13) return {t:'돌아가는 길 · 1 먼지마을',s:bn?'남은 수배: '+bn.name:'마지막 길을 걸어요'};
   return {t:'다음 목표 · '+o+' '+WM_P[o-1].name,s:bn?'수배: '+bn.name:'새 길이 열려요'}; }
 /* ---- 땅 그리기 (한 번 그려서 저장해 두어요) ---- */

@@ -151,11 +151,11 @@ function townDrawPoi(p,t){ if(p.k==='tnpc'){ const n=TOWN_NPC[p.i]; a1Person(p.x
   if(p.k==='tgate') return true;
   if(p.k==='tboard') return true;
   return false; }
-function townTarget(){ if(a1On()){ const a=a1Target(); if(a) return a; } const a=save.a1; if(a&&a.done&&!(save.w.jo&&save.w.jo.wit)) return {x:TOWN_GATE.x,y:TOWN_GATE.y,n:'황야로 가는 문'}; return {x:TOWN_GATE.x,y:TOWN_GATE.y,n:'황야로 가는 문'}; }
+function townTarget(){ if(a1On()){ const a=a1Target(); if(a) return a; } if(typeof a2Want==='function'&&a2Want()){ const a=a2S(); return {x:TOWN_GATE.x,y:TOWN_GATE.y,n:a.st===0?'마을 문 → 붉은 협곡':(a.st===3?'마을 문':'마을 문 → 붉은 협곡')}; } const a=save.a1; if(a&&a.done&&!(save.w.jo&&save.w.jo.wit)) return {x:TOWN_GATE.x,y:TOWN_GATE.y,n:'황야로 가는 문'}; return {x:TOWN_GATE.x,y:TOWN_GATE.y,n:'황야로 가는 문'}; }
 /* ---- 오가기 ---- */
 function townEnter(){ const w=save.w; wStash(); w.map='town'; w.x=TOWN_ARR.x; w.y=TOWN_ARR.y; w.hp=wMaxHp(); wNear0=null; persist(); sfx.click();
   toWild({heal:true,banner:'먼지마을',sub:'마을 안에선 싸우지 않아요 · 이야기하며 돌아봐요'}); WD.tReg=2; if(window.__twLog) window.__twLog.push(['enter']); }
-function townExit(){ if(awWant()){ if(window.__twLog) window.__twLog.push(['exit']); return awEnter(); } const w=save.w; w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; w.hp=WD?WD.h.hp:wMaxHp(); wNear0='town'; persist(); sfx.click();
+function townExit(){ const awm=awWantMap(); if(awm){ if(window.__twLog) window.__twLog.push(['exit']); return awEnter({map:awm}); } const w=save.w; w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; w.hp=WD?WD.h.hp:wMaxHp(); wNear0='town'; persist(); sfx.click();
   const a=save.a1, st0=a1On()&&a.st===0; toWild({banner:'모래 황야',sub:st0?'목장 길에 무법자! 총은 알아서 쏴요':'먼지마을 문 밖'}); if(window.__twLog) window.__twLog.push(['exit']); }
 function townGateOv(){ const a=save.a1, on=a1On(); if(on&&a.st>=1&&a.st<=3){ jToast(a.st===1?'먼저 폴 가족 이야기를 들어요 (노란 화살표)':(a.st===2?'목장 단서를 먼저 모아요':'헛간 통 뒤 목격자를 먼저 찾아요')); return; } townExit(); }
 // 마을 시설(예전 마을 화면) → [황야로] 는 먼지마을 입구 밖 황야에서 이어져요
@@ -191,7 +191,7 @@ function townQuestOv(){ const a=save.a1||{done:1}, on=a1On(), tg=wTarget(); paus
       '<p class="mini" style="margin:4px 0">마을 안에선 싸우지 않아요. 싸움은 마을 문 밖(황야)에서 해요.</p></div><div class="row"><button class="big sm" id="twLog" style="flex:1;margin:0">수사 수첩</button><button class="big" id="bClose" style="flex:1;margin:0">닫기</button></div></div>','center'); }
   else { const open=wRegOpen(wRegAt('wild',JO_WIT.x,JO_WIT.y)), nb=J_LIST[jIdx()]; showOv('<div class="board paper" style="max-width:560px"><div class="plank wood">먼지마을 의뢰 게시판</div><div class="boardIn" style="text-align:left;font-size:13.5px">'+
       (a.old?'':'<div style="padding:6px 8px;border:2px dashed #8a6a48;border-radius:8px;margin:4px 0;opacity:.8">✔ <b>폴 가족 사건</b> · 해결!</div>')+
-      '<div style="padding:6px 8px;border:2px solid #3b2a2a;border-radius:8px;margin:4px 0;background:#fff3c4"><b>붉은 협곡 금고 털이</b> · 의뢰인 호킨스 · 붉은 협곡 서쪽<br><span class="mini">'+(save.w.jo&&save.w.jo.wit?'사건 수첩을 보며 단서를 모아요':(open?'호킨스를 찾아가 이야기를 들어요':'Lv이 오르면 붉은 협곡 길이 열려요'))+'</span></div>'+
+      '<div style="padding:6px 8px;border:2px solid #3b2a2a;border-radius:8px;margin:4px 0;background:#fff3c4"><b>붉은 협곡 금고 털이</b> · 의뢰인 호킨스 · 붉은 협곡 서쪽<br><span class="mini">'+(typeof a2Want==='function'&&a2Want()?a2StepTxt():(save.w.jo&&save.w.jo.boss?'해결! 범인 구미호 · 금화 되찾음 · 톱니 인장':save.w.jo&&save.w.jo.wit?'사건 수첩을 보며 단서를 모아요':(open?'호킨스를 찾아가 이야기를 들어요':'Lv이 오르면 붉은 협곡 길이 열려요')))+'</span></div>'+
       (nb?'<div style="padding:6px 8px;border:2px solid #8a6a48;border-radius:8px;margin:4px 0">수배 전단 · <b>'+nb.name+'</b> · 마을 문 밖 노란 화살표</div>':'')+'</div><div class="row">'+(a.old?'':'<button class="big sm" id="twLog" style="flex:1;margin:0">수사 수첩</button>')+'<button class="big" id="bClose" style="flex:1;margin:0">닫기</button></div></div>','center'); }
   const close=()=>{ paused=false; hideOv(); };
   $('bClose').onclick=()=>{ sfx.click(); close(); }; if($('twLog')) $('twLog').onclick=()=>{ sfx.click(); a1CaseOv(()=>{ close(); }); }; }

@@ -169,7 +169,7 @@ function a1EndOv(k){ const a=a1S(); paused=true; ctReset();
     a1Line('kiro','오늘도 마을이 조용하구나. 새로 열린 문 소식은 없니?')+a1Line('pancho','…문? 무슨 문이요, 키로 할아버지?'),'다음',()=>a1EndOv(4));
   if(k===4) return a1Card('편지 · 내일 새 의뢰 도착','<div style="display:flex;gap:10px;align-items:center"><img src="'+a1Img('letter')+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #3b2a2a;flex:none"><div style="flex:1;text-align:left;font-size:13.5px"><b style="font-size:16px">내일 새 의뢰 도착</b><p style="margin:4px 0">「판초 수사관님께 — 붉은 협곡에서 금고가 털렸소. 게시판을 확인해 주시오. — 호킨스」</p></div></div>','의뢰 게시판 열기',()=>a1BoardOv());
 }
-function a1BoardOv(){ const a=a1S(), nb=J_LIST[2], open=wRegOpen(wRegAt('wild',JO_WIT.x,JO_WIT.y));
+function a1BoardOv(){ const a=a1S(), nb=J_LIST[2], open=(typeof a2Ok==='function'&&!(save.a1&&save.a1.old)&&!window.__noA2W&&!window.__noA1W)||wRegOpen(wRegAt('wild',JO_WIT.x,JO_WIT.y));
   a1Card('먼지마을 의뢰 게시판','<div style="text-align:left;font-size:13.5px">'+
     '<div style="padding:6px 8px;border:2px dashed #8a6a48;border-radius:8px;margin:4px 0;opacity:.8">✔ <b>폴 가족 사건</b> · 해결! 금고 · 번개 · 비스킷 되찾음</div>'+
     '<div style="padding:6px 8px;border:2px solid #3b2a2a;border-radius:8px;margin:4px 0;background:#fff3c4"><b style="color:#2f6fb0">NEW</b> <b>붉은 협곡 금고 털이</b> · 의뢰인 호킨스 · 붉은 협곡 서쪽<br><span class="mini">'+(open?'호킨스를 찾아가 이야기를 들어요':'Lv이 오르면 붉은 협곡 길이 열려요 · 그동안 현상수배범을 잡아 경험치를 모아요')+'</span></div>'+
@@ -184,10 +184,12 @@ function a1CaseOv(back){ const a=a1S(), L=a.log||{}; const row=(ok,s)=>'<div sty
 function a1PauseLine(){ const a=save&&save.a1; if(!a||a.old&&a.done) return ''; return '<p class="mini" style="text-align:center;margin:2px 0">📒 1막 「폴 가족 사건」 · '+(a.done?'해결!':A1_STEP[a.st]||'')+' <button class="big sm" id="a1LogB" style="margin:0 0 0 6px;padding:2px 10px;font-size:12px">수첩</button></p>'; }
 /* ---- 화면 위 ---- */
 function a1StepTxt(){ const a=a1S(), tw=!!(WD&&WD.map==='town'); return tw&&a.st===0?'마을 문 밖 무법자를 물리쳐요':(tw&&(a.st===4||a.st===5)?'마을 문 밖 발자국 길로':(!tw&&a.st>=1&&a.st<=3?'먼지마을로 돌아가요':A1_STEP[a.st]||'')); }
+/* v18-14: 마을 판자 (1막 · 2막 같이 써요) */
+function townPlanks(ot,tg){ const area=TOWN_AREA[townAreaAt(WD.h.x,WD.h.y)]||'중앙 광장'; ctx.save(); ctx.font='800 13px '+FONT; const lab='먼지마을 · '+area, lw=Math.max(160,ctx.measureText(lab).width+36); woodPlate(W/2-lw/2,4,lw,26); T(lab,W/2,17,13,'#fff4c8','center',3);
+  const dist=tg?Math.max(1,Math.round(Math.hypot(tg.x-WD.h.x,tg.y-WD.h.y)/10)):0, hb=typeof uiHudBottom==='function'?uiHudBottom():68; ctx.font='800 11.5px '+FONT; const ow=Math.min(Math.max(170,ctx.measureText(ot).width+36),W*0.36); const ox=gQsShow()?64:10; woodPlate(ox,hb+22,ow,tg?42:28); T('📒 '+ot,ox+10,hb+36,11.5,'#fff4c8','left',3); if(tg) T('▶ '+(tg.n||'')+' · '+dist+'M',ox+12,hb+53,10.5,'#ffe9b0','left',3); ctx.restore(); }
+function a2Chip(t){ if(!WD||WD.tr||WD.map!=='town'||typeof a2Want!=='function'||!a2Want()) return; townPlanks('2막 · '+a2StepTxt(),townTarget()); }
 function a1Chip(t){ if(!a1Here()||WD.tr||WD.map==='a1w') return; const a=a1S(), tg=a1Target(), tw=WD.map==='town';
-  if(tw){ // v18-13 컨셉: 마을 위쪽 지역 판자 + 왼쪽 목표 판자
-    const area=TOWN_AREA[townAreaAt(WD.h.x,WD.h.y)]||'중앙 광장'; ctx.save(); ctx.font='800 13px '+FONT; const lab='먼지마을 · '+area, lw=Math.max(160,ctx.measureText(lab).width+36); woodPlate(W/2-lw/2,4,lw,26); T(lab,W/2,17,13,'#fff4c8','center',3);
-    const ot=a1StepTxt(), dist=tg?Math.max(1,Math.round(Math.hypot(tg.x-WD.h.x,tg.y-WD.h.y)/10)):0, hb=typeof uiHudBottom==='function'?uiHudBottom():68; ctx.font='800 11.5px '+FONT; const ow=Math.min(Math.max(170,ctx.measureText(ot).width+36),W*0.36); const ox=gQsShow()?64:10; woodPlate(ox,hb+22,ow,tg?42:28); T('📒 '+ot,ox+10,hb+36,11.5,'#fff4c8','left',3); if(tg) T('▶ '+(tg.n||'')+' · '+dist+'M',ox+12,hb+53,10.5,'#ffe9b0','left',3); ctx.restore(); return; }
+  if(tw){ townPlanks(a1StepTxt(),tg); return; } // v18-13 컨셉: 마을 위쪽 지역 판자 + 왼쪽 목표 판자
   let txt='1막 · '+(a.st===2?'단서 '+a1ClueN()+'/3':a1StepTxt()); if(tg) txt+=' · '+Math.max(1,Math.round(Math.hypot(tg.x-WD.h.x,tg.y-WD.h.y)/10))+'M'; ctx.save(); ctx.font='800 11px '+FONT; const wd=Math.min(W-420,Math.max(150,ctx.measureText(txt).width+44)), x=W/2-wd/2, y=4;
   rr(x,y,wd,22,11); ctx.fillStyle='rgba(255,247,222,.94)'; ctx.fill(); ctx.lineWidth=2.2; ctx.strokeStyle=INK; ctx.stroke(); T('📒',x+14,y+12,11,INK,'center',0); T(txt,x+26,y+12,11,INK,'left',0); ctx.restore(); }
 function a1Hud(t){ if(!a1Act()) return; const R=a1R(), b=R.bob; if(!b||b.dead) return; const Q=joHudRect(), w=Q.w-16, x=Q.x+8, y=Q.y+24; ctx.save();
