@@ -214,7 +214,7 @@ async function rich(pg){
   const wInfo=()=>{ const ov=document.getElementById('ov'), R=ov.getBoundingClientRect(), b=document.getElementById('bClose'); if(!b||!ov.classList.contains('show')) return {show:ov.classList.contains('show'),btn:null}; const r=b.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {show:true,btn:b.id,full:r.top>=R.top-2&&r.bottom<=R.bottom+2&&r.left>=0&&r.right<=innerWidth&&r.height>8,hit:!!(hit&&(hit===b||b.contains(hit))),x:r.left+r.width/2,y:r.top+r.height/2}; };
   const wOpen={
     opening:()=>{ __w.wOpening(); },
-    town:()=>{ __w.toWild(); __w.near0=null; __w.WD.near=null; __w.tp(__w.W_TOWN.x,__w.W_TOWN.y+10); __w.stepWild(0.02); },
+    town:()=>{ __w.toWild(); __w.near0=null; __w.WD.near=null; __w.tp(__w.W_TOWN.x,__w.W_TOWN.y+10); __w.stepWild(0.02); if(__w.WD.map==='town'){ __w.townTalkOv(__w.TOWN_NPC.findIndex(n=>n.id==='sheriff')); const w=__j.save.w; w.map='wild'; w.x=__w.W_TOWN.x+140; w.y=__w.W_TOWN.y+30; } }, // v18-10: 입구 → 먼지마을 안 · 보안관 카드
     shop:()=>{ __w.toWild(); __w.near0=null; __w.WD.near=null; __w.tp(__w.W_SHOP[0][0],__w.W_SHOP[0][1]+10); __w.stepWild(0.02); },
     camp:()=>{ __w.toWild(); __w.near0=null; __w.WD.near=null; __w.tp(__w.W_CAMP[0][0],__w.W_CAMP[0][1]); __w.stepWild(0.02); },
     hideout:()=>{ __w.toWild(); __w.near0=null; __w.WD.near=null; __w.tp(__w.W_HIDE[0][0],__w.W_HIDE[0][1]+10); __w.stepWild(0.02); },

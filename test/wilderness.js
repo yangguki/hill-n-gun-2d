@@ -82,7 +82,7 @@ const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ con
   r=await pg.evaluate(()=>{ const p=__w.W_CAMP[0], D=__w.WD; D.h.hp=1; __w.tp(p[0],p[1]); __ws(0.1); return {hp:D.h.hp,camp:__j.save.w.camp,t:document.getElementById('ov').innerText.slice(0,10)}; });
   ok(r.hp===6&&r.camp.x>600&&/모닥불/.test(r.t),'모닥불: 체력 가득 · 다시 일어날 곳',r);
   r=await pg.evaluate(closeInfo); ok(r.full&&r.hit,'모닥불 닫기 화면 안',r); await pg.evaluate(()=>document.getElementById('bClose').click());
-  r=await pg.evaluate(()=>{ const p=__w.W_TOWN; __w.tp(p.x,p.y+10); __ws(0.1); const t=!!document.getElementById('wTown'); document.getElementById('wTown').click(); const sc=__st.SC; const go=[...document.querySelectorAll('#panel .pb')].map(b=>b.innerText.replace(/\s+/g,' ')).join('|'); return {t,sc,go}; });
+  r=await pg.evaluate(()=>{ const p=__w.W_TOWN; __w.tp(p.x,p.y+10); __ws(0.1); if(__w.WD.map==='town') __w.townTalkOv(__w.TOWN_NPC.findIndex(n=>n.id==='sheriff')); const t=!!document.getElementById('wTown'); document.getElementById('wTown').click(); const sc=__st.SC; const go=[...document.querySelectorAll('#panel .pb')].map(b=>b.innerText.replace(/\s+/g,' ')).join('|'); return {t,sc,go}; });
   ok(r.t&&r.sc==='village'&&/황야로/.test(r.go),'마을 입구 → 마을 · [황야로] 버튼',r);
   r=await pg.evaluate(()=>{ const b=[...document.querySelectorAll('#panel .pb')].find(b=>/황야로/.test(b.innerText)); b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); b.click(); const D=__w.WD; return {sc:__st.SC,x:Math.round(D.h.x),y:Math.round(D.h.y),ov:document.getElementById('ov').classList.contains('show')}; });
   ok(r.sc==='wild'&&!r.ov,'마을 → 황야 (마을 앞에서 이어서)',r);

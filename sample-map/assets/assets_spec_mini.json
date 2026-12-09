@@ -1,0 +1,372 @@
+{
+ "unit": "1 game unit = 2 px in these PNGs (draw at 0.5 scale). 10 units = 1 m (game shows dist/10 as m).",
+ "files": {
+  "pancho_idle.png": {
+   "frames": 2,
+   "cell": [
+    160,
+    160
+   ],
+   "pivot": [
+    80,
+    148
+   ],
+   "height_units": 56.0,
+   "fps": 3
+  },
+  "pancho_walk.png": {
+   "frames": 4,
+   "cell": [
+    160,
+    160
+   ],
+   "pivot": [
+    80,
+    148
+   ],
+   "height_units": 56.0,
+   "fps": 10
+  },
+  "pancho_hit.png": {
+   "frames": 1,
+   "cell": [
+    160,
+    160
+   ],
+   "pivot": [
+    80,
+    148
+   ],
+   "height_units": 56.0,
+   "fps": 1
+  },
+  "pancho_roll.png": {
+   "frames": 3,
+   "cell": [
+    160,
+    160
+   ],
+   "pivot": [
+    80,
+    148
+   ],
+   "height_units": 56.0,
+   "fps": 12
+  },
+  "outlaw_idle.png": {
+   "frames": 2,
+   "cell": [
+    150,
+    150
+   ],
+   "pivot": [
+    75,
+    140
+   ],
+   "height_units": 52.0,
+   "fps": 3
+  },
+  "outlaw_walk.png": {
+   "frames": 4,
+   "cell": [
+    150,
+    150
+   ],
+   "pivot": [
+    75,
+    140
+   ],
+   "height_units": 52.0,
+   "fps": 9
+  },
+  "outlaw_hit.png": {
+   "frames": 1,
+   "cell": [
+    150,
+    150
+   ],
+   "pivot": [
+    75,
+    140
+   ],
+   "height_units": 52.0,
+   "fps": 1
+  },
+  "outlaw_death.png": {
+   "frames": 3,
+   "cell": [
+    150,
+    150
+   ],
+   "pivot": [
+    75,
+    140
+   ],
+   "height_units": 52.0,
+   "fps": 8
+  },
+  "shadow_char.png": {
+   "pivot": [
+    40,
+    13
+   ],
+   "note": "draw under feet, offset +2,+1 units (light from top-left)"
+  },
+  "shadow_prop.png": {
+   "pivot": [
+    52,
+    17
+   ],
+   "note": "scale to prop footprint"
+  },
+  "prop_pine_1.png": {
+   "size": [
+    156,
+    174
+   ],
+   "pivot": [
+    78,
+    83
+   ],
+   "collide_r_units": 9.5
+  },
+  "prop_pine_2.png": {
+   "size": [
+    184,
+    206
+   ],
+   "pivot": [
+    92,
+    99
+   ],
+   "collide_r_units": 10.4
+  },
+  "prop_pine_3.png": {
+   "size": [
+    132,
+    146
+   ],
+   "pivot": [
+    66,
+    69
+   ],
+   "collide_r_units": 8.6
+  },
+  "prop_pine_4.png": {
+   "size": [
+    208,
+    232
+   ],
+   "pivot": [
+    104,
+    112
+   ],
+   "collide_r_units": 11.3
+  },
+  "prop_pine_5.png": {
+   "size": [
+    168,
+    188
+   ],
+   "pivot": [
+    84,
+    90
+   ],
+   "collide_r_units": 9.9
+  },
+  "prop_rock_pile.png": {
+   "size": [
+    140,
+    104
+   ],
+   "pivot": [
+    70,
+    88
+   ],
+   "collide_r_units": 14.0
+  },
+  "prop_cactus.png": {
+   "size": [
+    160,
+    192
+   ],
+   "pivot": [
+    80,
+    184
+   ],
+   "collide_r_units": 10.0
+  },
+  "ground_chunk.png": {
+   "size": [
+    2340,
+    1080
+   ],
+   "world_units": [
+    1170,
+    540
+   ],
+   "crossroads_centre_units": [
+    585,
+    300
+   ],
+   "note": "baked: desert/meadow blend, 4-way dirt path, brush strokes, tufts, flowers, pebbles"
+  }
+ },
+ "prop_draw_scale": {
+  "pine": 0.75,
+  "cactus": 0.6,
+  "rock_pile": 0.7
+ },
+ "prop_layout_units": [
+  {
+   "k": "pine_1",
+   "x": 384,
+   "y": 102
+  },
+  {
+   "k": "pine_5",
+   "x": 951,
+   "y": 73
+  },
+  {
+   "k": "cactus",
+   "x": 260,
+   "y": 69
+  },
+  {
+   "k": "pine_1",
+   "x": 1095,
+   "y": 347
+  },
+  {
+   "k": "rock_pile",
+   "x": 1128,
+   "y": 49
+  },
+  {
+   "k": "rock_pile",
+   "x": 149,
+   "y": 182
+  },
+  {
+   "k": "pine_1",
+   "x": 743,
+   "y": 215
+  },
+  {
+   "k": "rock_pile",
+   "x": 901,
+   "y": 262
+  },
+  {
+   "k": "pine_2",
+   "x": 427,
+   "y": 152
+  },
+  {
+   "k": "cactus",
+   "x": 98,
+   "y": 286
+  },
+  {
+   "k": "cactus",
+   "x": 405,
+   "y": 501
+  },
+  {
+   "k": "pine_4",
+   "x": 948,
+   "y": 198
+  },
+  {
+   "k": "pine_1",
+   "x": 973,
+   "y": 507
+  },
+  {
+   "k": "rock_pile",
+   "x": 84,
+   "y": 383
+  },
+  {
+   "k": "pine_4",
+   "x": 1147,
+   "y": 444
+  },
+  {
+   "k": "rock_pile",
+   "x": 1026,
+   "y": 202
+  },
+  {
+   "k": "cactus",
+   "x": 343,
+   "y": 402
+  },
+  {
+   "k": "cactus",
+   "x": 205,
+   "y": 230
+  },
+  {
+   "k": "pine_2",
+   "x": 1140,
+   "y": 373
+  },
+  {
+   "k": "cactus",
+   "x": 187,
+   "y": 115
+  },
+  {
+   "k": "cactus",
+   "x": 281,
+   "y": 272
+  },
+  {
+   "k": "pine_3",
+   "x": 315,
+   "y": 27
+  },
+  {
+   "k": "rock_pile",
+   "x": 158,
+   "y": 463
+  },
+  {
+   "k": "pine_5",
+   "x": 762,
+   "y": 402
+  },
+  {
+   "k": "cactus",
+   "x": 86,
+   "y": 59
+  },
+  {
+   "k": "rock_pile",
+   "x": 430,
+   "y": 38
+  },
+  {
+   "k": "pine_3",
+   "x": 715,
+   "y": 101
+  },
+  {
+   "k": "pine_2",
+   "x": 870,
+   "y": 403
+  },
+  {
+   "k": "rock_pile",
+   "x": 604,
+   "y": 130
+  },
+  {
+   "k": "rock_pile",
+   "x": 427,
+   "y": 377
+  }
+ ]
+}

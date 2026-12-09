@@ -35,6 +35,8 @@ function uiIcon(id,r,t){ const s=r/32; ctx.save(); ctx.scale(s,s);
   else if(id==='dyn'){ ctx.translate(-1,-2); ctx.rotate(0.62); rr(-7,-15,14,28,4); outlineFill('#f2803e',2.6); ctx.fillStyle='rgba(255,236,200,.85)'; ctx.fillRect(-7,-7,14,3); ctx.fillRect(-7,5,14,3); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(-4,-13,3,24);
     ctx.beginPath(); ctx.moveTo(0,-15); ctx.quadraticCurveTo(2,-21,7,-22); ctx.lineWidth=2.4; ctx.strokeStyle=INK; ctx.stroke(); starPath(8,-23,5.5,(t||0)*3); outlineFill('#ffe34c',1.5); }
   else if(id==='gun'||id==='rl'){ ctx.translate(-2,id==='rl'?-7:-1); uiRevolver(1); }
+  else if(id==='quest'){ ctx.translate(0,-4); rr(-12,-13,24,26,3); outlineFill('#fff4dc',2.4); for(let i=0;i<3;i++){ ctx.fillStyle=INK; ctx.fillRect(-7,-7+i*6,14,2); } ctx.beginPath(); ctx.arc(9,9,6,0,6.28); outlineFill('#F0883A',2); T('!',9,9.5,9,INK,'center',0); }
+  else if(id==='talk'){ ctx.translate(0,-4); rr(-14,-11,28,19,8); outlineFill('#fffbe8',2.4); ctx.beginPath(); ctx.moveTo(-5,8); ctx.lineTo(-9,15); ctx.lineTo(2,8); ctx.closePath(); outlineFill('#fffbe8',2); ctx.fillStyle=INK; for(const dx of[-7,0,7]){ ctx.beginPath(); ctx.arc(dx,-1,2.2,0,6.28); ctx.fill(); } }
   else if(id==='punch'){ ctx.translate(0,-4); rr(-11,-9,22,16,6); outlineFill('#fff0dc',2.6); ctx.strokeStyle='rgba(120,70,40,.6)'; ctx.lineWidth=1.8; for(const xx of[-4,0,4]){ ctx.beginPath(); ctx.moveTo(xx,-8); ctx.lineTo(xx,-2); ctx.stroke(); } rr(-7,7,14,6,2); outlineFill('#c98a5a',2.2); }
   ctx.restore(); }
 // 버튼 하나 그리기 b={id,x,y,r,txt,key} · st={down,cd,pop,alpha,touch,extra}

@@ -18,24 +18,30 @@ async function run(vp,suf){
     ok(/NET_V=13,/.test(src)&&/TM_V=17,/.test(src),'NET_V 13 · TM_V 17 그대로');
     ok(!BAN.some(w=>src.includes(w)),'금지어 없음 (index.html)');
     ok(!/#e8573f|#ff3b30|#d22|#c00|crimson|blood/i.test(a1),'1막 그림에 빨간색 · 피 없음');
-    ok(/pact1\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 pact1.js');
-    ok(fs.readFileSync(ROOT+'sw.js','utf8').includes("hng-v18-8"),'캐시 이름 hng-v18-8');
+    ok(/ptown\.js pact1\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 pact1.js');
+    ok(fs.readFileSync(ROOT+'sw.js','utf8').includes("hng-v18-10"),'캐시 이름 hng-v18-10');
   }
   // ---- 새 세이브 → 1막 바로 시작 (전단 카드 없음)
   r=await pg.evaluate(()=>{ __cg.showModes(); document.getElementById('mCamp').click(); return {sc:__st.SC,a1:JSON.parse(JSON.stringify(__w.a1)),ov:ovShow(),map:__w.WD&&__w.WD.map,onb:__j.save.j.onb,started:__j.save.j.started,ctl:__j.save.j.ctl}; });
-  ok(r.sc==='wild'&&r.map==='wild'&&!r.ov&&r.a1.st===0&&!r.a1.done,'새 세이브: 바로 먼지마을 황야 · 카드 없이 시작 (1막 0단계)',r);
+  ok(r.sc==='wild'&&r.map==='town'&&!r.ov&&r.a1.st===0&&!r.a1.done,'새 세이브: 먼지마을(전투 없는 마을)에서 카드 없이 시작 (1막 0단계)',r);
   ok(r.onb&&r.onb.skip&&r.started,'예전 초반 안내 대신 1막 흐름 (onb.skip)',r.onb);
-  r=await pg.evaluate(()=>{ __j.save.j.tut.move=1; const D=__ws(1.0); return {foes:D.en.filter(e=>e.a1o).length,ban:D.banner&&D.banner.s}; });
-  ok(r.foes===3,'시작 1초 안에 무법자 3명 (설명 없이 바로 싸움)',r);
+  r=await pg.evaluate(()=>{ __j.save.j.tut.move=1; const D=__ws(1.0); return {foes:D.en.length,tg:__w.wTarget()&&__w.wTarget().n}; });
+  ok(r.foes===0&&/마을 문/.test(r.tg||''),'마을엔 적 없음 · 화살표: 마을 문 밖 목장 길',r);
+  r=await pg.evaluate(()=>{ __w.tp(__w.TOWN_GATE.x-10,__w.TOWN_GATE.y); __ws(0.2); return __w.WD.map; });
+  ok(r==='wild','마을 문을 지나면 황야 (목장 길)',r);
+  r=await pg.evaluate(()=>{ __j.save.j.tut.move=1; const D=__ws(1.0); return {foes:__w.a1R.foes.length,ban:D.banner&&D.banner.s}; });
+  ok(r.foes===3,'문 밖 1초 안에 무법자 3명 (설명 없이 바로 싸움)',r);
   await shot('01_opening_action',true);
   r=await pg.evaluate(()=>{ const b0=__j.save.bank; let t=0; __ws(20,()=>{ t+=0.025; return __w.a1.st>=1; }); const D=__w.WD; return {st:__w.a1.st,t:+t.toFixed(1),coins:D.coins.length,kills:D.kills,b0,b1:__j.save.bank,tg:__w.wTarget()}; });
   ok(r.st===1&&r.t<12,'자동 사격으로 10초쯤에 첫 싸움 끝 → 1단계',r);
   ok(r.coins>0||r.b1>r.b0,'첫 적이 코인을 떨어뜨려요',r);
-  ok(r.tg&&r.tg.n==='폴 가족 집','노란 화살표: 폴 가족 집',r.tg);
+  ok(r.tg&&r.tg.n==='먼지마을','노란 화살표: 먼지마을로 돌아가기',r.tg);
+  r=await pg.evaluate(()=>{ __w.tp(__w.W_TOWN.x,__w.W_TOWN.y); __ws(0.3); return {map:__w.WD.map,tg:__w.wTarget()&&__w.wTarget().n,foes:__w.WD.en.length}; });
+  ok(r.map==='town'&&/마사/.test(r.tg||'')&&r.foes===0,'먼지마을 입구 → 마을 안 · 화살표: 폴 가족 마사',r);
   r=await pg.evaluate(()=>__w.wPois().filter(p=>p.k==='hide'||p.k==='jwit').length);
   ok(r===0,'1막 동안 현상수배 은신처 · 붉은 협곡 증인은 숨겨요',r);
   // ---- 사건 소개
-  r=await pg.evaluate(()=>{ __w.tp(__w.A1_HOME.x,__w.A1_HOME.y+40); __ws(0.3); return {ov:ovShow(),t:ovTxt()}; });
+  r=await pg.evaluate(()=>{ const n=__w.TOWN_NPC[0]; __w.tp(n.x+30,n.y+20); __ws(0.3); const i=__w.townNear(); __w.townTalkOv(i); return {ov:ovShow(),t:ovTxt(),i}; });
   ok(r.ov&&/금고, 말, 강아지/.test(r.t)&&/비스킷은 제일 용감해요/.test(r.t)&&/모자가 어디 갔지/.test(r.t)&&/강아지는 안 돼요/.test(r.t),'집에 가면 사건 카드 (한 줄 사건 + 루시 · 행크 · 마사)',r.t.slice(0,80));
   await shot('02_case_intro',true);
   await close(); r=await pg.evaluate(()=>({st:__w.a1.st,log:__w.a1.log,tg:__w.wTarget()}));
@@ -70,6 +76,8 @@ async function run(vp,suf){
   await shot('05_jwi_testimony',true);
   await close(); r=await pg.evaluate(()=>{ __ws(1.2); return {st:__w.a1.st,mouse:__w.a1.mouse,met:__j.save.j.met.jwi,fol:!!(__w.a1R&&__w.a1R.fol)}; });
   ok(r.st===4&&r.mouse&&r.met&&r.fol,'쥐돌이 합류: 동료로 따라와요 · 주인공 고르기에도 등록(met)',r);
+  r=await pg.evaluate(()=>{ const tg=__w.wTarget().n; __w.tp(__w.TOWN_GATE.x-10,__w.TOWN_GATE.y); __ws(0.2); return {tg,map:__w.WD.map}; });
+  ok(/마을 문/.test(r.tg)&&r.map==='wild','4단계: 화살표 마을 문 → 문 밖 발자국 길',r);
   // ---- 갈림길 · 똘마니 · 총 상자
   r=await pg.evaluate(()=>{ __w.tp(__w.A1_FORK.x,__w.A1_FORK.y+40); __ws(0.3); return {ov:ovShow(),t:ovTxt()}; });
   ok(r.ov&&/신발이 거꾸로야/.test(r.t),'갈림길: 쥐돌이 「말발굽 신발이 거꾸로야」',r.t.slice(0,50));

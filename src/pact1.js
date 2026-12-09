@@ -2,13 +2,14 @@
    새 세이브: 먼지마을 폴 가족 목장에서 바로 싸움 → 사건 소개 → 단서 3개 → 목격자 쥐돌이(구르기) → 발자국 길 · 더 강한 총
    → 보스 빈털터리 밥(폭탄) → 가족 상봉 · 톱니 흠집 · 키로 · 편지 「내일 새 의뢰 도착」 → 의뢰 게시판 → 붉은 협곡 사건.
    기존 세이브는 그대로(done:1, old:1). 대전 · 넷코드 손대지 않음. */
-const A1_HOME={x:560,y:1035}, A1_BARREL={x:405,y:1012}, A1_FORK={x:800,y:1250}, A1_FAKE={x:930,y:1110}, A1_HIDE={x:1040,y:1420}, A1_CHEST={x:835,y:1300};
-const A1_BOX={x0:330,x1:820,y0:900,y1:1200};
+/* v18-10: 폴 가족 목장은 먼지마을(map 'town') 안 · 싸움(0단계 · 4~6단계)은 마을 문 밖 넓은 황야 */
+const A1_HOME={x:360,y:860}, A1_BARREL={x:112,y:905}, A1_FORK={x:800,y:1250}, A1_FAKE={x:930,y:1110}, A1_HIDE={x:1040,y:1420}, A1_CHEST={x:835,y:1300};
+const A1_BOX={x0:110,x1:660,y0:880,y1:1040};
 const A1_BOB_HP=3000;
 const A1_CLUE=[
-  {x:705,y:1040,n:'매듭째 풀린 밧줄',d:'마구간 기둥의 밧줄이 끊기지 않고 매듭째 풀려 있어요.',who:'판초',line:'밧줄이 안 끊겼어. 풀렸다는 건, 말이 아는 사람이라는 거야.'},
-  {x:470,y:1100,n:'빈 목줄 · 소시지 부스러기',d:'비스킷의 빈 목줄 옆으로 소시지 부스러기가 길처럼 떨어져 있어요.',who:'판초',line:'소시지로 꾀어냈구나. 비스킷이 제일 좋아하는 거잖아.'},
-  {x:650,y:1168,n:'이상한 말발굽 자국',d:'발굽 자국은 마을 쪽을 보는데, 번개는 마을 밖으로 사라졌어요.',who:'판초',line:'발굽 자국이 앞으로 가는데 말은 뒤로 갔다고? 말이 마술사야?'}];
+  {x:570,y:880,n:'매듭째 풀린 밧줄',d:'마구간 기둥의 밧줄이 끊기지 않고 매듭째 풀려 있어요.',who:'판초',line:'밧줄이 안 끊겼어. 풀렸다는 건, 말이 아는 사람이라는 거야.'},
+  {x:220,y:985,n:'빈 목줄 · 소시지 부스러기',d:'비스킷의 빈 목줄 옆으로 소시지 부스러기가 길처럼 떨어져 있어요.',who:'판초',line:'소시지로 꾀어냈구나. 비스킷이 제일 좋아하는 거잖아.'},
+  {x:620,y:1010,n:'이상한 말발굽 자국',d:'발굽 자국은 마을 쪽을 보는데, 번개는 마을 밖으로 사라졌어요.',who:'판초',line:'발굽 자국이 앞으로 가는데 말은 뒤로 갔다고? 말이 마술사야?'}];
 const A1_STEP=['총은 알아서 쏴요 · 무법자를 물리쳐요','폴 가족 집으로 가요','반짝이는 단서를 찾아요','헛간 통 뒤의 목격자를 잡아요','발자국 길을 따라가요','빈털터리 밥을 붙잡아요','사건 마무리','해결!'];
 function a1Init(){ if(!save) return null; if(save.a1&&typeof save.a1==='object') return save.a1;
   const j=save.j||{}, w=save.w||{}, jo=w.jo||{};
@@ -21,27 +22,29 @@ function a1On(){ const a=save&&save.a1; return !!(a&&!a.done&&jOn()); }
 function a1Done(){ const a=save&&save.a1; return !a||!!a.done; }
 function a1Act(){ return a1On()&&WD&&WD.map==='wild'&&!WD.cv; }
 function a1Hold(){ return a1Act(); }
+function a1Here(){ return a1On()&&WD&&(WD.map==='wild'||WD.map==='town')&&!WD.cv; }
 function a1HoldDyn(){ return a1Act()&&a1S().st<5; }
 function a1New(){ jInit(); const a=a1Init(); return !!(a&&!a.done&&jOn()&&!save.j.started); }
 function a1Log(k){ const a=a1S(); a.log=a.log||{}; if(!a.log[k]){ a.log[k]=1; persist(); } }
 function a1Set(st){ const a=a1S(); a.st=st; persist(); if(window.__a1Log) window.__a1Log.push(['st',st]); }
 /* ---- 시작 ---- */
-function a1Start(){ const j=save.j; j.started=true; if(j.onb==null) j.onb={skip:1,a1:1}; const w=wInitSave(); w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; persist();
-  toWild({heal:true}); WD.banner={s:'1막 · 폴 가족 사건',sub:'먼지마을 폴 목장 · 총은 알아서 쏴요!',t:0}; if(window.__a1Log) window.__a1Log.push(['start']); }
+function a1Start(){ const j=save.j; j.started=true; if(j.onb==null) j.onb={skip:1,a1:1}; const w=wInitSave(); w.map='town'; w.x=TOWN_START.x; w.y=TOWN_START.y; persist();
+  toWild({heal:true}); WD.banner={s:'1막 · 폴 가족 사건',sub:'먼지마을 · 마을 문 밖 목장 길에서 총소리가!',t:0}; WD.tReg=0; jToast('노란 화살표를 따라 마을 문으로 · 마을 안에선 싸우지 않아요'); if(window.__a1Log) window.__a1Log.push(['start']); }
 function a1R(){ const D=WD; if(!D.a1) D.a1={t:0,foes:[],tele:[],doors:[],say:null,fol:null,m:null,chest:null,bob:null,mins:[],endT:0}; return D.a1; }
 function a1Foe(x,y,o){ const M=WMAPS.wild; x=clamp(x,60,M.w-60); y=clamp(y,60,M.h-60);
   const e={g:-3,x,y,hx:x,hy:y,hp:o.hp,max:o.hp,r:13,col:W_EC[0],reg:0,lead:false,star:false,spd:o.spd||50,fire:o.fire!=null?o.fire:999,agg:true,hit:0,face:-1,wt:0,wx:x,wy:y,ph:Math.random()*3,a1o:o.tag||1};
   WD.en.push(e); WD.fx.push({k:'poof',x,y,t:0}); return e; }
 function a1Say(s,who,dur){ const R=a1R(); R.say={s,who:who||'bob',t:0,d:dur||3.2}; }
 /* ---- 매 프레임 ---- */
-function a1Step(dt){ if(!a1Act()) { if(WD&&WD.map==='wild'&&!WD.cv&&save.a1&&save.a1.mouse) a1Follow(dt); return; }
+function a1Step(dt){ const tw=!!(WD&&WD.map==='town'&&!WD.cv), wl=!!(WD&&WD.map==='wild'&&!WD.cv); if(!a1On()||!(tw||wl)) { if((tw||wl)&&save.a1&&save.a1.mouse) a1Follow(dt); return; }
   const D=WD, h=D.h, a=a1S(), R=a1R(); R.t+=dt; if(R.say){ R.say.t+=dt; if(R.say.t>R.say.d) R.say=null; }
   if(a.mouse) a1Follow(dt);
-  if(a.st===0){ // 0~10초: 바로 싸움
+  if(wl&&a.st===0){ // 마을 문 밖: 바로 싸움
     if(!R.sp&&R.t>0.5){ R.sp=1; const dir=h.x<W_TOWN.x+400?1:-1; for(let i=0;i<3;i++) R.foes.push(a1Foe(h.x+dir*(230+i*34),h.y-60+i*60,{hp:14,spd:44})); jToast('무법자가 목장에 나타났어요! 총은 알아서 쏴요'); }
-    if(R.sp&&R.foes.every(e=>e.dead||!D.en.includes(e))){ a1Set(1); D.banner={s:'좋아요!',sub:'폴 가족 집에서 누가 손을 흔들어요',t:0}; jToast('노란 화살표를 따라 폴 가족 집으로 가요'); }
+    if(R.sp&&R.foes.every(e=>e.dead||!D.en.includes(e))){ a1Set(1); D.banner={s:'좋아요!',sub:'먼지마을 폴 가족 목장에서 누가 손을 흔들어요',t:0}; jToast('노란 화살표를 따라 먼지마을로 돌아가요'); }
     else if(R.sp&&R.t>45){ for(const e of R.foes) if(!e.dead) wKill(e); } }
-  if(a.st===3) a1MouseStep(dt);
+  if(tw&&a.st===3) a1MouseStep(dt);
+  if(tw) return;
   if(a.st===4) a1TrackStep(dt);
   if(a.st===5) a1BossStep(dt);
   if(a.st===6&&R.endT>0){ R.endT-=dt; if(R.endT<=0) a1EndOv(1); }
@@ -62,7 +65,7 @@ function a1MouseStep(dt){ const D=WD, h=D.h, R=a1R(); if(!R.m) R.m={x:A1_BARREL.
     const B=A1_BOX, pad=40; if(m.x<B.x0+pad) vx+=1.6; if(m.x>B.x1-pad) vx-=1.6; if(m.y<B.y0+pad) vy+=1.6; if(m.y>B.y1-pad) vy-=1.6;
     const l=Math.hypot(vx,vy)||1; if(d<380){ m.x+=vx/l*sp*dt; m.y+=vy/l*sp*dt; m.step+=dt*16; m.face=vx>=0?1:-1; }
     m.x=clamp(m.x,B.x0,B.x1); m.y=clamp(m.y,B.y0,B.y1);
-    if(d<46+(h.roll>0?14:0)){ m.st='caught'; m.t=0; WD.fx.push({k:'poof',x:m.x,y:m.y,t:0}); sfx.win&&sfx.win(); setTimeout(()=>{ if(SC==='wild') a1MouseOv(); },350); } } }
+    if(d<46+(h.roll>0?14:0)){ m.st='caught'; m.t=0; WD.fx.push({k:'poof',x:m.x,y:m.y,t:0}); sfx.win&&sfx.win(); setTimeout(()=>{ if(SC==='wild'&&!a1S().mouse) a1MouseOv(); },350); } } }
 /* ---- 발자국 길 · 똘마니 · 총 상자 ---- */
 function a1TrackStep(dt){ const D=WD, h=D.h, a=a1S(), R=a1R();
   if(a.fork&&!a.gun){ if(!R.trk){ R.trk=1; for(let i=0;i<3;i++) R.mins.push(a1Foe(A1_CHEST.x-40+i*40,A1_CHEST.y-50+(i%2)*30,{hp:24,spd:52,fire:2.4+i*0.5,tag:'trk'})); jToast('밧줄 든 똘마니들! 총은 가까운 적을 알아서 쏴요'); }
@@ -94,17 +97,18 @@ function a1Kill(e){ const D=WD, R=a1R(), a=a1S(); e.dead=true; WD.kills++; for(l
   a.bob=1; R.bobDown={x:e.x,y:e.y,t:0}; a1Say('아야… 이건 아야지, 반짝이는 별이다 별.','bob',3); a1Set(6); a1Log('caught'); R.endT=1.6; setMusic&&setMusic('desert'); if(window.__a1Log) window.__a1Log.push(['bobDown']); }
 /* ---- POI ---- */
 function a1Pois(L){ if(!save.a1) return; const a=save.a1;
-  L.push({key:'a1home',k:'a1',sub:'home',x:A1_HOME.x,y:A1_HOME.y,r:a1On()?58:0});
   if(!a1On()) return;
-  if(a.st===2) A1_CLUE.forEach((c,i)=>{ if(!a.clue[i]) L.push({key:'a1c'+i,k:'a1',sub:'clue',i,x:c.x,y:c.y,r:36}); });
   if(a.st===4&&!a.fork) L.push({key:'a1fork',k:'a1',sub:'fork',x:A1_FORK.x,y:A1_FORK.y,r:70}); }
+function a1PoisTown(L){ const a=save.a1; if(!a||!a1On()) return;
+  if(a.st===2) A1_CLUE.forEach((c,i)=>{ if(!a.clue[i]) L.push({key:'a1c'+i,k:'a1',sub:'clue',i,x:c.x,y:c.y,r:36}); }); }
 function a1Trig(p){ const a=a1S(); if(!a1On()) return;
-  if(p.sub==='home'){ if(a.st===1) return a1IntroOv(); if(a.st>=2&&a.st<6) return a1FamilyOv(); return; }
   if(p.sub==='clue'&&a.st===2) return a1ClueOv(p.i);
   if(p.sub==='fork'&&a.st===4&&!a.fork) return a1ForkOv(); }
-function a1Target(){ const a=a1S(), R=WD?a1R():{};
-  if(a.st===0) return null;
-  if(a.st===1) return {x:A1_HOME.x,y:A1_HOME.y+20,n:'폴 가족 집'};
+function a1Target(){ const a=a1S(), R=WD?a1R():{}, tw=!!(WD&&WD.map==='town'), M=TOWN_NPC[0];
+  if(a.st===0) return tw?{x:TOWN_GATE.x,y:TOWN_GATE.y,n:'마을 문 밖 목장 길'}:null;
+  if(a.st===1) return tw?{x:M.x,y:M.y,n:'폴 가족 · 마사'}:{x:W_TOWN.x,y:W_TOWN.y,n:'먼지마을'};
+  if(a.st>=2&&a.st<=3&&!tw) return {x:W_TOWN.x,y:W_TOWN.y,n:'먼지마을'};
+  if(a.st>=4&&a.st<=5&&tw) return {x:TOWN_GATE.x,y:TOWN_GATE.y,n:'마을 문 → 발자국 길'};
   if(a.st===2){ const i=A1_CLUE.findIndex((c,k)=>!a.clue[k]); if(i>=0) return {x:A1_CLUE[i].x,y:A1_CLUE[i].y,n:'단서 '+(a1ClueN()+1)+'/3'}; }
   if(a.st===3){ const m=R.m; return m?{x:m.x,y:m.y,n:'목격자 쥐돌이'}:{x:A1_BARREL.x,y:A1_BARREL.y,n:'헛간 통 뒤'}; }
   if(a.st===4){ if(!a.fork) return {x:A1_FORK.x,y:A1_FORK.y,n:'갈림길'}; if(!a.gun) return R.chest?{x:R.chest.x,y:R.chest.y,n:'상자'}:{x:A1_CHEST.x,y:A1_CHEST.y,n:'똘마니'}; return {x:A1_HIDE.x,y:A1_HIDE.y,n:'바위틈 은신처'}; }
@@ -116,7 +120,7 @@ const A1_IMG={};
 function a1Img(k){ if(A1_IMG[k]) return A1_IMG[k]; const W0=96,H0=96; const [c,x]=mkCanvas(W0,H0,2);
   withCtx(x,()=>{ const g=ctx.createRadialGradient(W0/2,H0*0.5,4,W0/2,H0*0.5,W0*0.7); g.addColorStop(0,'#fffbe8'); g.addColorStop(1,'#f3dfb0'); ctx.fillStyle=g; ctx.fillRect(0,0,W0,H0);
     ctx.save(); ctx.translate(W0/2,H0*0.84);
-    if(k==='masa'||k==='hank'||k==='lucy'||k==='kiro'){ ctx.scale(1.55,1.55); a1Person(0,0,k,0,{}); }
+    if(['masa','hank','lucy','kiro','sheriff','shop','cook','guard','vill'].includes(k)){ ctx.scale(1.55,1.55); a1Person(0,0,k,0,{}); }
     else if(k==='bob'||k==='bobd'){ ctx.scale(1.2,1.2); a1BobBody(0,0,0,{down:k==='bobd',face:1}); }
     else if(k==='horse'){ ctx.translate(0,-6); ctx.scale(1.25,1.25); a1Horse(0,0,0,1); }
     else if(k==='dog'){ ctx.scale(1.9,1.9); a1Dog(0,0,0,1); }
@@ -147,7 +151,7 @@ function a1ClueOv(i){ const a=a1S(), c=A1_CLUE[i]; a.clue[i]=1; persist(); a1Log
 function a1MouseOv(){ const a=a1S(); a1Log('jwi');
   a1Card('목격자: 쥐돌이',a1Line('jwi','나 쥐 아니야. 헛간 관리 담당이야!')+'<p class="mini" style="text-align:center;margin:2px 0">판초가 시계방 비스킷 부스러기를 건넸어요. 쥐돌이가 진정했어요.</p>'+
     a1Line('jwi','그 아저씨가 자루를 멨는데 자루에서 멍멍 소리가 났어. 멍멍! 진짜!')+a1Line('jwi','그리고 빈 주머니 노래를 흥얼거렸어. 「주머니엔 먼지~ 먼지뿐~」')+a1Line('pancho','고장 난 건 고치면 돼. 사라진 건… 찾으면 되고. 같이 가자!'),
-    '쥐돌이와 같이 가요',()=>{ a.mouse=1; save.j.met=save.j.met||{}; save.j.met.jwi=1; a1Set(4); const R=a1R(); R.m=null; R.fol={x:WD.h.x-40,y:WD.h.y+8,step:0}; WD.banner={s:'쥐돌이가 동료가 됐어요!',sub:'발자국 길을 따라 갈림길로',t:0}; }); }
+    '쥐돌이와 같이 가요',()=>{ a.mouse=1; save.j.met=save.j.met||{}; save.j.met.jwi=1; a1Set(4); const R=a1R(); R.m=null; R.fol={x:WD.h.x-40,y:WD.h.y+8,step:0}; WD.banner={s:'쥐돌이가 동료가 됐어요!',sub:'마을 문 밖 발자국 길을 따라 갈림길로',t:0}; }); }
 function a1ForkOv(){ const a=a1S(); a.fork=1; persist(); a1Log('fork');
   a1Card('갈림길 · 진짜 길은?','<p style="margin:2px 0;font-size:13.5px">발굽 자국은 마을 쪽(북쪽)을 보지만, 자루 끌린 자국과 소시지 냄새는 협곡 입구(남동쪽)로 이어져요.</p>'+
     a1Line('jwi','말발굽 신발이 거꾸로야. 말이 거꾸로 걸은 게 아니라 신발이 거꾸로야!')+a1Line('pancho','그럼 진짜 길은 협곡 입구 바위틈이야. 가자!'),'진짜 길로!',()=>{ jToast('밧줄 든 똘마니들이 길을 막았어요!'); }); }
@@ -177,7 +181,9 @@ function a1CaseOv(back){ const a=a1S(), L=a.log||{}; const row=(ok,s)=>'<div sty
     '</div><button class="big" id="bClose">닫기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); if(back) back(); else hideOv(); }; }
 function a1PauseLine(){ const a=save&&save.a1; if(!a||a.old&&a.done) return ''; return '<p class="mini" style="text-align:center;margin:2px 0">📒 1막 「폴 가족 사건」 · '+(a.done?'해결!':A1_STEP[a.st]||'')+' <button class="big sm" id="a1LogB" style="margin:0 0 0 6px;padding:2px 10px;font-size:12px">수첩</button></p>'; }
 /* ---- 화면 위 ---- */
-function a1Chip(t){ if(!a1Act()||WD.tr) return; const a=a1S(); const txt='1막 · '+(a.st===2?'단서 '+a1ClueN()+'/3':A1_STEP[a.st]||''); ctx.save(); ctx.font='800 11px '+FONT; const wd=Math.min(W-420,Math.max(150,ctx.measureText(txt).width+44)), x=W/2-wd/2, y=4;
+function a1StepTxt(){ const a=a1S(), tw=!!(WD&&WD.map==='town'); return tw&&a.st===0?'마을 문 밖 무법자를 물리쳐요':(tw&&(a.st===4||a.st===5)?'마을 문 밖 발자국 길로':(!tw&&a.st>=1&&a.st<=3?'먼지마을로 돌아가요':A1_STEP[a.st]||'')); }
+function a1Chip(t){ if(!a1Here()||WD.tr) return; const a=a1S(), tg=a1Target(), tw=WD.map==='town'; let txt='1막 · '+(a.st===2?'단서 '+a1ClueN()+'/3':a1StepTxt());
+  if(tg) txt+=' · '+Math.max(1,Math.round(Math.hypot(tg.x-WD.h.x,tg.y-WD.h.y)/10))+'M'; ctx.save(); ctx.font='800 11px '+FONT; const wd=Math.min(W-420,Math.max(150,ctx.measureText(txt).width+44)), x=W/2-wd/2, y=4;
   rr(x,y,wd,22,11); ctx.fillStyle='rgba(255,247,222,.94)'; ctx.fill(); ctx.lineWidth=2.2; ctx.strokeStyle=INK; ctx.stroke(); T('📒',x+14,y+12,11,INK,'center',0); T(txt,x+26,y+12,11,INK,'left',0); ctx.restore(); }
 function a1Hud(t){ if(!a1Act()) return; const R=a1R(), b=R.bob; if(!b||b.dead) return; const Q=joHudRect(), w=Q.w-16, x=Q.x+8, y=Q.y+24; ctx.save();
   woodPlate(x-8,y-24,w+16,44); T('빈털터리 밥',x+4,y-11,13,'#fff4c8','left',3);
@@ -185,12 +191,9 @@ function a1Hud(t){ if(!a1Act()) return; const R=a1R(), b=R.bob; if(!b||b.dead) r
   rr(x,y-1,w,12,6); ctx.fillStyle=INK; ctx.fill(); rr(x+2,y+1,Math.max(0,(w-4)*clamp(b.hp/b.max,0,1)),8,4); ctx.fillStyle='#e0b040'; ctx.fill(); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.fillRect(x+w*0.5-1,y,2,10); ctx.restore(); }
 /* ---- 바닥 ---- */
 function a1DrawGround(t){ if(!WD||WD.map!=='wild'||WD.cv||!save.a1) return; const a=save.a1, on=a1On();
-  ctx.save(); ctx.beginPath(); ctx.ellipse(A1_HOME.x,A1_HOME.y+30,250,130,0,0,6.28); ctx.fillStyle='#aba666'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='rgba(90,90,40,.35)'; ctx.stroke();
-  for(let i=0;i<26;i++){ const aa=i/26*6.28, px=A1_HOME.x+Math.cos(aa)*262, py=A1_HOME.y+30+Math.sin(aa)*140; if(aa>1.2&&aa<1.95) continue; rr(px-3,py-16,6,18,2); outlineFill('#b98a5a',1.6); }
-  ctx.fillStyle='rgba(120,90,50,.45)'; for(let i=0;i<8;i++){ ctx.beginPath(); ctx.ellipse(A1_HOME.x+rand(0,0)-200+i*55,A1_HOME.y+70+Math.sin(i)*8,12,4,0,0,6.28); ctx.fill(); }
-  if(on&&a.st===2&&!a.clue[1]){ ctx.fillStyle='#c98a5a'; for(let i=0;i<9;i++){ ctx.beginPath(); ctx.arc(A1_CLUE[1].x+i*16,A1_CLUE[1].y+10+Math.sin(i*1.7)*6,2.6,0,6.28); ctx.fill(); } }
+  ctx.save();
   if(on&&a.st>=4&&a.st<6){ ctx.fillStyle='rgba(80,55,30,.45)'; const dots=(x0,y0,x1,y1,n)=>{ for(let i=0;i<n;i++){ const f=i/n; ctx.beginPath(); ctx.ellipse(x0+(x1-x0)*f+(i%2?5:-5),y0+(y1-y0)*f,6,3.5,0.4,0,6.28); ctx.fill(); } };
-    dots(A1_CLUE[2].x,A1_CLUE[2].y,A1_FORK.x,A1_FORK.y,8); dots(A1_FORK.x,A1_FORK.y,A1_FAKE.x,A1_FAKE.y,7); dots(A1_FORK.x,A1_FORK.y,A1_HIDE.x,A1_HIDE.y,12);
+    dots(W_TOWN.x+140,W_TOWN.y+30,A1_FORK.x,A1_FORK.y,10); dots(A1_FORK.x,A1_FORK.y,A1_FAKE.x,A1_FAKE.y,7); dots(A1_FORK.x,A1_FORK.y,A1_HIDE.x,A1_HIDE.y,12);
     if(a.fork){ T('진짜 길 →',A1_FORK.x+70,A1_FORK.y+58,12,'#fff4c8','center',3); T('가짜 길',A1_FAKE.x-30,A1_FAKE.y+30,11,'rgba(255,244,200,.7)','center',3); } }
   // 바위틈 은신처
   if(on&&a.st>=4&&a.st<6){ const x=A1_HIDE.x, y=A1_HIDE.y-60; for(const [dx,s] of[[-70,40],[70,46],[0,30]]){ ctx.beginPath(); ctx.ellipse(x+dx,y,s,s*0.7,0,0,6.28); outlineFill('#a8907a',2.4); } ctx.beginPath(); ctx.ellipse(x,y+6,18,26,0,0,6.28); ctx.fillStyle='#3e3030'; ctx.fill(); }
@@ -198,11 +201,15 @@ function a1DrawGround(t){ if(!WD||WD.map!=='wild'||WD.cv||!save.a1) return; cons
   for(const q of R.tele){ if(q.t<0) continue; const f=clamp(q.t/q.d,0,1); ctx.save(); ctx.translate(q.x,q.y); ctx.scale(1,0.62); ctx.beginPath(); ctx.arc(0,0,q.r,0,6.28); ctx.fillStyle='rgba(255,220,80,'+(q.done?0.0:0.14+f*0.2)+')'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='rgba(255,210,60,.9)'; ctx.setLineDash([8,6]); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(0,0,q.r*f,0,6.28); ctx.fillStyle='rgba(255,200,60,.28)'; ctx.fill(); if(q.done){ ctx.globalAlpha=0.7; for(let k=0;k<5;k++){ ctx.beginPath(); ctx.arc(Math.cos(k*1.3)*q.r*0.5,Math.sin(k*1.3)*q.r*0.5,16,0,6.28); ctx.fillStyle='#d9c8a8'; ctx.fill(); } } ctx.restore(); }
   for(const d of R.doors){ ctx.save(); ctx.globalAlpha=clamp(d.t*2,0,1)*clamp((2.2-d.t)*2,0,1)*0.8; ctx.translate(d.x,d.y-30); a1Gear(0,0,30,10,'rgba(70,50,90,.85)'); ctx.beginPath(); ctx.arc(0,0,12,0,6.28); ctx.fillStyle='#2a1e34'; ctx.fill(); ctx.restore(); } }
+function a1TownGround(t){ const a=save.a1; if(!a||!a1On()) return; ctx.save();
+  if(a.st===2&&!a.clue[1]){ ctx.fillStyle='#c98a5a'; for(let i=0;i<9;i++){ ctx.beginPath(); ctx.arc(A1_CLUE[1].x+20+i*16,A1_CLUE[1].y+10+Math.sin(i*1.7)*6,2.6,0,6.28); ctx.fill(); } }
+  if(a.st>=2&&a.st<6){ ctx.fillStyle='rgba(80,55,30,.4)'; for(let i=0;i<9;i++){ const f=i/9; ctx.beginPath(); ctx.ellipse(A1_CLUE[2].x+f*(TOWN_GATE.x-A1_CLUE[2].x)*0.25+(i%2?5:-5),A1_CLUE[2].y-f*60,6,3.5,0.4,0,6.28); ctx.fill(); } }
+  ctx.restore(); }
 function a1Gear(x,y,r,n,col){ ctx.beginPath(); for(let i=0;i<n*2;i++){ const aa=i/(n*2)*6.28, rr1=i%2?r:r*0.8; ctx.lineTo(x+Math.cos(aa)*rr1,y+Math.sin(aa)*rr1); } ctx.closePath(); ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=INK; ctx.stroke(); }
 /* ---- 그림 목록 ---- */
-function a1DrawList(list,t,vis){ if(!WD||WD.map!=='wild'||WD.cv||!save.a1) return; const a=save.a1, R=a1R();
+function a1DrawList(list,t,vis){ if(!WD||(WD.map!=='wild'&&WD.map!=='town')||WD.cv||!save.a1) return; const a=save.a1, R=a1R();
   if(a1On()&&a.st===3&&R.m) list.push({y:R.m.y,f:()=>a1DrawMouse(R.m,t)});
-  if(a1On()&&a.st===3&&!R.m) list.push({y:A1_BARREL.y,f:()=>a1Barrel(A1_BARREL.x,A1_BARREL.y,t,true)});
+  if(a1On()&&a.st===3&&!R.m&&WD.map==='town') list.push({y:A1_BARREL.y,f:()=>a1Barrel(A1_BARREL.x,A1_BARREL.y,t,true)});
   if(R.fol&&a.mouse&&jHeroCh()!=='jwi') list.push({y:R.fol.y,f:()=>a1DrawFol(R.fol,t)});
   if(R.bobDown&&a1On()&&a.st===6){ const q=R.bobDown; list.push({y:q.y,f:()=>{ ctx.save(); ctx.translate(q.x,q.y); ctx.scale(1.15,1.15); a1BobBody(0,0,t,{down:true,face:1}); ctx.restore(); if(R.say&&R.say.who==='bob') a1Bubble(q.x,q.y-112,R.say.s); }}); }
   if(R.chest&&a1On()) list.push({y:R.chest.y,f:()=>a1DrawChest(R.chest,t)});
@@ -226,25 +233,29 @@ function a1DrawHome(x,y,t){ const a=save.a1||{}, done=!!a.paid||!!a.done&&!a.old
   rr(x-80,y-4,160,8,3); outlineFill('#b98a5a',2); rr(x+40,y-124,12,22,2); outlineFill('#a08070',2);
   ctx.restore();
   // 가족
-  a1Person(x-46,y+30,'masa',t,{}); a1Person(x+48,y+30,'hank',t,{}); a1Person(x+4,y+44,'lucy',t,{});
-  if(done){ a1Dog(x+30,y+52,t,1); a1Vault(x-86,y+20); }
+  if(done){ a1Dog(x+30,y+82,t,1); a1Vault(x-86,y+40); }
   wPlate(x,y-154,'폴 가족 목장');
-  if(a1On()&&a.st===1){ const bo=Math.sin(t*6)*3; a1Bubble(x+4,y-6+bo,'도와주세요!'); } }
+ }
 function a1Person(x,y,k,t,o){ ctx.save(); ctx.translate(x,y); const bob=Math.sin(t*3+x)*1; softShadow(ctx,0,2,12,4,0.3);
   const kid=k==='lucy', sc=kid?0.78:1; ctx.scale(sc,sc);
   const skin='#f1c9a0';
   rr(-7,-12,5,12,2); outlineFill('#5a4a3a',1.8); rr(2,-12,5,12,2); outlineFill('#5a4a3a',1.8);
-  const body={masa:'#6fa0c8',hank:'#4f78a8',lucy:'#f0c850',kiro:'#8a7a9a'}[k]||'#888';
+  const body={masa:'#6fa0c8',hank:'#4f78a8',lucy:'#f0c850',kiro:'#8a7a9a',sheriff:'#8a6a48',shop:'#6aa080',cook:'#f4efe4',guard:'#7a8a9a',vill:'#c98a50'}[k]||'#888';
   rr(-11,-38+bob,22,28,8); outlineFill(body,2.2);
   if(k==='masa'){ rr(-7,-30+bob,14,18,4); outlineFill('#fbf4e0',1.6); }
   if(k==='hank'){ rr(-8,-38+bob,4,12,2); outlineFill('#3f5f88',1.4); rr(4,-38+bob,4,12,2); outlineFill('#3f5f88',1.4); }
   if(k==='kiro'){ rr(-8,-34+bob,16,20,3); outlineFill('#c8a878',1.6); }
+  if(k==='shop'||k==='cook'){ rr(-7,-30+bob,14,20,4); outlineFill(k==='shop'?'#fff4dc':'#ffffff',1.6); }
+  if(k==='sheriff'){ ctx.save(); ctx.translate(-5,-28+bob); ctx.beginPath(); for(let i=0;i<10;i++){ const aa=i/10*6.28-1.57, r=i%2?2:4.5; ctx.lineTo(Math.cos(aa)*r,Math.sin(aa)*r); } ctx.closePath(); ctx.fillStyle='#ffd84c'; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle=INK; ctx.stroke(); ctx.restore(); }
   ell(0,-48+bob,11,11,skin,2.2);
   ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(-4,-49+bob,1.6,0,6.28); ctx.arc(4,-49+bob,1.6,0,6.28); ctx.fill();
   if(k==='masa'){ ell(0,-58+bob,10,5,'#8a5a38',2); ell(0,-64+bob,5,5,'#8a5a38',2); }
   if(k==='hank'){ ctx.fillStyle='#6a4a30'; rr(-6,-44+bob,12,3,1.5); ctx.fill(); ctx.beginPath(); ctx.arc(-11,-46+bob,2,0,6.28); ctx.fillStyle='#bfe0f0'; ctx.fill(); // 모자 거꾸로 들고
     ctx.save(); ctx.translate(14,-30+bob); ctx.rotate(Math.PI); ell(0,0,9,3,'#8a6a48',1.6); rr(-5,-8,10,8,2); outlineFill('#8a6a48',1.6); ctx.restore(); }
   if(k==='lucy'){ ell(-11,-50+bob,4,6,'#c98a50',1.8); ell(11,-50+bob,4,6,'#c98a50',1.8); ell(0,-57+bob,10,4,'#c98a50',1.8); ctx.beginPath(); ctx.moveTo(10,-26+bob); ctx.quadraticCurveTo(20,-14,16,-4); ctx.lineWidth=2; ctx.strokeStyle='#4f78a8'; ctx.stroke(); }
+  if(k==='sheriff'||k==='guard'||k==='vill'){ const hc=k==='sheriff'?'#6a4a30':(k==='guard'?'#5a6470':'#e8c878'); ell(0,-57+bob,17,4.5,hc,1.8); rr(-8,-70+bob,16,13,4); outlineFill(hc,1.8); if(k==='sheriff'){ ctx.fillStyle='#ffd84c'; ctx.fillRect(-8,-61+bob,16,2.4); } }
+  if(k==='cook'){ ell(0,-60+bob,10,4,'#ffffff',1.6); rr(-8,-76+bob,16,16,6); outlineFill('#ffffff',1.6); }
+  if(k==='shop'){ ell(0,-58+bob,10,4.5,'#4f9a8a',1.6); rr(-9,-62+bob,18,6,3); outlineFill('#4f9a8a',1.4); }
   if(k==='kiro'){ ell(0,-40+bob,9,6,'#f4f0e8',1.8); ctx.beginPath(); ctx.arc(-4,-49+bob,3.4,0,6.28); ctx.arc(4,-49+bob,3.4,0,6.28); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); ell(0,-58+bob,9,4,'#e8e4dc',1.6);
     ctx.save(); ctx.translate(13,-44+bob); ctx.rotate(Math.sin(t*5)*0.4-0.4); ell(0,-6,4,4,skin,1.6); ctx.restore(); }
   ctx.restore(); }
@@ -294,6 +305,6 @@ function a1DrawFoe(e,t){ const R=a1R(); ctx.save(); if(e.hit>0) ctx.globalAlpha=
   if(R.say&&R.say.who==='bob') a1Bubble(e.x,e.y-112,R.say.s); }
 function a1DrawCoin(s,t){ ctx.save(); ctx.translate(s.x,s.y); ctx.scale(Math.abs(Math.cos(t*10+s.x*0.05))*0.8+0.2,1); ctx.beginPath(); ctx.arc(0,0,6.5,0,6.28); ctx.fillStyle='#ffd84c'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=INK; ctx.stroke(); ctx.fillStyle='#c9a020'; ctx.fillRect(-1,-3,2,6); ctx.restore(); }
 function a1DrawTop(t){ if(!a1Act()) return; const R=a1R(); if(R.bobDown&&!R.bob){} }
-Object.assign(window.__w,{a1Init,a1On,a1Done,a1New,a1Start,a1Step,a1Target,a1Pois,a1Trig,a1Finish,a1BoardOv,a1EndOv,a1CaseOv,a1GunGet,a1ClueN,a1MouseOv,a1ForkOv,A1_HOME,A1_CLUE,A1_BARREL,A1_FORK,A1_HIDE,A1_CHEST,A1_BOB_HP});
+Object.assign(window.__w,{a1Here,a1PoisTown,a1Init,a1On,a1Done,a1New,a1Start,a1Step,a1Target,a1Pois,a1Trig,a1Finish,a1BoardOv,a1EndOv,a1CaseOv,a1GunGet,a1ClueN,a1MouseOv,a1ForkOv,A1_HOME,A1_CLUE,A1_BARREL,A1_FORK,A1_HIDE,A1_CHEST,A1_BOB_HP});
 Object.defineProperty(window.__w,'a1',{get(){ return save&&save.a1; },configurable:true});
 Object.defineProperty(window.__w,'a1R',{get(){ return WD&&WD.a1; },configurable:true});

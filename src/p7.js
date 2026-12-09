@@ -37,7 +37,8 @@ function synBoard(hl){
 function showTitle(){
   SC='title'; B=null; VS=null; ctReset(); paused=false; $('mini').style.display='none'; setMusic('town'); setTip('');
   const pw=pwaView();
-  showOv('<div class="titleUI"><div class="paper tstat" id="tStat"></div><div class="row" style="max-width:620px;gap:10px"><button class="big" id="goStart" style="flex:1.6">시작하기</button><button class="big sm" id="goSet" style="flex:1">설정</button>'+(pw.btn?'<button class="big sm" id="goPwa" style="flex:1;background:#c9f0c0">앱 설치</button>':'')+'</div>'+(pw.hint?'<p class="pwaHint" id="pwaHint">'+pw.hint+'</p>':'')+'</div>','clear');
+  showOv('<div class="titleUI"><div class="paper tstat" id="tStat"></div><div class="row" style="max-width:620px;gap:10px"><button class="big" id="goStart" style="flex:1.6">시작하기</button><button class="big sm" id="goSet" style="flex:1">설정</button>'+(pw.btn?'<button class="big sm" id="goPwa" style="flex:1;background:#c9f0c0">앱 설치</button>':'')+'</div>'+(pw.hint?'<p class="pwaHint" id="pwaHint">'+pw.hint+'</p>':'')+
+    '<div class="row" style="max-width:620px;gap:10px;margin-top:6px"><a class="big sm" id="goSample" href="./sample-map/" style="flex:1;margin:0;text-decoration:none;text-align:center;box-sizing:border-box;background:linear-gradient(180deg,#fff4d8,#cfe6b0);border-style:dashed">🗺 새 화풍 샘플 <span style="font-size:11px;opacity:.75">(디자이너 지도풍 · 플레이 가능)</span></a></div></div>','clear');
   $('tStat').textContent='Lv'+jLv()+' · 금고 $'+Math.floor(save.bank)+' · '+TOWN_NAME[townLv()-1]+' Lv'+townLv()+' · 무기 '+stCount()+'/'+W_ALL.length+' · 생포 '+Object.values(save.story.bnt.done).reduce((a,b)=>a+b,0)+'회';
   $('goStart').onclick=()=>{ audioInit(); sfx.click(); showModes(); };
   $('goSet').onclick=()=>{ audioInit(); sfx.click(); showSettings(); };
@@ -516,7 +517,8 @@ window.addEventListener('keydown',e=>{ keys[e.key]=true;
   if((e.key==='h'||e.key==='H')&&SC==='wild'&&WD&&!ov.classList.contains('show')&&!e.repeat) gWhistle();
   if((e.key==='c'||e.key==='C')&&!e.repeat&&!ov.classList.contains('show')) gQsCycle();
   if(['1','2','3'].includes(e.key)&&!e.repeat&&!ov.classList.contains('show')&&typeof gQsPick==='function') gQsPick(+e.key-1);
-  if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&inPlay()&&!CT.dyn&&!e.repeat) CT.dyn={id:'key',src:'key'};
+  if(SC==='wild'&&WD&&WD.map==='town'&&inPlay()&&!e.repeat&&['q','Q','e','E','Enter'].includes(e.key)){ if(e.key==='q'||e.key==='Q') townQuestOv(); else { const i=townNear(); if(i>=0) townTalkOv(i); } }
+  else if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&inPlay()&&!CT.dyn&&!e.repeat) CT.dyn={id:'key',src:'key'};
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){ const close=$('bClose')||$('toJ')||$('unOk')||$('cvOut')||$('lvOk')||$('cvSkip')||$('pwaClose'); if(e.key==='Escape'&&ov.classList.contains('show')&&close){ e.preventDefault(); close.click(); } else togglePause(); } if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault(); });
 window.addEventListener('keyup',e=>{ keys[e.key]=false; if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&CT.dyn&&CT.dyn.id==='key') throwDyn(); });
 window.addEventListener('blur',()=>{ for(const k of Object.keys(keys)) keys[k]=false; ctReset(); });
