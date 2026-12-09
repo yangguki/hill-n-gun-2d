@@ -519,7 +519,7 @@ window.addEventListener('keydown',e=>{ keys[e.key]=true;
   if((e.key==='h'||e.key==='H')&&SC==='wild'&&WD&&!ov.classList.contains('show')&&!e.repeat) gWhistle();
   if((e.key==='c'||e.key==='C')&&!e.repeat&&!ov.classList.contains('show')) gQsCycle();
   if(['1','2','3'].includes(e.key)&&!e.repeat&&!ov.classList.contains('show')&&typeof gQsPick==='function') gQsPick(+e.key-1);
-  if(SC==='wild'&&WD&&WD.map==='town'&&inPlay()&&!e.repeat&&['q','Q','e','E','Enter'].includes(e.key)){ if(e.key==='q'||e.key==='Q') townQuestOv(); else { const i=townNear(); if(i>=0) townTalkOv(i); } }
+  if(SC==='wild'&&WD&&(WD.map==='town'||a3Hub())&&inPlay()&&!e.repeat&&['q','Q','e','E','Enter'].includes(e.key)){ if(a3Hub()){ if(e.key==='q'||e.key==='Q') a3QuestOv(); else a3TalkNear(); } else if(e.key==='q'||e.key==='Q') townQuestOv(); else { const i=townNear(); if(i>=0) townTalkOv(i); } }
   else if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&inPlay()&&!CT.dyn&&!e.repeat) CT.dyn={id:'key',src:'key'};
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){ const close=$('bClose')||$('toJ')||$('unOk')||$('cvOut')||$('lvOk')||$('cvSkip')||$('pwaClose'); if(e.key==='Escape'&&ov.classList.contains('show')&&close){ e.preventDefault(); close.click(); } else togglePause(); } if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault(); });
 window.addEventListener('keyup',e=>{ keys[e.key]=false; if((e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E')&&CT.dyn&&CT.dyn.id==='key') throwDyn(); });

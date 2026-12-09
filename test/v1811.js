@@ -18,8 +18,8 @@ async function run(vp,suf){
     ok(/NET_V=13,/.test(src)&&/TM_V=17,/.test(src),'NET_V 13 · TM_V 17 그대로');
     ok(!BAN.some(w=>src.includes(w)||rd.includes(w)||bb.includes(w)),'금지어 없음 (index.html · proad.js · pbob.js)');
     ok(!/#e8573f|#ff3b30|#d22\b|#c00\b|crimson|blood|kenney|red cross/i.test(rd+bb),'새 그림에 빨간색 · 피 · 외부 에셋 없음');
-    ok(/pyn\.js proad\.js pbob\.js pwmap\.js ptown\.js pact1\.js pa2\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 proad.js · pbob.js');
-    ok(/CACHE='hng-v18-14'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-14');
+    ok(/pyn\.js proad\.js pbob\.js pwmap\.js ptown\.js pact1\.js pa2\.js pa3\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 proad.js · pbob.js');
+    ok(/CACHE='hng-v18-15'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-15');
   }
   await pg.evaluate(()=>localStorage.clear()); await boot();
   // ---- 1) 마을은 여전히 전투 없음

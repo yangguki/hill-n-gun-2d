@@ -80,9 +80,9 @@ function curHero(){ if(SC==='boss') return TB&&TB.h; if(SC==='wild') return WD&&
 function ctBtns(){
   if(story3()){ const c=SC==='boss'?{roll:true,dyn:true}:jCtl(), L=[]; // v15 스토리: 이동 스틱 + 구르기 + 폭탄 (하나씩 나타나요)
     if(c.roll) L.push({id:'roll',x:W-88,y:H-84,r:42,key:'Space',txt:'구르기',col:'#bfe4ff'});
-    const tw=SC==='wild'&&WD&&WD.map==='town'; // v18-10 먼지마을: 폭탄 대신 의뢰 · 가까운 NPC가 있으면 대화
+    const tw=SC==='wild'&&WD&&(WD.map==='town'||a3Hub()); // v18-10 먼지마을: 폭탄 대신 의뢰 · 가까운 NPC가 있으면 대화
     if(c.dyn&&!tw) L.push({id:'dyn',x:W-196,y:H-56,r:33,key:'Q',txt:jYeoni()?'포승줄':'폭탄',col:jYeoni()?'#ead9b0':'#ffc9a0'});
-    if(tw){ L.push({id:'quest',x:W-110,y:H-88,r:48,key:'Q',txt:'의뢰',col:'#ffe34c'}); if(townNear()>=0) L.push({id:'talk',x:W-210,y:H-168,r:36,key:'E',txt:'대화',col:'#fff4dc'}); if(a1On()&&a1S().st===3) L.push({id:'roll',x:W-210,y:H-70,r:36,key:'Space',txt:'구르기',col:'#bfe4ff'}); }
+    if(tw){ L.push({id:'quest',x:W-110,y:H-88,r:48,key:'Q',txt:'의뢰',col:'#ffe34c'}); if((a3Hub()?a3Near():townNear())>=0) L.push({id:'talk',x:W-210,y:H-168,r:36,key:'E',txt:'대화',col:'#fff4dc'}); if(a1On()&&a1S().st===3) L.push({id:'roll',x:W-210,y:H-70,r:36,key:'Space',txt:'구르기',col:'#bfe4ff'}); }
     return L; }
   return [
   {id:'roll',x:W-200,y:H-56,r:29,key:'Space',txt:'구르기',col:'#bfe4ff'},
@@ -128,7 +128,7 @@ function ctDown(id,x,y,type,btn){
   else if(!CT.aim){ CT.aim={id,bx:x,by:y,x,y}; noteAimDown(); noteAimMove(x,y); }
   return true;
 }
-function pressBtn(b,id,x,y){ CT.pressed[b.id]=id; if(b.id==='roll') actRoll(); else if(b.id==='rl') actReload(); else if(b.id==='punch') actPunch(); else if(b.id==='quest') townQuestOv(); else if(b.id==='talk'){ const i=townNear(); if(i>=0) townTalkOv(i); } else if(b.id==='dyn'&&!CT.dyn) CT.dyn={id,src:'btn',cx:b.x,cy:b.y,x,y}; }
+function pressBtn(b,id,x,y){ CT.pressed[b.id]=id; if(b.id==='roll') actRoll(); else if(b.id==='rl') actReload(); else if(b.id==='punch') actPunch(); else if(b.id==='quest'){ if(a3Hub()) a3QuestOv(); else townQuestOv(); } else if(b.id==='talk'){ if(a3Hub()) a3TalkNear(); else { const i=townNear(); if(i>=0) townTalkOv(i); } } else if(b.id==='dyn'&&!CT.dyn) CT.dyn={id,src:'btn',cx:b.x,cy:b.y,x,y}; }
 function ctMoveEv(id,x,y,type){
   if(type==='mouse'){ CT.mouse.x=x; CT.mouse.y=y; CT.mouse.seen=true; CT.touchRecent=false; if(CT.mouse.down) noteAimMove(x,y); }
   if(CT.mv&&CT.mv.id===id){ CT.mv.x=x; CT.mv.y=y; const dx=x-CT.mv.bx, dy=y-CT.mv.by, l=Math.hypot(dx,dy); if(l>SR*1.5){ CT.mv.bx+=dx/l*(l-SR*1.5); CT.mv.by+=dy/l*(l-SR*1.5); } }

@@ -19,7 +19,7 @@ function joDist2Road(x,y){ let best=1e9; for(const pts of JO_ROADS) for(let i=1;
 // v18-5: 사건 단서 3개 모으기(새 길) 또는 수배범 5명 생포(예전 길) 중 하나 + Lv7
 function joClueN(){ const c=save.w&&save.w.jo&&save.w.jo.clue; return c?(c[0]?1:0)+(c[1]?1:0)+(c[2]?1:0):0; }
 function joGateInfo(){ const n=wCaughtN(), lv=jLv(), cn=joClueN(), seen=JO_FORCE||cn>0||!!(save.j&&save.j.caught&&save.j.caught[4]), catchOk=JO_FORCE||n>=JO_NEED_CATCH, clueOk=JO_FORCE||cn>=3, lvOk=JO_FORCE||lv>=JO_NEED_LV;
-  return {seen,catchN:n,need:JO_NEED_CATCH,catchOk,clueN:cn,clueOk,lv,needLv:JO_NEED_LV,lvOk,open:seen&&(catchOk||clueOk)&&lvOk,entered:!!(save.w&&save.w.jo&&save.w.jo.entered),force:JO_FORCE}; }
+  return {seen,catchN:n,need:JO_NEED_CATCH,catchOk,clueN:cn,clueOk,lv,needLv:JO_NEED_LV,lvOk,open:(seen&&(catchOk||clueOk)&&lvOk)||a3Ok(),entered:!!(save.w&&save.w.jo&&save.w.jo.entered),force:JO_FORCE}; }
 function joGateOpen(){ return joGateInfo().open; }
 function joGateXY(){ const p=W_SIDE.s4; return {x:p[0],y:p[1]}; }
 /* ---- 들어가기 · 나오기 (장면 전환 0.9초 → 지도 바꾸기 → 열리는 전환 0.8초) ---- */
@@ -28,11 +28,11 @@ function wJoStartTrans(dir){ const D=WD; if(!D||D.tr||D.dead) return; ctReset();
 function wJoTransStep(dt){ const D=WD, T0=D.tr; T0.t+=dt; const h=D.h, g=T0.dir==='in'?joGateXY():JO_BACK;
   h.x+=(g.x-h.x)*Math.min(1,dt*5); h.y+=(g.y-6-h.y)*Math.min(1,dt*5); h.step+=dt*12; wCamFollow(dt);
   if(T0.t>=0.9&&!T0.done){ T0.done=true; if(T0.dir==='in') wEnterJoseon(); else wLeaveJoseon(); } }
-function wEnterJoseon(){ const w=save.w; if(!JO_FORCE){ w.jo.entered=1; } if(save.j&&save.j.side) save.j.side.s4=1;
+function wEnterJoseon(){ if(a3Ok()) return a3EnterHub('frame'); const w=save.w; if(!JO_FORCE){ w.jo.entered=1; } if(save.j&&save.j.side) save.j.side.s4=1;
   w.jo.prevCamp=(w.camp&&w.camp.map==='wild')?{map:'wild',x:w.camp.x,y:w.camp.y}:{map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30};
   w.map='jo'; w.x=JO_ARR.x; w.y=JO_ARR.y; w.hp=WD?WD.h.hp:wMaxHp(); w.camp={map:'jo',x:JO_ARR.x+40,y:JO_ARR.y+30}; w.jo.visits=(w.jo.visits|0)+1; wNear0=null; persist(); sfx.win();
   toWild({banner:'조선 차원 · 도깨비 고을',sub:'고갯길에서 시작해요 · 왼쪽 문으로 언제든 돌아가요',fade:{sx:JO_BACK.x,sy:JO_BACK.y-30,txt:'도깨비 고을'}}); }
-function wLeaveJoseon(){ const w=save.w, p=joGateXY(); const pc=w.jo.prevCamp; if(w.camp&&w.camp.map==='jo') w.camp=pc&&WMAPS[pc.map]?pc:{map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30};
+function wLeaveJoseon(){ if(a3Ok()) return a3HubLeave(); const w=save.w, p=joGateXY(); const pc=w.jo.prevCamp; if(w.camp&&w.camp.map==='jo') w.camp=pc&&WMAPS[pc.map]?pc:{map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30};
   w.map='wild'; w.x=p.x; w.y=p.y+100; w.hp=WD?WD.h.hp:wMaxHp(); wNear0='s4'; persist(); sfx.win();
   toWild({banner:'넓은 황야로 돌아왔어요',sub:'붉은 협곡 · 낡은 문틀 앞',fade:{sx:p.x,sy:p.y-30,txt:'붉은 협곡'}}); }
 function wJoLockedOv(st){ st=st||joGateInfo();

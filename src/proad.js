@@ -256,7 +256,8 @@ function rdDrawGround(t){ if(!rdOn()) return; for(const e of WD.en){ if(e.dead||
 function rdDrawFoe(e,t){ const fo=WD.map==='rdf', s=e.r/14; ctx.save(); ctx.translate(e.x,e.y); softShadow(ctx,0,2,e.r*1.05,e.r*0.35,0.32);
   const fl=(e.st==='wind'||e.st==='fuse'||e.st==='cast'||e.st==='aim')&&Math.sin(t*30)>0; ctx.scale(e.face<0?-s:s,s);
   const bob=Math.sin(t*8+e.ph)*1.2;
-  if(e.rk==='gob'||e.rk==='imp'){ const sk=e.rk==='imp'?(fo?'#9fd8ff':'#e0bf72'):(fo?'#5f9a4a':'#8cc35a');
+  if(WD.map==='a3w'&&typeof a3FoeBody==='function'&&a3FoeBody(e,t,fl,bob)){ } // v18-15: 달빛 솔숲 도깨비 모습
+  else if(e.rk==='gob'||e.rk==='imp'){ const sk=e.rk==='imp'?(fo?'#9fd8ff':'#e0bf72'):(fo?'#5f9a4a':'#8cc35a');
     rr(-8,-20+bob,16,18,7); twFill(fo?'#4a6a3a':'#8a6040',1.6); ctx.beginPath(); ctx.arc(0,-26+bob,10,0,6.28); twFill(sk,1.8);
     for(const sd of[-1,1]){ ctx.beginPath(); ctx.moveTo(sd*8,-30+bob); ctx.lineTo(sd*19,-34+bob); ctx.lineTo(sd*9,-23+bob); ctx.closePath(); twFill(sk,1.5); }
     if(fo&&e.rk==='gob'){ ctx.beginPath(); ctx.moveTo(-11,-27+bob); ctx.quadraticCurveTo(0,-46+bob,11,-27+bob); ctx.closePath(); twFill('#3f7a3a',1.5); }
@@ -286,7 +287,7 @@ function rdDrawFoe(e,t){ const fo=WD.map==='rdf', s=e.r/14; ctx.save(); ctx.tran
   ctx.restore();
   if(e.hit>0){ ctx.save(); ctx.globalAlpha=Math.min(0.7,e.hit*6); ctx.beginPath(); ctx.ellipse(e.x,e.y-e.r*1.1,e.r*1.05,e.r*1.25,0,0,6.28); ctx.fillStyle='#ffffff'; ctx.fill(); ctx.restore(); }
   if((e.elite||e.rk==='brute')&&e.hp<e.max){ const w=e.elite?54:34; rr(e.x-w/2,e.y-e.r*2.9-6,w,6,3); ctx.fillStyle=TW_INK; ctx.fill(); rr(e.x-w/2+1,e.y-e.r*2.9-5,(w-2)*clamp(e.hp/e.max,0,1),4,2); ctx.fillStyle='#ffd24c'; ctx.fill(); }
-  if(e.elite) wPlate(e.x,e.y-e.r*2.9-20,'마물 대장'); }
+  if(e.elite) wPlate(e.x,e.y-e.r*2.9-20,WD.map==='a3w'?(e.boss2||'도깨비 대장'):'마물 대장'); }
 /* ---- 그리기: 날씨 · 분위기 (세상 위) ---- */
 function rdList(list,t,vis){ if(!rdOn()) return; const R=WD.rd, fo=WD.map==='rdf', h=WD.h;
   if(!fo){ const Dc=rdDeco(WD.map); for(let gy=Math.floor((WD.cam.y-80)/200);gy<=Math.floor((WD.cam.y+H+60)/200);gy++) for(let gx=Math.floor((WD.cam.x-80)/200);gx<=Math.floor((WD.cam.x+W+80)/200);gx++){ const a=Dc.G[gx+','+gy]; if(a) for(const o of a) if(vis(o.x,o.y,90)) list.push({y:o.y,f:()=>rdDrawDeco(o)}); } }

@@ -31,7 +31,7 @@ const AW_CFG={};
 function awMap(m){ return !!(m&&AW_CFG[m]); }
 function awC(m){ return AW_CFG[m||(WD&&WD.map)]||AW_CFG.a1w; }
 function awWant(){ return !window.__noA1W&&a1On(); }
-function awWantMap(){ if(awWant()) return 'a1w'; if(typeof a2Want==='function'&&a2Want()) return 'a2w'; return null; }
+function awWantMap(){ if(awWant()) return 'a1w'; if(typeof a2Want==='function'&&a2Want()) return 'a2w'; if(typeof a3Want==='function'&&a3Want()&&a3S().st>=1) return 'a3w'; return null; }
 function awOn(){ return !!(WD&&awMap(WD.map)); }
 function awSv(){ const C=awC(), o=C.root(); if(!o.aw||typeof o.aw!=='object') o.aw={inc:{},cl:[0,0,0],kills:0,sup:0,amb:0}; const A=o.aw, z={}; for(const k of C.ORDER) z[k]=0; A.inc=Object.assign(z,A.inc||{}); A.cl=A.cl||[0,0,0]; return A; }
 function awDoneN(){ const A=awSv(); return awC().ORDER.filter(k=>A.inc[k]>=2).length; }
@@ -116,7 +116,7 @@ function awEnter(o){ o=o||{}; const m=(o.map&&AW_CFG[o.map])?o.map:(awWantMap()|
   for(const k in AW_CFG) if(k!==m&&AW_CFG[k]._CH) AW_CFG[k]._CH.clear(); // 다른 지역 땅 조각은 비워요 (휴대폰 메모리)
   toWild({heal:!!o.heal}); WD.banner=C.enterBanner(C.ph());
   if(window.__awLog) window.__awLog.push(['enter',C.stLog?C.stLog():0,m]); }
-function awToTown(){ townEnter(); if(window.__awLog) window.__awLog.push(['town']); }
+function awToTown(){ const C=awC(); if(C.toTown){ C.toTown(); if(window.__awLog) window.__awLog.push(['town',C.id]); return; } townEnter(); if(window.__awLog) window.__awLog.push(['town']); }
 function awR(){ const D=WD; if(!D.aw) D.aw={t:0,spT:1,amb:[],inc:{},crate:null,pw:null,zap:[],rk:[],tw:[],kills0:D.kills,zone:-1,barT:0,lineT:0}; return D.aw; }
 function awZone(x,y){ if(x<900) return 0; if(x>3350&&y<1050) return 4; if(y<820&&x<3100) return 2; if(x>2550&&y>1550) return 3; if(y>1850) return 1; return 5; }
 const AW_ZN=[['먼지마을 문 앞','갈림길이 여러 갈래로 뻗어요'],['역마차 길','굽은 길 끝에 멈춘 마차'],['무법자 언덕','캠프 연기가 피어올라요'],['바람 협곡','막다른 길 · 반짝이는 무언가'],['밥의 협곡','바퀴 자국이 이어져요'],['황야 한가운데','길이 고리처럼 돌아와요']];
@@ -213,6 +213,7 @@ const AW_ORB_N=6, AW_ORB_R=88;
 function awOrbPos(h,P,i){ const a=(P.ang||0)+i*6.283/AW_ORB_N; return {x:h.x+Math.cos(a)*AW_ORB_R,y:h.y-10+Math.sin(a)*AW_ORB_R*0.62}; }
 function awPowFire(dt,h,G){ const D=WD, R=awR(), P=R.pw; if(!P) return false; P.t-=dt; P.spin+=dt*(P.k==='gat'?30:4); if(P.t<=0){ R.pw=null; jToast(AW_PW[P.k].n+' 끝 · 다시 처치하면 또 보급이 와요'); return false; }
   const base=Math.max(8,(G.dmg||10)*(1+0.03*(jLv()-1)));
+  if(AW_PW[P.k].fire) return AW_PW[P.k].fire(dt,h,G,P,R,base); // v18-15: 지역 무기(도깨비 방망이)
   if(P.k==='orb'){ P.ang=(P.ang||0)+dt*4.4; for(let i=0;i<AW_ORB_N;i++){ const o=awOrbPos(h,P,i); for(const e of D.en){ if(e.dead||e.under) continue; if(Math.hypot(e.x-o.x,e.y-10-o.y)<(e.r||12)+15&&!((e._ob||0)>R.t)){ e._ob=R.t+0.25; P.hits=(P.hits|0)+1; awHit(e,base*1.4+6,o.x,o.y,e.x-h.x,e.y-h.y); if(!lowfx()&&thrW('awo',0.05)) D.fx.push({k:'poof',x:o.x,y:o.y+8,t:0}); } } } return false; } // 총도 같이 쏴요
   P.cd-=dt; if(P.cd>0||h.roll>0) return true;
   if(P.k==='gat'){ const tg=awFoes(h,470,1)[0]; if(!tg) return true; P.cd=1/16; const a=Math.atan2(tg.y-6-(h.y-6),tg.x-h.x)+rand(-0.07,0.07), bs=980; for(const o of[-5,5]){ const px=-Math.sin(a)*o, py=Math.cos(a)*o; D.sh.push({bm:1,col:'gat',x:h.x+Math.cos(a)*22+px,y:h.y-6+Math.sin(a)*22+py,vx:Math.cos(a)*bs,vy:Math.sin(a)*bs,life:470/bs,dmg:base*0.5,pierce:0}); } h.aim=a; h.face=Math.cos(a)>=0?1:-1; h.recoil=1; if(thrW('awg',0.05)){ sfx.shot(); } if(!lowfx()) D.fx.push({k:'mz',x:h.x+Math.cos(a)*28,y:h.y-6+Math.sin(a)*28,a,t:0}); return true; }
@@ -274,7 +275,7 @@ function awDrawPow(t){ const R=WD.aw; if(!R||!R.pw) return; const h=WD.h, P=R.pw
   else if(P.k==='chain'){ rr(6,-5,26,10,4); twFill('#5a6a8a',1.6); ctx.beginPath(); ctx.arc(38,0,7,0,6.28); ctx.fillStyle='#e6fbff'; ctx.fill(); ctx.strokeStyle='#9fe8ff'; ctx.lineWidth=2; ctx.stroke(); for(let k=0;k<4;k++){ const an=t*9+k*1.57; ctx.beginPath(); ctx.moveTo(38,0); ctx.lineTo(38+Math.cos(an)*14,Math.sin(an)*14); ctx.stroke(); } }
   else if(P.k==='rkt'){ ctx.rotate(-a); if(Math.cos(a)<0) ctx.scale(1,-1); for(const dx of[-12,0,12]){ rr(dx-4,-34,8,22,3); twFill('#8a7a6a',1.4); ctx.beginPath(); ctx.moveTo(dx-4,-34); ctx.lineTo(dx,-42); ctx.lineTo(dx+4,-34); ctx.closePath(); twFill('#ffb347',1.2); } }
   ctx.restore(); }
-function awDrawFx(t){ const R=WD.aw; if(!R) return; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+function awDrawFx(t){ const R=WD.aw; if(!R) return; if(R.pw&&AW_PW[R.pw.k].fx) AW_PW[R.pw.k].fx(t,R.pw,WD.h); ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
   if(R.pw&&R.pw.k==='orb'){ const h=WD.h, P=R.pw; for(let i=0;i<AW_ORB_N;i++){ const o=awOrbPos(h,P,i); if(!lowfx()) for(let k=1;k<=3;k++){ const q=awOrbPos(h,{ang:(P.ang||0)-k*0.12},i); ctx.globalAlpha=0.22*(4-k)/3; ctx.beginPath(); ctx.arc(q.x,q.y,9-k*1.5,0,6.28); ctx.fillStyle='#b8f0ff'; ctx.fill(); } ctx.globalAlpha=0.35; ctx.beginPath(); ctx.arc(o.x,o.y,15,0,6.28); ctx.fillStyle='#e6fbff'; ctx.fill(); ctx.globalAlpha=1; ctx.beginPath(); ctx.arc(o.x,o.y,8,0,6.28); ctx.fillStyle='#ffffff'; ctx.fill(); ctx.lineWidth=2.4; ctx.strokeStyle='#7fd8ff'; ctx.stroke(); starPath(ctx,o.x,o.y,4.5,t*6+i); ctx.fillStyle='#ffe34c'; ctx.fill(); } }
   for(const z of R.zap){ const al=1-z.t/0.22; for(const [lw,col] of[[9,'rgba(120,210,255,'+(0.35*al)+')'],[4,'rgba(170,235,255,'+al+')'],[1.6,'rgba(255,255,255,'+al+')']]){ ctx.beginPath(); for(let i=0;i<z.pts.length;i++){ const p=z.pts[i]; if(!i){ ctx.moveTo(p[0],p[1]); continue; } const q=z.pts[i-1]; for(let s=1;s<=4;s++){ const f=s/4; ctx.lineTo(q[0]+(p[0]-q[0])*f+(s<4?(Math.random()-0.5)*16:0),q[1]+(p[1]-q[1])*f+(s<4?(Math.random()-0.5)*16:0)); } } ctx.lineWidth=lw; ctx.strokeStyle=col; ctx.stroke(); } }
   for(const q of R.rk){ for(let i=0;i<q.tr.length;i++){ const p=q.tr[i], f=i/q.tr.length; ctx.globalAlpha=f*0.7; ctx.beginPath(); ctx.arc(p[0],p[1],3+f*5,0,6.28); ctx.fillStyle=i%2?'#ffe98a':'#ffb347'; ctx.fill(); } ctx.globalAlpha=1;
@@ -289,7 +290,7 @@ function awList(list,t,vis){ if(!awOn()) return; const C=awC(), A=awSv(), R=awR(
   for(const k of C.ORDER){ const P=C.INC[k], T=AW_IT[P.type||k]; if(T.draw) T.draw(k,P,t,A,R,list,vis,ph); }
   if(C.BAR&&C.drawBar&&vis(C.BAR.x,C.BAR.y,160)) list.push({y:C.BAR.y,f:()=>C.drawBar(t)});
   if(C.drawHide&&vis(C.BOSS.x,C.BOSS.y,220)) list.push({y:C.BOSS.y,f:()=>C.drawHide(t)});
-  if(R.crate&&vis(R.crate.x,R.crate.y,420)) list.push({y:R.crate.y,f:()=>awDrawCrate(R.crate,t)});
+  if(R.crate&&vis(R.crate.x,R.crate.y,420)) list.push({y:R.crate.y,f:()=>(C.drawCrate||awDrawCrate)(R.crate,t)});
   for(const q of R.tw) if(vis(q.x,q.y,40)) list.push({y:q.y,f:()=>rddTw(q)});
   if(R.pw) list.push({y:WD.h.y+0.6,f:()=>awDrawPow(t)});
   if(C.list) C.list(list,t,vis,A,R,ph); }
