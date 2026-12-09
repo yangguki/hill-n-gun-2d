@@ -43,7 +43,7 @@ async function run(vp,suf){
   await pg.evaluate(()=>{ window.__freeze=true; const j=__j.save.j; j.onb={skip:1}; j.tut.move=1; j.pend=[]; j.ctl.roll=true; j.ctl.dyn=true; const b=document.getElementById('bClose'); if(b) b.click(); });
   const mk=`window.__foe=(x,y,o)=>{ const D=__w.WD; D.groups.forEach(g=>{ g.on=false; g.resp=999; }); D.en=D.en.filter(e=>false); const e=Object.assign({g:-1,x,y,hx:x,hy:y,hp:9999,max:9999,r:15,col:'#c8a070',reg:0,lead:false,spd:90,fire:99,agg:true,hit:0,face:1,wt:2,wx:x,wy:y,ph:0},o||{}); D.en.push(e); return e; };`;
   await pg.evaluate(mk);
-  const kit=async yn=>pg.evaluate((yn)=>{ __j.save.sy=yn?'yeoni':''; const D=__w.WD, h=D.h; D.esh=[]; D.sh=[]; __w.tp(1500,1500); __ws(0.1); const e=__foe(h.x+170,h.y,{spd:0,fire:99}); h.hp=h.maxHp=99; h.mag=99; D.shots=0; let ar=false; __ws(4.0,()=>{ h.hp=99; e.hp=9999; if(D.sh.some(s=>s.ar)) ar=true; }); const shots=D.shots, dmg=(D.sh[0]||{}).dmg; const gs=__w.yeoniG; return {shots,ar,dmg}; },yn);
+  const kit=async yn=>pg.evaluate((yn)=>{ __j.save.sy=yn?'yeoni':''; const D=__w.WD, h=D.h; D.esh=[]; D.sh=[]; __w.tp(1500,1500); __ws(0.1); const e=__foe(h.x+170,h.y,{spd:0,fire:99}); h.hp=h.maxHp=99; h.mag=99; D.shots=0; let ar=false; __ws(4.0,()=>{ h.hp=99; e.hp=9999; if(D.sh.some(s=>s.ar)||(D.lastShot&&D.lastShot.ar)) ar=true; }); const shots=D.shots, dmg=(D.sh[0]||{}).dmg; const gs=__w.yeoniG; return {shots,ar,dmg}; },yn);
   const a=await kit(false), b=await kit(true);
   ok(b.shots>=a.shots*1.1&&b.ar&&!a.ar,'편전: 4초에 판초보다 10%+ 더 빨리 쏴요 · 화살 모양 탄',{pon:a,yeoni:b});
   r=await pg.evaluate(()=>{ const g0=__w.wGun?0:0; const G={rate:3,dmg:10,spread:0.04,range:320,spd:540}; const y=__w.yeoniG(G); return {rate:y.rate/G.rate,dmg:y.dmg/G.dmg,spread:y.spread/G.spread,power:(y.rate*y.dmg)/(G.rate*G.dmg)}; });
@@ -136,7 +136,7 @@ async function run(vp,suf){
     __w.wRoll(); const roll={mx:h.rollMax,cd:+h.rollCd.toFixed(2)};
     h.roll=0; h.rollCd=0; // 구르기 값은 확인만, 사격 체크는 멈춘 뒤
     const e={g:-1,x:h.x+160,y:h.y,hx:h.x+160,hy:h.y,hp:9999,max:9999,r:15,col:'#c8a070',reg:0,lead:false,spd:0,fire:99,agg:true,hit:0,face:1,wt:2,wx:h.x,wy:h.y,ph:0};
-    D.en=[e]; D.shots=0; let ar=false; __ws(1.2,()=>{ h.hp=h.maxHp; e.hp=9999; if(D.sh.some(s=>s.ar)) ar=true; });
+    D.en=[e]; D.shots=0; let ar=false; __ws(1.2,()=>{ h.hp=h.maxHp; e.hp=9999; if(D.sh.some(s=>s.ar)||(D.lastShot&&D.lastShot.ar)) ar=true; });
     h.dynCd=0; __w.yeoniWThrow(e.x,e.y); __ws(0.55,()=>{ h.hp=h.maxHp; e.hp=9999; });
     return {roll,ar,sn:e.snare>0,shots:D.shots,lab:__j.ctBtns().map(b=>b.txt)}; });
   ok(r.roll.mx<=0.23&&r.roll.cd<=0.7&&r.ar&&r.sn,'황야: 연이 키트(회피 걸음 · 편전 화살 · 포승줄)가 바로 동작해요',r);

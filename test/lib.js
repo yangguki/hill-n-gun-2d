@@ -10,6 +10,7 @@ exports.launch=async(opts={})=>{
   // v16: 예전 길 지도(v15) 테스트는 opts.jMap=true (넓은 황야 대신 길 지도 장면)
   if(opts.jMap) await pg.evaluateOnNewDocument(()=>{ window.__jMap=true; });
   if(!opts.act1) await pg.evaluateOnNewDocument(()=>{ window.__noAct1=true; });
+  if(!opts.road) await pg.evaluateOnNewDocument(()=>{ window.__noRoad=true; });
   await pg.goto('file:///workspace/healngun-western-demo/v17/index.html'); await new Promise(r=>setTimeout(r,opts.wait||900));
   return {br,pg,errs,W:ms=>new Promise(r=>setTimeout(r,ms))};
 };

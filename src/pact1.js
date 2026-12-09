@@ -77,6 +77,7 @@ function a1GunGet(){ const R=a1R(), a=a1S(); if(R.chest) R.chest.open=true; cons
 /* ---- 보스: 빈털터리 밥 ---- */
 function a1BossStep(dt){ const D=WD, h=D.h, a=a1S(), R=a1R(), dh=Math.hypot(h.x-A1_HIDE.x,h.y-A1_HIDE.y);
   R.gunT=(R.gunT||0)+dt;
+  if(!R.bob&&!a.bob&&dh<200&&R.gunT>1.5&&!window.__noArena&&SC==='wild'){ a1BobArena(); return; } // v18-11: 태엽 장군 판 구도의 아레나
   if(!R.bob&&!a.bob&&dh<200&&R.gunT>1.5){ const hp0=a.bobHp>0?a.bobHp:A1_BOB_HP; const e={g:-3,a1k:'bob',boss:true,x:A1_HIDE.x,y:A1_HIDE.y,hx:A1_HIDE.x,hy:A1_HIDE.y,hp:hp0,max:A1_BOB_HP,r:24,col:W_EC[0],reg:0,spd:70,fire:99,agg:true,hit:0,face:-1,ph:0,t:0,cd:1.6,pat:0,phase:hp0<A1_BOB_HP*0.5?2:1,bombM:hp0<A1_BOB_HP*0.5?2:1,doorT:4};
     R.bob=e; D.en.push(e); D.fx.push({k:'poof',x:e.x,y:e.y,t:0}); D.banner={s:'빈털터리 밥!',sub:'노란 원은 먼지 구름 · 굴러서 피해요',t:0}; a1Say('내 주머니엔 먼지밖에 없었어. 그래서 네 금고가 반짝여 보였지.','bob',4); setMusic&&setMusic('boss'); a1Log('bob'); }
   if(R.bob&&!R.bob.dead&&(dh>950||D.dead)){ a.bobHp=Math.round(R.bob.hp); persist(); D.en=D.en.filter(e=>e!==R.bob); R.bob=null; R.tele=[]; for(const e of R.mins) e.dead=true; jToast('밥이 바위틈으로 숨었어요 · 다시 가 봐요'); } }

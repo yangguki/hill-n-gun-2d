@@ -219,6 +219,7 @@ function jTap(x,y){ const r=jHitAt({x,y}); if(r){ r.act(); return true; } return
 // 출발: 주인공이 길을 따라 걸어간 뒤 전투
 function jWalkTo(x,cb,fast){ if(fast||window.__jFast){ J.hx=x; if(cb) cb(); return; } J.walk={x0:J.hx==null?70:J.hx,x1:x,t:0,d:clamp(Math.abs(x-(J.hx||70))/200,0.9,1.6),cb}; }
 function jGo(i,fast){ const c=J_LIST[i]; if(!c) return false; if(!jChOpen(c.ci)){ jGateMsg(c.ci); return false; } hideOv();
+  if(SC==='wild'&&rdWant()){ wStash(); rdStart(i); return true; }
   if(SC==='wild'){ wStash(); if(W_HIDE[i]){ save.w.x=W_HIDE[i][0]; save.w.y=Math.min(WMAPS.wild.h-40,W_HIDE[i][1]+95); } startRun(jPost(i)); return true; } jWalkTo(jX(i)-36,()=>startRun(jPost(i)),fast); return true; }
 function jPosterTap(i){ const j=save.j, idx=jIdx();
   if(j.caught[i]||i===idx){ jBountyOv(i); return; }

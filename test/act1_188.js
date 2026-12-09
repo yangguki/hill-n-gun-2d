@@ -19,7 +19,7 @@ async function run(vp,suf){
     ok(!BAN.some(w=>src.includes(w)),'금지어 없음 (index.html)');
     ok(!/#e8573f|#ff3b30|#d22|#c00|crimson|blood/i.test(a1),'1막 그림에 빨간색 · 피 없음');
     ok(/ptown\.js pact1\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 pact1.js');
-    ok(fs.readFileSync(ROOT+'sw.js','utf8').includes("hng-v18-10"),'캐시 이름 hng-v18-10');
+    ok(fs.readFileSync(ROOT+'sw.js','utf8').includes("hng-v18-11"),'캐시 이름 hng-v18-11');
   }
   // ---- 새 세이브 → 1막 바로 시작 (전단 카드 없음)
   r=await pg.evaluate(()=>{ __cg.showModes(); document.getElementById('mCamp').click(); return {sc:__st.SC,a1:JSON.parse(JSON.stringify(__w.a1)),ov:ovShow(),map:__w.WD&&__w.WD.map,onb:__j.save.j.onb,started:__j.save.j.started,ctl:__j.save.j.ctl}; });
@@ -90,16 +90,16 @@ async function run(vp,suf){
   await shot('06_gun_up',true);
   r=await pg.evaluate(()=>{ __ws(2.5); const b=__w.a1R.bob; return {b:!!b,st:__w.a1.st,tg:__w.wTarget().n}; });
   ok(!r.b&&r.st===5,'총을 받으면 5단계 · 은신처 가기 전엔 밥 없음',r);
-  r=await pg.evaluate(()=>{ __w.tp(__w.A1_HIDE.x-40,__w.A1_HIDE.y+170); __ws(0.5); const b=__w.a1R.bob; return {b:!!b,hp:b&&b.hp,say:__w.a1R.say&&__w.a1R.say.s,boss:__w.wTarget()}; });
-  ok(r.b&&r.hp>3000*0.9&&/먼지밖에 없었어/.test(r.say||''),'바위틈 가까이 → 빈털터리 밥 등장 · 「내 주머니엔 먼지밖에…」',r);
-  await pg.evaluate(()=>{ __ws(1.4,()=>{ __w.WD.h.hp=__w.WD.h.maxHp; }); }); await shot('07_boss_p1',true);
-  r=await pg.evaluate(()=>{ const D=__w.WD, h=D.h; let t=0, tele=0, coin=0, hurt=0, hp0=h.hp; __ws(90,()=>{ t+=0.025; const R=__w.a1R; tele=Math.max(tele,R.tele.length); coin=Math.max(coin,D.esh.filter(s=>s.k==='coin').length); if(h.hp<hp0) hurt+=hp0-h.hp; h.hp=h.maxHp; hp0=h.hp; return R.bob.phase===2; }); const b=__w.a1R.bob; return {t:+t.toFixed(1),ph:b.phase,bm:b.bombM,dyn:__j.save.j.ctl.dyn,tele,coin,hurt,say:__w.a1R.say&&__w.a1R.say.s}; });
-  ok(r.ph===2&&r.tele>0&&r.coin>0,'1단계: 먼지 구름 예고 원 + 동전 부채꼴',r);
-  ok(r.dyn&&r.bm>=2&&/빌린 거야/.test(r.say||''),'2단계: 폭탄 버튼 열림 · 자루 약점 · 「훔친 게 아니라 빌린 거야!」',r);
-  await pg.evaluate(()=>{ __ws(1.6,()=>{ __w.WD.h.hp=__w.WD.h.maxHp; }); }); await shot('08_boss_p2',true);
-  r=await pg.evaluate(()=>{ const D=__w.WD, h=D.h; let t=0, doors=0, bombs=0; __ws(90,()=>{ t+=0.025; const R=__w.a1R, b=R.bob; doors=Math.max(doors,R.doors.length+R.mins.length); h.hp=h.maxHp; if(!b||b.dead) return true; if(h.dynCd<=0){ __w.wDyn(b.x,b.y); bombs++; } }); return {t:+t.toFixed(1),bombs,doors,st:__w.a1.st,bob:__w.a1.bob}; });
-  ok(r.bob&&r.st===6,'폭탄으로 자루를 터뜨려 밥을 붙잡았어요',r);
-  ok(r.doors>0,'2단계: 톱니 문 그림자에서 똘마니',r);
+  // v18-11: 은신처 가까이 → 태엽 장군 판 구도의 「빈털터리 밥 · 바퀴 통메카」 아레나
+  r=await pg.evaluate(()=>{ __w.tp(__w.A1_HIDE.x-40,__w.A1_HIDE.y+170); __ws(0.5); const T=__boss.TB; return {sc:__st.SC,kind:T&&T.kind,hp:T&&T.b.hp,max:T&&T.b.max,say:T&&T.say&&T.say.s}; });
+  ok(r.sc==='boss'&&r.kind==='bob'&&r.hp===r.max&&/먼지밖에 없었어/.test(r.say||''),'바위틈 가까이 → 밥 아레나 등장 · 「내 주머니엔 먼지밖에…」',r);
+  await pg.evaluate(()=>{ for(let i=0;i<56;i++){ __boss.TB.h.hp=__boss.TB.h.maxHp; __boss.step(0.025); } }); await shot('07_boss_p1',true);
+  r=await pg.evaluate(()=>{ const T=__boss.TB, h=T.h; let t=0, marks=0, pats={}; for(let i=0;i<3600;i++){ t+=0.025; h.hp=h.maxHp; h.inv=0.5; __boss.step(0.025); marks=Math.max(marks,T.marks.length); if(T.b.pat) pats[T.b.pat]=1; if(T.b.ph===2) break; } return {t:+t.toFixed(1),ph:T.b.ph,marks,pats:Object.keys(pats),say:T.say&&T.say.s}; });
+  ok(r.ph===2&&r.marks>0&&r.pats.length>=2,'1단계: 노란 예고 원 (포탄 · 쿵 · 먼지 통) 뒤에 공격',r);
+  ok(/빌린 거야/.test(r.say||''),'2단계: 「훔친 게 아니라 빌린 거야!」',r);
+  await pg.evaluate(()=>{ for(let i=0;i<64;i++){ __boss.TB.h.hp=__boss.TB.h.maxHp; __boss.step(0.025); } }); await shot('08_boss_p2',true);
+  r=await pg.evaluate(()=>{ const T=__boss.TB, h=T.h; let t=0; for(let i=0;i<6000;i++){ t+=0.025; h.hp=h.maxHp; h.inv=0.5; __boss.step(0.025); if(document.getElementById('tbWin')) break; } const b=document.getElementById('bClose'); const txt=ovTxt(); if(b) b.click(); return {t:+t.toFixed(1),txt,sc:__st.SC,st:__w.a1.st,bob:__w.a1.bob}; });
+  ok(r.bob&&r.st===6&&r.sc==='wild'&&/밥을 잡았어요/.test(r.txt),'밥 통메카를 멈추고 붙잡았어요 → 황야로',r);
   await pg.evaluate(()=>{ __ws(0.8); }); await shot('09_boss_down',true);
   // ---- 엔딩 카드
   r=await pg.evaluate(()=>{ const b0=__j.save.bank, x0=__j.save.j.xp; __ws(1.4); return {ov:ovShow(),t:ovTxt(),b0,x0}; });

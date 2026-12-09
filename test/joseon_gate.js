@@ -190,18 +190,18 @@ async function v185(vp,suf){
   await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss; let n=0; while(k.st!=='sweep'&&n++<400) __ws(0.05,()=>{ D.h.hp=6; }); __ws(0.45,()=>{ D.h.hp=6; }); });
   await shotB('04_boss_tail_sweep');
   // 2단계: 분신 돌진
-  r=await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss, h=D.h; k.hp=k.max*0.6; __ws(0.1,()=>{ h.hp=6; }); const ph=k.phase, ban=D.banner&&D.banner.s; let n=0; while(k.st!=='clone'&&n++<400) __ws(0.05,()=>{ h.hp=6; }); const cl=D.en.filter(e=>e.jk==='k'&&!e.dead).length; return {ph,ban,cl,st:k.st}; });
+  r=await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss, h=D.h; k.phase=1; k.hp=k.max*0.6; __ws(0.1,()=>{ h.hp=6; }); const ph=k.phase, ban=D.banner&&D.banner.s; let n=0; while(k.st!=='clone'&&n++<400) __ws(0.05,()=>{ h.hp=6; if(k.hp<k.max*0.4) k.hp=k.max*0.5; }); /* v18-11: 자동 총이 레벨에 따라 빨라져서 체력이 너무 빨리 줄지 않게 */ const cl=D.en.filter(e=>e.jk==='k'&&!e.dead).length; return {ph,ban,cl,st:k.st}; });
   ok(r.ph===2&&/2단계/.test(r.ban)&&r.cl===2,'2단계: 분신 2마리 + 진짜가 선을 따라 돌진 (선 예고)',r);
   await pg.evaluate(()=>{ __ws(0.5,()=>{ __w.WD.h.hp=6; }); });
   await shotB('02_boss_p2_clones');
   r=await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss, h=D.h; let n=0; while(k.st!=='idle'&&n++<80) __ws(0.05,()=>{ h.hp=6; }); return {cl:D.en.filter(e=>e.jk==='k'&&!e.dead).length,bank:__j.save.bank}; });
   ok(r.cl===0,'돌진이 끝나면 분신은 사라져요',r);
   // 3단계: 여우불 고리 (빈틈) + 분신 3
-  r=await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss, h=D.h; k.hp=k.max*0.3; __ws(0.1,()=>{ h.hp=6; }); const ph=k.phase; let n=0; while(k.st!=='ring'&&n++<500) __ws(0.05,()=>{ h.hp=6; }); const st=k.st; __ws(1.6,()=>{ h.hp=6; }); const fire=D.esh.filter(s=>s.k==='fire'&&s.jb).length;
-    let m=0, cl=0; while(k.st!=='clone'&&m++<600) __ws(0.05,()=>{ h.hp=6; }); cl=D.en.filter(e=>e.jk==='k'&&!e.dead).length; return {ph,st,fire,cl}; });
+  r=await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss, h=D.h; k.hp=k.max*0.3; __ws(0.1,()=>{ h.hp=6; if(k.hp<k.max*0.12) k.hp=k.max*0.3; }); const ph=k.phase; let n=0; while(k.st!=='ring'&&n++<500) __ws(0.05,()=>{ h.hp=6; if(k.hp<k.max*0.12) k.hp=k.max*0.3; }); const st=k.st; __ws(1.6,()=>{ h.hp=6; if(k.hp<k.max*0.12) k.hp=k.max*0.3; }); const fire=D.esh.filter(s=>s.k==='fire'&&s.jb).length;
+    let m=0, cl=0; while(k.st!=='clone'&&m++<600) __ws(0.05,()=>{ h.hp=6; if(k.hp<k.max*0.12) k.hp=k.max*0.3; }); cl=D.en.filter(e=>e.jk==='k'&&!e.dead).length; return {ph,st,fire,cl}; });
   ok(r.ph===3&&r.st==='ring'&&r.fire>=20&&r.fire<36,'3단계: 빈틈 있는 여우불 고리 두 겹',r);
   ok(r.cl===3,'3단계: 분신 3마리',r);
-  await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss; let n=0; while(k.st!=='ring'&&n++<600) __ws(0.05,()=>{ D.h.hp=6; }); __ws(0.55,()=>{ D.h.hp=6; }); });
+  await pg.evaluate(()=>{ const D=__w.WD, k=D.jboss; let n=0; while(k.st!=='ring'&&n++<600) __ws(0.05,()=>{ D.h.hp=6; if(k.hp<k.max*0.12) k.hp=k.max*0.3; }); __ws(0.55,()=>{ D.h.hp=6; if(k.hp<k.max*0.12) k.hp=k.max*0.3; }); });
   await shotB('03_boss_p3_ring');
   // 마당을 나가면 처음부터
   r=await pg.evaluate(()=>{ const D=__w.WD; __w.tp(1500,900); __ws(0.3); const gone=!D.jboss; __w.tp(1950,940); __ws(0.2); const k=D.jboss; return {gone,hp:k&&k.hp,max:k&&k.max,ph:k&&k.phase}; });
@@ -312,8 +312,8 @@ function src(){
   const dir='/workspace/healngun-western-demo/v17/', all=fs.readdirSync(dir+'src').map(f=>fs.readFileSync(dir+'src/'+f,'utf8')).join('\n')+fs.readFileSync(dir+'index.html','utf8');
   const bad=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)];
   ok(!bad.some(b=>fs.readFileSync(dir+'index.html','utf8').includes(b)||fs.readdirSync(dir+'src').some(f=>fs.readFileSync(dir+'src/'+f,'utf8').includes(b))),'금지어 없음 (소스 · 빌드)');
-  ok(/CACHE='hng-v18-10'/.test(fs.readFileSync(dir+'sw.js','utf8')),'PWA 캐시 hng-v18-10');
-  ok(/pterr\.js pjo\.js pjo2\.js (pyn\.js )?(ptown\.js )?(pact1\.js )?p7\.js/.test(fs.readFileSync(dir+'build.sh','utf8')),'빌드에 pjo.js · pjo2.js 포함');
+  ok(/CACHE='hng-v18-11'/.test(fs.readFileSync(dir+'sw.js','utf8')),'PWA 캐시 hng-v18-11');
+  ok(/pterr\.js pjo\.js pjo2\.js (pyn\.js )?(proad\.js )?(pbob\.js )?(ptown\.js )?(pact1\.js )?p7\.js/.test(fs.readFileSync(dir+'build.sh','utf8')),'빌드에 pjo.js · pjo2.js 포함');
   ok(/const NET_V=13,/.test(fs.readFileSync(dir+'src/pn.js','utf8')),'NET_V 13 그대로'); ok(/TM_V=17/.test(fs.readFileSync(dir+'src/pn.js','utf8')+fs.readdirSync(dir+'src').map(f=>fs.readFileSync(dir+'src/'+f,'utf8')).join('')),'TM_V 17 그대로');
   const jo=fs.readFileSync(dir+'src/pjo.js','utf8')+fs.readFileSync(dir+'src/pjo2.js','utf8'); ok(!/<img [^>]*src="(?!data:|'\+)/.test(jo)&&!/https?:\/\//.test(jo),'그림은 코드로만 (외부 이미지 · 주소 없음)');
   ok(!/#(?:e0|d0|c0|f0)[0-3][0-3]|#ff0000|#cc0000|#e53935/i.test(jo),'피 · 붉은 십자 색 없음');

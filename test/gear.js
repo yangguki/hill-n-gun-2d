@@ -19,14 +19,14 @@ const shot=async(pg,n)=>{ await pg.evaluate(()=>{ window.__freeze=false; }); awa
   ok(r.eq.join(',')==='acc,cloth,gun,hat,shoe'&&r.max===20&&r.names.join(',')==='일반,고급,희귀,영웅,전설','슬롯 5칸 · 가방 20 · 등급 일반~전설',r);
   ok(!r.red&&r.cols[4]==='#ffc247','등급 색에 빨강 없음 (전설은 노랑 #ffc247)',r);
   // 2) 드롭 시뮬 10만 번 ±0.5%p
-  r=await pg.evaluate(()=>{ const N=100000, tab=__w.G_TAB.f0, hit=[0,0,0,0,0]; for(let i=0;i<N;i++) hit[__w.gRollGrade(tab,0,0)]++; const pct=hit.map(v=>+(v/N*100).toFixed(3)); const exp=[80,18,2,0,0]; const okk=pct.every((p,i)=>Math.abs(p-exp[i])<=0.5); return {pct,exp,okk}; });
+  r=await pg.evaluate(()=>{ const N=100000, tab=__w.G_TAB.f0, hit=[0,0,0,0,0]; for(let i=0;i<N;i++) hit[__w.gRollGrade(tab,0,0)]++; const pct=hit.map(v=>+(v/N*100).toFixed(3)); const exp=[68,26,5,1,0]; const okk=pct.every((p,i)=>Math.abs(p-exp[i])<=0.5); return {pct,exp,okk}; });
   ok(r.okk,'황야 일반 무리 드롭 표 ±0.5%p (시뮬 10만)',r);
   r=await pg.evaluate(()=>{ const N=100000, tab=__w.G_TAB.boss1, hit=[0,0,0,0,0]; for(let i=0;i<N;i++) hit[__w.gRollGrade(tab,0,0)]++; const pct=hit.map(v=>+(v/N*100).toFixed(3)); const exp=[0,0,55,38,7]; return {pct,exp,okk:pct.every((p,i)=>Math.abs(p-exp[i])<=0.5)}; });
   ok(r.okk,'보스 첫 처치 드롭 표 ±0.5%p',r);
   // 3) 보증 장치
-  r=await pg.evaluate(()=>{ const G=__w.gInit(); G.pity={r:15,h:0,l:0}; const it=__w.gDrop('f0','field',1,{rnd:()=>0.99,noMat:1}); // 높은 난수여도 희귀 이상
+  r=await pg.evaluate(()=>{ const G=__w.gInit(); G.pity={r:12,h:0,l:0}; const it=__w.gDrop('f0','field',1,{rnd:()=>0.99,noMat:1}); // 높은 난수여도 희귀 이상
     G.pity={r:0,h:60,l:0}; const it2=__w.gDrop('f0','field',1,{rnd:()=>0.99,noMat:1}); G.pity={r:0,h:0,l:250}; const it3=__w.gDrop('f0','field',1,{rnd:()=>0.99,noMat:1}); return {g:it.g,h:it2.g,l:it3.g}; });
-  ok(r.g>=2&&r.h>=3&&r.l>=4,'보증: 희귀 15 · 영웅 60 · 전설 250',r);
+  ok(r.g>=2&&r.h>=3&&r.l>=4,'보증: 희귀 12 · 영웅 60 · 전설 250',r);
   // 4) 장착 → 능력치 (체력 · 이동 · 막기)
   r=await pg.evaluate(()=>{ const G=__w.G; G.bag=[]; const hat=__w.gMk('hat',1,1), cloth=__w.gMk('cloth',1,1), shoe=__w.gMk('shoe',1,1); G.bag.push(hat,cloth,shoe);
     const r1=__w.gEquip(hat.id), r2=__w.gEquip(cloth.id), r3=__w.gEquip(shoe.id); const s=__w.gStats(), mh=__w.WD.h.maxHp; __w.gHeroSync(); return {r1,r2,r3,s,mh0:6,mh:__w.WD.h.maxHp,look:__w.gLook(),spd:s.mv}; });

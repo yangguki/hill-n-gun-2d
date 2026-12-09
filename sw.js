@@ -3,7 +3,7 @@
  * 게임을 새로 올리면 아래 CACHE 문자열을 반드시 바꾸세요. (예: hng-v17-3 → hng-v18-9)
  * 같은 출처 GET만 처리합니다. PeerJS 브로커·WebRTC·그 밖의 교차 출처 요청은 가로채지 않습니다.
  */
-const CACHE='hng-v18-10';
+const CACHE='hng-v18-11';
 const SHELL=[
   './',
   './index.html',

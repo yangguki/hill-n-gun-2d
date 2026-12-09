@@ -9,10 +9,11 @@ const G_SLOTS=['gun','hat','cloth','shoe','acc'];
 const G_SN={gun:'총',hat:'모자',cloth:'옷',shoe:'신발',acc:'장신구'};
 const G_GR=[{n:'일반',c:'#b9bec5'},{n:'고급',c:'#7fd08e'},{n:'희귀',c:'#6fb3ff'},{n:'영웅',c:'#c39bff'},{n:'전설',c:'#ffc247'}];
 const G_TLV=[1,4,7,11];
-const G_TAB={f0:[80,18,2,0,0],f1:[66,26,7,1,0],f2:[55,30,12,3,0],f3:[42,32,19,6.5,0.5],fchest:[40,35,20,4.5,0.5],c1:[60,30,9,1,0],c2:[40,35,20,4.5,0.5],c3:[30,35,25,9,1],mini:[0,40,45,14,1],boss1:[0,0,55,38,7],boss2:[0,20,55,22,3]};
-const G_KIND={field:{gun:25,hat:12,cloth:18,shoe:18,acc:7,mat:20},cave:{gun:25,hat:13,cloth:17,shoe:17,acc:10,mat:18},boss:{gun:35,hat:15,cloth:15,shoe:15,acc:15,mat:5}};
-const G_PITY={r:15,h:60,l:250};
-const G_DROP={mob:0.04,lead:0.15};
+// v18-11: 좋은 총이 더 자주 (예전 f0[80,18,2,0,0] f1[66,26,7,1,0] f2[55,30,12,3,0] f3[42,32,19,6.5,0.5] · gun 25/25/35 · 드롭 4%/15% · 희귀 보장 15)
+const G_TAB={f0:[68,26,5,1,0],f1:[54,32,11,2.5,0.5],f2:[44,34,16,5,1],f3:[32,34,23,9,2],fchest:[40,35,20,4.5,0.5],c1:[60,30,9,1,0],c2:[40,35,20,4.5,0.5],c3:[30,35,25,9,1],mini:[0,40,45,14,1],boss1:[0,0,55,38,7],boss2:[0,20,55,22,3]};
+const G_KIND={field:{gun:40,hat:12,cloth:18,shoe:18,acc:7,mat:20},cave:{gun:38,hat:13,cloth:17,shoe:17,acc:10,mat:18},boss:{gun:45,hat:15,cloth:15,shoe:15,acc:15,mat:5}};
+const G_PITY={r:12,h:60,l:250};
+const G_DROP={mob:0.07,lead:0.25};
 const G_MAT=['녹슨 못','쇠조각','은 부스러기','금 가루','별 조각'];
 const G_BASE={
   hat:[{n:'낡은 밀짚모자',t:1,st:{blk:2,luck:1}},{n:'가죽 카우보이 모자',t:1,st:{blk:3,luck:2}},{n:'은별 보안관 모자',t:2,st:{blk:5,crit:4,luck:3}},{n:'불독 잭의 중절모',t:3,st:{blk:7,crit:6,luck:5,bcd:5}},{n:'황금 보안관 모자',t:4,st:{blk:10,crit:8,luck:8},u:'rollcrit',ud:'구르기 직후 1초 치명타 +20%'}],
