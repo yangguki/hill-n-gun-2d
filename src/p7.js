@@ -491,6 +491,7 @@ function toResult(win){
 function pt(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*(W/r.width),y:(ev.clientY-r.top)*(H/r.height)}; }
 const ptype=ev=>ev.pointerType==='mouse'?'mouse':'touch';
 cv.addEventListener('pointerdown',ev=>{ ev.preventDefault(); audioInit(); try{cv.setPointerCapture(ev.pointerId);}catch(e){} const p=pt(ev);
+  if(SC==='wild'&&wmMiniHit(p)) return;
   if(SC==='battle'||SC==='vs'||SC==='tm'||SC==='wild'||SC==='boss'){ ctDown(ev.pointerId,p.x,p.y,ptype(ev),ev.button); return; }
   if(SC==='journey'){ jDown(p); return; }
   if(SC==='village') villageTap(p); else if(SC==='map') mapTap(p); else if(SC==='duel') duelShoot();
@@ -514,6 +515,7 @@ window.addEventListener('keydown',e=>{ keys[e.key]=true;
   if((e.key==='r'||e.key==='R')&&inPlay()&&!e.repeat) actReload();
   if((e.key==='f'||e.key==='F')&&inPlay()&&!e.repeat) actPunch();
   if((e.key==='i'||e.key==='I'||e.key==='b'||e.key==='B')&&SC==='wild'&&!e.repeat){ if(ov.classList.contains('show')&&$('gBag')) hideOv(); else gOpenBag(); }
+  if((e.key==='m'||e.key==='M')&&SC==='wild'&&!e.repeat){ if(WMS.open) wmClose(); else if(inPlay()) wmOpen(); }
   if((e.key==='h'||e.key==='H')&&SC==='wild'&&WD&&!ov.classList.contains('show')&&!e.repeat) gWhistle();
   if((e.key==='c'||e.key==='C')&&!e.repeat&&!ov.classList.contains('show')) gQsCycle();
   if(['1','2','3'].includes(e.key)&&!e.repeat&&!ov.classList.contains('show')&&typeof gQsPick==='function') gQsPick(+e.key-1);
