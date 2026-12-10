@@ -312,7 +312,7 @@ function src(){
   const dir='/workspace/healngun-western-demo/v17/', all=fs.readdirSync(dir+'src').map(f=>fs.readFileSync(dir+'src/'+f,'utf8')).join('\n')+fs.readFileSync(dir+'index.html','utf8');
   const bad=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)];
   ok(!bad.some(b=>fs.readFileSync(dir+'index.html','utf8').includes(b)||fs.readdirSync(dir+'src').some(f=>fs.readFileSync(dir+'src/'+f,'utf8').includes(b))),'금지어 없음 (소스 · 빌드)');
-  ok(/CACHE='hng-v18-17'/.test(fs.readFileSync(dir+'sw.js','utf8')),'PWA 캐시 hng-v18-17');
+  ok(/CACHE='hng-v18-18'/.test(fs.readFileSync(dir+'sw.js','utf8')),'PWA 캐시 hng-v18-18');
   ok(/pterr\.js pjo\.js pjo2\.js (pyn\.js )?(proad\.js )?(pbob\.js )?(pwmap\.js )?(ptown\.js )?(pact1\.js )?(pa2\.js )?(pa3\.js )?p7\.js/.test(fs.readFileSync(dir+'build.sh','utf8')),'빌드에 pjo.js · pjo2.js 포함');
   ok(/const NET_V=13,/.test(fs.readFileSync(dir+'src/pn.js','utf8')),'NET_V 13 그대로'); ok(/TM_V=17/.test(fs.readFileSync(dir+'src/pn.js','utf8')+fs.readdirSync(dir+'src').map(f=>fs.readFileSync(dir+'src/'+f,'utf8')).join('')),'TM_V 17 그대로');
   const jo=fs.readFileSync(dir+'src/pjo.js','utf8')+fs.readFileSync(dir+'src/pjo2.js','utf8'); ok(!/<img [^>]*src="(?!data:|'\+)/.test(jo)&&!/https?:\/\//.test(jo),'그림은 코드로만 (외부 이미지 · 주소 없음)');

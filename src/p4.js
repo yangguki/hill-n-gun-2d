@@ -56,7 +56,7 @@ function nearestEnemy(from,range,prefer){
 }
 function hurtHero(d,fromx,fromy,src){
   const h=B.hero; if(h.inv>0||B.over>0||B.ended) return; R.hitBy=R.hitBy||{}; const k=(B.boss?'B'+B.region+':':'Z'+B.region+':')+(src||'?'); R.hitBy[k]=(R.hitBy[k]||0)+1;
-  h.rev=Math.max(h.rev,0.9); R.hp-=d; h.inv=1.0; h.hurt=0.3; B.flash=0.35; shake(9); sfx.hurt(); R.hits=(R.hits||0)+1;
+  h.rev=Math.max(h.rev,0.9); R.hp-=d; h.inv=1.0; h.hurt=0.3; B.flash=0.35; shake(9); sfx.hurt(); hfHit(h,fromx!=null?h.x-fromx:null,fromy!=null?h.y-fromy:null); R.hits=(R.hits||0)+1;
   text(h.x,h.y-34,'-'+d,'#ffd09a',18,0.8); burst(h.x,h.y-6,6,['#fff','#ffe9a8'],120,5);
   if(fromx!=null){ const dx=h.x-fromx,dy=h.y-fromy,l=Math.hypot(dx,dy)||1; for(let i=0;i<4;i++) tryMove(h,h.x+dx/l*6,h.y+dy/l*6); }
   if(R.hp<=0){
@@ -274,7 +274,7 @@ function stepHazards(dt){
 function step(dt){
   if(SC!=='battle'||!B) return;
   const h=B.hero;
-  B.shake=Math.max(0,B.shake-dt*28); B.flash=Math.max(0,B.flash-dt*2); B.whiteT=Math.max(0,B.whiteT-dt); B.hsCool-=dt;
+  hfStep(B.hero,dt); B.shake=Math.max(0,B.shake-dt*28); B.flash=Math.max(0,B.flash-dt*2); B.whiteT=Math.max(0,B.whiteT-dt); B.hsCool-=dt;
   if(B.hitStop>0){ B.hitStop-=dt; return; }
   B.t+=dt; if(B.bannerT>0)B.bannerT-=dt; if(B.aimT>0)B.aimT-=dt;
   for(let i=B.muzzles.length-1;i>=0;i--){ B.muzzles[i].t-=dt; if(B.muzzles[i].t<=0) B.muzzles.splice(i,1); }

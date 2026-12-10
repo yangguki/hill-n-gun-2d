@@ -778,8 +778,8 @@ function drawHeroCh(h,t,opts,id){
   if(rolling){ const f=1-h.roll/(h.rollMax||0.28); ctx.translate(0,-4-Math.sin(f*Math.PI)*6); ctx.rotate(f*-6.28*(h.rdx>=0?-1:1)); ctx.scale(0.9,0.9); }
   else { ctx.translate(0,moving?-Math.abs(Math.sin(ph))*2.4:0); ctx.scale(1-sq,1+sq); }
   if(blinkInv||(h.hurt>0&&Math.floor(t*30)%2===0)) ctx.globalAlpha*=0.6;
-  const fl=h.hurt>0.18; const left=Math.cos(h.aim||0)<0;
-  ctx.save(); if(left) ctx.scale(-1,1); if(fl&&!LOWCH()) ctx.filter='brightness(2.2)';
+  const fl=h.hurt>0.18||(typeof HF_FLASH!=='undefined'&&HF_FLASH&&!(h.roll>0)); const left=Math.cos(h.aim||0)<0;
+  ctx.save(); if(left) ctx.scale(-1,1); if(fl&&!LOWCH()) ctx.filter=(typeof HF_FLASH!=='undefined'&&HF_FLASH)?'brightness(6) saturate(0)':'brightness(2.2)';
   HC.draw(ctx,id,{view:'front',pose:(h.punchT>0?'action':'idle'),shadow:false,noGun:true,step:ph,moving:moving,blink:h.blink});
   ctx.restore();
   { const LK=opts.look!==undefined?opts.look:h.look; if(LK) drawLookOv(LK); }

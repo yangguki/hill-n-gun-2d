@@ -22,7 +22,7 @@ async function run(vp,suf){
     const src=fs.readFileSync(ROOT+'index.html','utf8');
     ok(/NET_V=13,/.test(src)&&/TM_V=17,/.test(src),'NET_V 13 · TM_V 17 그대로');
     ok(!BAN.some(w=>src.includes(w)),'금지어 없음');
-    ok(/CACHE='hng-v18-17'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-17');
+    ok(/CACHE='hng-v18-18'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-18');
     ok(/ponb\.js pwide\.js pui\.js paw\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 pwide.js (ponb.js 뒤 · pui.js 앞)');
   }
   // ---------- 기본 = 넓은 화면

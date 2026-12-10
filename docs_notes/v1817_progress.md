@@ -11,3 +11,4 @@
 - 13:42 KST: 이어서. joseon_gate 가 잡은 실수 고침: pwild.js wInitSave 에서 내가 붙인 한 줄 뒤 '//' 주석이 같은 줄의 마을·별·조선·동굴 안전 검사를 삼키고 있었음 → 줄 분리. 테스트 호출 위치(RELOAD 인덱스) 정리. 전체 스위트 재실행 중 (/tmp/v1817/summary*.txt).
 - 13:55 KST: 테스트 결과(고친 뒤 마지막 실행): v1817 37/0 · v1816 42 · v1815 98 · v1814 84 · v1813 73 · map1812 65 · v1811 70 · town1810 45 · overlay_exit 122 · sample189 18 · act1_188 99 · yeoni186 66 · joseon_gate 199/0 (스위트 안에서는 3단계 여우불 고리 한 번 흔들림 → 단독 재실행 199/0) · gear 19 · boss 42 · chars 31 · versus 94 · pwa 18 · onboarding 36 · journey 75 · wilderness 68 · story 40 · restyle 31 · alien 58/0 (스위트 안에서는 campaign 순서 한 번 흔들림 → 단독 재실행 58/0) · versus_net 138 · t3 T3_PASS. 이전 테스트는 캐시 이름(hng-v18-16 → 17)만 바꿨어요.
 - 쪽지 (shots/v1817/): 01_before_* = 고치기 전 빌드(/tmp/v1817/old) 에서 3막 끝 직후 a3w 저장 → 새로고침 → 예전 황야(wild). 02_after_* = 고친 뒤 → a3w (달빛 솔숲) 그대로. 폰·데스크톱 둘 다.
+- 14:05 KST: zip 2개 만듦 (/workspace/hill-n-gun-v18-17.zip · -slim.zip). 끝.

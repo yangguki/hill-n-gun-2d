@@ -200,7 +200,7 @@ function drawBattle(){
   if(!dark) drawWarns();
   drawDrops(); drawUfoGround();
   for(const p of B.pickups){ const b=Math.sin(p.t*5)*3; softShadow(ctx,p.x,p.y+8,8,3,0.3); ctx.save(); ctx.globalAlpha=0.5; ctx.beginPath(); ctx.arc(p.x,p.y-4+b,13,0,6.28); ctx.fillStyle='#c8ffd8'; ctx.fill(); ctx.restore(); plusPath(p.x,p.y-4+b,8); outlineFill('#4fcf86',2.2); }
-  const list=[]; for(const e of B.enemies) list.push({y:e.y+(e.boss?30:0)+(e.fly?20:0),f:()=>{ drawEnemy(e); drawCarry(e,B.t); drawStunStars(e,B.t); if(e.snU>B.t) yeoniDrawRope(e,e.snU-B.t,B.t); }}); const hb=bushAt(h); list.push({y:h.y,f:()=>{ drawSpAura(h,B.t); const ho={gun:h.sp?h.sp.id:R.gun,glow:heroGlow(h),ch:jHeroCh(),look:gStoryRun()?gLook():null}; if(hb){ ctx.save(); ctx.globalAlpha=0.52; drawHero(h,B.t,ho); ctx.restore(); T('은신 중',h.x,h.y-40,10.5,'#d8ffd0','center',3.2); } else drawHero(h,B.t,ho); drawPunchFx(h); }});
+  const list=[]; for(const e of B.enemies) list.push({y:e.y+(e.boss?30:0)+(e.fly?20:0),f:()=>{ drawEnemy(e); drawCarry(e,B.t); drawStunStars(e,B.t); if(e.snU>B.t) yeoniDrawRope(e,e.snU-B.t,B.t); }}); const hb=bushAt(h); list.push({y:h.y,f:()=>{ drawSpAura(h,B.t); const ho={gun:h.sp?h.sp.id:R.gun,glow:heroGlow(h),ch:jHeroCh(),look:gStoryRun()?gLook():null}; if(hb){ ctx.save(); ctx.globalAlpha=0.52; hfHeroPre(h,B.t,R.hp,maxHpNow()); drawHero(h,B.t,ho); hfHeroPost(h,B.t); ctx.restore(); T('은신 중',h.x,h.y-40,10.5,'#d8ffd0','center',3.2); } else { hfHeroPre(h,B.t,R.hp,maxHpNow()); drawHero(h,B.t,ho); hfHeroPost(h,B.t); } drawPunchFx(h); }});
   if(B.deputy) list.push({y:B.deputy.y,f:()=>drawDeputy(B.deputy,B.t)});
   for(const k of AR.rocks) list.push({y:k.y,f:()=>drawCoverObj(k)}); for(const b of AR.bushes) list.push({y:b.y+b.r,f:()=>drawBush(b,b===hb?0.5:1)});
   for(const z of B.haz) if(z.k!=='rock') list.push({y:z.y,f:()=>drawHazObj(z)});
@@ -219,11 +219,12 @@ function drawBattle(){
   ctx.restore();
   if(dark){ drawLight(); ctx.save(); if(B.shake>0) ctx.translate(rand(-1,1)*B.shake*0.5,rand(-1,1)*B.shake*0.5); drawWarns(); for(const l of B.lobs) drawLobObj(l); ctx.restore(); }
   // 적 총알 (항상 잘 보이게 위에)
-  for(const b of B.eb){ ctx.beginPath(); ctx.arc(b.x,b.y,b.r+3,0,6.28); ctx.fillStyle='rgba(255,180,90,.35)'; ctx.fill(); ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.28); outlineFill(b.c||'#ffb347',2.4); ctx.beginPath(); ctx.arc(b.x-1.6,b.y-1.6,1.8,0,6.28); ctx.fillStyle='#fff'; ctx.fill(); }
+  for(const b of B.eb){ epBolt(b.x,b.y,b.vx,b.vy); } // v18-18: 적 탄 공통 모양 (뜨거운 자홍·주황 + 짙은 테두리)
   for(const t of B.texts){ const age=t.max-t.life; const pop=1+0.6*clamp(1-age/0.12,0,1); ctx.save(); ctx.globalAlpha=clamp(t.life/t.max*1.8,0,1); ctx.translate(t.x,t.y); ctx.scale(pop,pop); T(t.s,0,0,t.size,t.col,'center',4); ctx.restore(); }
   drawMF(); drawUfoHud();
   if(B.flash>0){ const g=ctx.createRadialGradient(W/2,H/2,H*0.25,W/2,H/2,H*0.75); g.addColorStop(0,'rgba(255,170,120,0)'); g.addColorStop(1,'rgba(255,150,110,'+(B.flash*0.9)+')'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
   if(B.whiteT>0){ ctx.fillStyle='rgba(255,255,255,'+(B.whiteT*2.4)+')'; ctx.fillRect(0,0,W,H); }
+  hfScreenFx(h,B.t,R.hp,maxHpNow()); // v18-18
   drawBattleHud();
   drawControls(); jDrawTut();
 }

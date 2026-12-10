@@ -304,9 +304,9 @@ function wKill(e){ if(e.rk) return rdKill(e); if(e.a1k) return a1Kill(e); if(e.c
   for(let k=0;k<(e.lead?3:1);k++) WD.coins.push({x:e.x+rand(-10,10),y:e.y+rand(-8,8),v:Math.ceil(v/(e.lead?3:1)),t:0});
   WD.fx.push({k:'poof',x:e.x,y:e.y,t:0}); sfx.hit(); if(e.jbo) joBossDown(e);
   const g=WD.groups[e.g]; if(g&&!WD.en.some(q=>q.g===e.g&&!q.dead&&q!==e)){ g.on=false; g.resp=e.jo?JO_RESP:40; const xp=e.jo?JO_XP:(e.star?10:6); if(e.jo) save.w.jo.clears=(save.w.jo.clears|0)+1; jXp(xp,e.jo?'jo':'wild'); jToast((e.jo?'조선 무리를 물리쳤어요! 경험치 +':'무법자 무리를 물리쳤어요! 경험치 +')+xp); } }
-function wHurtHero(n){ const h=WD.h; if(h.inv>0||h.roll>0||WD.dead) return false; const gs=gStats();
+function wHurtHero(n,sx,sy){ const h=WD.h; if(h.inv>0||h.roll>0||WD.dead) return false; const gs=gStats();
   if(gs.blk>0&&Math.random()*100<gs.blk){ h.inv=0.35; WD.fx.push({k:'blk',x:h.x,y:h.y-30,t:0}); if(window.__wLog) window.__wLog.push(['block']); return true; }
-  h.hp-=n; h.inv=1.0; h.hurt=0.3; sfx.hurt(); if(h.hp<=0&&gs.u.guts&&!WD.guts){ WD.guts=true; h.hp=2; jToast('보안관 코트가 버텨 줬어요! (체력 2)'); return true; } if(h.hp<=0){ h.hp=0; wDie(); } return true; }
+  h.hp-=n; h.inv=1.0; h.hurt=0.3; sfx.hurt(); hfHit(h,sx!=null?h.x-sx:null,sy!=null?h.y-sy:null); WD.shake=Math.max(WD.shake||0,4/VIEW_SCALE); if(h.hp<=0&&gs.u.guts&&!WD.guts){ WD.guts=true; h.hp=2; jToast('보안관 코트가 버텨 줬어요! (체력 2)'); return true; } if(h.hp<=0){ h.hp=0; wDie(); } return true; }
 function wFireAt(h,tx,ty,g){ const a=Math.atan2(ty-(h.y-6),tx-h.x), spd=Math.min(g.spd||540,820), gs=gStats(), it=save.gear&&save.gear.eq.gun; WD.shots++; const star6=!!(it&&it.u==='star6'&&WD.shots%6===0), crit=Math.random()*100<gs.crit+(gs.u.rollcrit&&WD.rcT>0?20:0), dmg=(g.dmg||10)*(1+0.03*(jLv()-1))*(crit?2:1);
   // v18-11: 한 번에 한 발 (산탄은 한 줄기로 합쳐 피해 ×발수×0.72) · 빛줄기 탄
   { const aa=a+rand(-1,1)*Math.min(0.03,(g.spread||0.03)*0.4), bs=Math.max(spd,700), bd=wBeamDmg(Object.assign({},g,{dmg}));
@@ -337,6 +337,7 @@ function stepWild(dt){
   if(D.tr){ for(const f of D.fx) f.t+=dt; D.fx=D.fx.filter(f=>f.t<0.6); wJoTransStep(dt); return; }
   for(const f of D.fx) f.t+=dt; D.fx=D.fx.filter(f=>f.t<0.6);
   if(D.shake>0) D.shake=Math.max(0,D.shake-dt*22);
+  hfStep(D.h,dt);
   if(wOvShown()||D.dead){ wCamFollow(dt); return; }
   onbStep(dt); a1Step(dt); if(D.map==='town') townStep(dt); if(D.rd) rdStep(dt); if(awMap(D.map)){ awStep(dt); if(SC!=='wild'||WD!==D) return; }
   if(save.j.pend.length&&gT>D.flushAt){ D.flushAt=gT+0.4; if(jFlush()) return; }
@@ -398,7 +399,7 @@ function stepWild(dt){
     for(const e of D.en){ if(e.dead||e.under) continue; const er=e.boss?e.r:e.r; if(Math.abs(e.x-s.x)<er+4&&Math.abs(e.y-(e.boss?14:8)-s.y)<er+10){ let dm=s.dmg; if(e.snare>0) dm*=YN_AMP; if(e.kind==='arma'&&e.st==='roll'){ const sl=Math.hypot(s.vx,s.vy)||1, cr=Math.abs(e.dvx*s.vy/sl-e.dvy*s.vx/sl); dm*=cr>0.6?1.5:0.5; } e.hp-=dm; if(s.crit) D.fx.push({k:'crit',x:s.x,y:s.y-14,t:0}); e.hit=0.12; e.agg=true; D.fx.push({k:'hit',x:s.x,y:s.y,t:0}); wHitFeel(e,s,dm); if(e.hp<=0) wKill(e); if(s.pierce>0) s.pierce--; else s.life=0; break; } }
     if(s.life>0&&b&&b.act&&b.hp>0&&Math.hypot(b.x-s.x,b.y-s.y)<b.r){ b.hp-=s.dmg; b.hit=0.1; s.life=0; D.fx.push({k:'hit',x:s.x,y:s.y,t:0}); wHitFeel(b,s,s.dmg); if(b.hp<=0) wBossDown(); } }
   D.sh=D.sh.filter(s=>s.life>0);
-  for(const s of D.esh){ s.x+=s.vx*dt; s.y+=s.vy*dt; s.life-=dt; if(D.cv&&s.life>0&&!cvOkAt(D.cv,s.x,s.y)) s.life=0; if(s.life>0&&Math.abs(s.x-h.x)<12&&Math.abs(s.y-(h.y-6))<16){ if(wHurtHero(1)) s.life=0; } }
+  for(const s of D.esh){ s.x+=s.vx*dt; s.y+=s.vy*dt; s.life-=dt; if(D.cv&&s.life>0&&!cvOkAt(D.cv,s.x,s.y)) s.life=0; if(s.life>0&&Math.abs(s.x-h.x)<12&&Math.abs(s.y-(h.y-6))<16){ if(wHurtHero(1,s.x-s.vx*0.05,s.y-s.vy*0.05)) s.life=0; } }
   D.esh=D.esh.filter(s=>s.life>0&&s.x>-20&&s.y>-20&&s.x<M.w+20&&s.y<M.h+20);
   // 폭탄
   for(const q of D.dyn){ q.t+=dt; if(q.t>=q.d&&!q.done){ q.done=true; if(q.rope){ yeoniWSnare(q); continue; } sfx.boom(); D.fx.push({k:'boom',x:q.x,y:q.y,t:0}); const dmg=(60+jLv()*3)*(1+gs.bdm/100); onbBoom(q,dmg);
@@ -459,11 +460,11 @@ function drawWild(t){
   onbList(list,vis,t);
   for(const e of D.en) if(vis(e.x,e.y,40)) list.push({y:e.y,f:()=>{ wDrawFoe(e,t); if(e.snare>0) yeoniDrawRope(e,e.snare,t); }});
   if(D.boss&&vis(D.boss.x,D.boss.y,120)) list.push({y:D.boss.y+30,f:()=>wDrawBoss(D.boss,t)});
-  list.push({y:h.y,f:()=>{ drawHero(h,t,{gun:wGun().base,ch:jHeroCh(),look:h.look}); if(D.whis){ const q=clamp(D.whis.t/3,0,1); ctx.beginPath(); ctx.arc(h.x,h.y-52,11,-1.57,-1.57+q*6.28); ctx.strokeStyle='#fff4c8'; ctx.lineWidth=4; ctx.stroke(); T('♪',h.x,h.y-52,11,'#fff4c8','center',3); } }});
+  list.push({y:h.y,f:()=>{ hfHeroPre(h,t,h.hp,h.maxHp); drawHero(h,t,{gun:wGun().base,ch:jHeroCh(),look:h.look}); hfHeroPost(h,t); if(D.whis){ const q=clamp(D.whis.t/3,0,1); ctx.beginPath(); ctx.arc(h.x,h.y-52,11,-1.57,-1.57+q*6.28); ctx.strokeStyle='#fff4c8'; ctx.lineWidth=4; ctx.stroke(); T('♪',h.x,h.y-52,11,'#fff4c8','center',3); } }});
   list.sort((a,b)=>a.y-b.y); for(const it of list) it.f();
   // 총알 · 효과
   for(const s of D.sh){ if(!vis(s.x,s.y)) continue; if(s.bm){ wDrawBeam(s,t); continue; } if(s.star){ starPath(s.x,s.y,6,t*8); outlineFill('#ffe34c',1.6); continue; } if(s.ar){ yeoniDrawArrow(s.x,s.y,s.vx,s.vy); continue; } ctx.beginPath(); ctx.moveTo(s.x-s.vx*0.025,s.y-s.vy*0.025); ctx.lineTo(s.x,s.y); ctx.strokeStyle='rgba(255,240,170,.85)'; ctx.lineWidth=3; ctx.stroke(); ctx.beginPath(); ctx.arc(s.x,s.y,3.6,0,6.28); outlineFill('#fff2a0',1.6); }
-  for(const s of D.esh){ if(!vis(s.x,s.y)) continue; if(s.k==='coin'){ a1DrawCoin(s,t); continue; } if(s.k){ if(s.k==='ball'||s.k==='leaf') joDrawShot(s,t); else if(s.k==='fire'){ joFlame(s.x,s.y-2,0.7+Math.sin(t*14+s.x)*0.06,t*3+s.y,1); } else if(s.k==='rock'){ ctx.beginPath(); ctx.arc(s.x,s.y,7,0,6.28); outlineFill('#a8907a',2); } else if(s.k==='spore'){ ctx.beginPath(); ctx.arc(s.x,s.y,6.5,0,6.28); outlineFill('#c9a6ff',1.8); ctx.fillStyle='#fff4dc'; ctx.beginPath(); ctx.arc(s.x-2,s.y-2,1.8,0,6.28); ctx.fill(); } else if(s.k==='tail'){ ctx.beginPath(); ctx.arc(s.x,s.y,5,0,6.28); outlineFill('#c9a6ff',1.8); } else { ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(t*12); ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-7,0); ctx.lineTo(7,0); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,7,3.6,5.8); ctx.strokeStyle='#cfd6e0'; ctx.stroke(); ctx.restore(); } continue; } if(s.star){ starPath(s.x,s.y,s.big?8:6.5,t*6); outlineFill(s.big?'#ffb3f0':'#b8f6ff',1.8); } else { ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(Math.atan2(s.vy||0,s.vx||1)); ctx.beginPath(); ctx.ellipse(0,0,10,7,0,0,6.28); ctx.fillStyle='rgba(255,170,70,.3)'; ctx.fill(); ctx.beginPath(); ctx.ellipse(0,0,7,4.4,0,0,6.28); outlineFill('#ffad4a',2.2); ctx.beginPath(); ctx.ellipse(-2,-1.4,2.6,1.1,0,0,6.28); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.fill(); ctx.restore(); } }
+  for(const s of D.esh){ if(!vis(s.x,s.y)) continue; epBolt(s.x,s.y,s.vx,s.vy,{big:!!s.big}); } // v18-18: 적 탄은 모두 같은 뜨거운 자홍·주황 알 + 짙은 테두리
   for(const q of D.dyn){ const f=clamp(q.t/q.d,0,1), x=q.x0+(q.x-q.x0)*f, y=q.y0+(q.y-q.y0)*f-Math.sin(f*Math.PI)*60; if(q.rope){ yeoniDrawRopeFly(x,y,q.x0,q.y0,f); continue; } ctx.save(); ctx.translate(x,y); ctx.rotate(f*9); rr(-4,-9,8,18,3); outlineFill('#e8573f',2); ctx.restore(); }
   for(const f of D.fx){ const q=f.t/0.6; if(f.k==='boom'){ fxBoom(f.x,f.y,64,q); }
     else if(f.k==='rope'){ yeoniDrawSnareFx(f.x,f.y,f.t/0.7,f.n); }
@@ -481,6 +482,7 @@ function drawWild(t){
   if(D.map==='wild') wDrawLocks(t,x0,x1,y0,y1);
   if(D.map==='wild'&&vis(CV_ENT.x,CV_ENT.y-90,200)&&!(save.cave&&save.cave.boss)) cvDrawBats(t);
   ctx.restore();
+  hfScreenFx(D.h,t,D.h.hp,D.h.maxHp); // v18-18: 맞은 번쩍 · 저체력 가장자리 (화면 좌표)
   // 화면 위
   if(rdOn()) rdDrawTop(t);
   if(D.cv) cvDrawDark();
@@ -626,3 +628,4 @@ function wOpening(){ if(a1New()) return a1Start(); jInit(); toWild({heal:true});
     '<button class="big" id="bClose">황야로 나간다!</button></div>','center');
   $('bClose').onclick=()=>{ audioInit(); sfx.click(); save.j.started=true; persist(); hideOv(); }; }
 window.__w={wOpening,wCamSnap,tp:(x,y)=>{ WD.h.x=x; WD.h.y=y; wCamSnap(); CAM.x=WD.cam.x; CAM.y=WD.cam.y; },get WD(){ return WD; },WMAPS,W_HIDE,W_SIDE,W_SHOP,W_CAMP,W_GATE,W_TOWN,W_BX1,W_BX2,W_BY,W_COR_Y,S_ARR,S_BACK,S_BOSS,S_CAMP,W_STAT,toWild,wInitSave,wPois,wTarget,wGateOn,wCaughtN,wEnterStar,wLeaveStar,wPause,wDie,wSpawn,wKill,wBossDown,wStash,wOn,wGun,wObs,wRegAt,wSeen,wAllowed,wRegOpen,wSafeSpot,wLockSegs,wGatePath,wNoteLocks,wPlayUnlock,stepWild,drawWild,wDyn,wRoll,get near0(){ return wNear0; },set near0(v){ wNear0=v; }};
+Object.assign(window.__w,{epBolt,hfHit,hfLowLvl,hfScreenFx,hfHeroPre});

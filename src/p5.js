@@ -21,7 +21,7 @@ function drawHero_0(h,t,opts){
   if(rolling){ const f=1-h.roll/(h.rollMax||0.28); ctx.translate(0,-4-Math.sin(f*Math.PI)*6); ctx.rotate(f*-6.28*(h.rdx>=0?-1:1)); ctx.scale(0.9,0.9); }
   else { ctx.translate(0,moving?-Math.abs(Math.sin(ph))*2.4:0); ctx.scale(1-sq,1+sq); }
   if(blinkInv||(h.hurt>0&&Math.floor(t*30)%2===0)) ctx.globalAlpha=0.6;
-  if(h.hurt>0.18) FLASH=true;
+  if(h.hurt>0.18||(typeof HF_FLASH!=='undefined'&&HF_FLASH&&!rolling)) FLASH=true;
   // 망토(초록) - 펄럭임
   const fl=Math.sin(t*8)*2+(moving?3:0);
   ctx.beginPath(); ctx.moveTo(-12,-4); ctx.quadraticCurveTo(-20-fl,8,-16-fl*0.5,16); ctx.lineTo(16+fl*0.5,16); ctx.quadraticCurveTo(20+fl,8,12,-4); ctx.closePath(); outlineFill(PAL.cape,3);
