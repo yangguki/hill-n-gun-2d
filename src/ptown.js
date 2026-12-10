@@ -159,7 +159,7 @@ function townExit(){ if(typeof a3On==='function'&&a3On()){ if(window.__twLog) wi
   const a=save.a1, st0=a1On()&&a.st===0; toWild({banner:'모래 황야',sub:st0?'목장 길에 무법자! 총은 알아서 쏴요':'먼지마을 문 밖'}); if(window.__twLog) window.__twLog.push(['exit']); }
 function townGateOv(){ const a=save.a1, on=a1On(); if(on&&a.st>=1&&a.st<=3){ jToast(a.st===1?'먼저 폴 가족 이야기를 들어요 (노란 화살표)':(a.st===2?'목장 단서를 먼저 모아요':'헛간 통 뒤 목격자를 먼저 찾아요')); return; } townExit(); }
 // 마을 시설(예전 마을 화면) → [황야로] 는 먼지마을 입구 밖 황야에서 이어져요
-function townToVillage(){ const w=save.w; wStash(); w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; wNear0='town'; persist(); toVillage(); }
+function townToVillage(){ const w=save.w; wStash(); if(awWantMap()||(typeof a3On==='function'&&a3On())){ w.map='town'; w.x=TOWN_ARR.x; w.y=TOWN_ARR.y; } else { w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } wNear0='town'; persist(); toVillage(); } // v18-17: 막이 진행 중이면 마을 시설에서 돌아와도 마을 (예전 황야 아님)
 /* ---- 대화 ---- */
 function townLineSet(id){ const a=save.a1||{done:1}, st=a.done?9:a.st, on=a1On();
   const L={

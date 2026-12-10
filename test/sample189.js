@@ -41,7 +41,7 @@ const BAN=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)
   const pg=await br.newPage(); await pg.setViewport({width:844,height:390,deviceScaleFactor:2,isMobile:true,hasTouch:true});
   await pg.goto(base); await W(1500);
   const sw=await pg.evaluate(async()=>{ const r=await navigator.serviceWorker.ready; const keys=await caches.keys(); return {ctrl:!!navigator.serviceWorker.controller,scope:r.scope,keys}; });
-  ok(sw.keys.includes('hng-v18-16'),'[sw] 캐시 hng-v18-16',sw);
+  ok(sw.keys.includes('hng-v18-17'),'[sw] 캐시 hng-v18-17',sw);
   await pg.reload(); await W(1200);
   const c1=await pg.evaluate(()=>!!navigator.serviceWorker.controller);
   await pg.goto(base+'sample-map/'); await W(1800);

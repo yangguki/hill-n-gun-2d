@@ -114,7 +114,7 @@ function a2DrawFrame(t){ const x=A2_BOSS.x, y=A2_BOSS.y, a=a2S(); ctx.save(); ct
   rr(-60,-132,120,16,4); twFill('#9a6a42',2.4); rr(-50,-146,100,14,4); twFill('#7a4f2e',2.2); ctx.restore();
   if(a.st===2) wPlate(x,y-176,'낡은 문틀 · 범인의 은신처'); }
 /* ---- 2막 이야기 상태 (save.a2) ---- */
-function a2Ok(){ const a1=save&&save.a1, w=save&&save.w, jo=w&&w.jo; return !!(jOn()&&a1&&a1.done&&!a1.old&&jo&&!jo.boss&&!jo.entered); }
+function a2Ok(){ const a1=save&&save.a1, w=save&&save.w, jo=w&&w.jo; return !!(jOn()&&a1&&a1.done&&!a1.old&&jo&&((!jo.boss&&!jo.entered)||(save.a2&&save.a2.st>=1))); } // v18-17: 이미 시작한 2막은 예전 조선 문틀을 지나갔어도 이어져요
 function a2On(){ return a2Ok()&&!(save.a2&&save.a2.done); }
 function a2Want(){ return !window.__noA1W&&!window.__noA2W&&a2On(); }
 function a2S(){ if(!save) return {st:0}; if(!save.a2||typeof save.a2!=='object') save.a2={st:0,v:1}; return save.a2; }

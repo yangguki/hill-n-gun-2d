@@ -87,8 +87,10 @@ function wInitSave(){
   }
   w.seen=w.seen||{}; for(const m in WMAPS) w.seen[m]=w.seen[m]||{}; gInit(); cvInit(); gEqGun();
   w.gate=Object.assign({found:0,entered:0,hint:0},w.gate||{}); w.star=Object.assign({boss:0,chest:0},w.star||{}); w.jo=Object.assign({entered:0,chest:0,clears:0,visits:0,boss:0,bchest:0,mid:0,bossN:0},w.jo||{}); w.jo.talk=Object.assign({},w.jo.talk||{}); w.jo.clue=Object.assign({},w.jo.clue||{}); for(const q of ['wit','met','comp','gold','seal']) w.jo[q]=w.jo[q]|0;
-  if(!WMAPS[w.map]) w.map='wild'; if((w.map==='rdd'||w.map==='rdf')&&!window._rdBoot){ const r=w.road||{}; w.map='wild'; w.x=r.rx||W_TOWN.x+140; w.y=r.ry||W_TOWN.y+30; w.road=null; } if(awMap(w.map)&&awWantMap()!==w.map&&!(w.map==='a2w'&&typeof a3KeepA2w==='function'&&a3KeepA2w())){ w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } if(w.map==='town'&&(!jOn()||window.__noTown)){ w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } if(w.map==='star'&&!w.gate.entered) w.map='wild'; if(w.map==='jo'&&!w.jo.entered&&!JO_FORCE){ w.map='wild'; w.x=W_SIDE.s4[0]; w.y=W_SIDE.s4[1]+100; } if(cvF(w.map)&&!save.cave.ent){ w.map='wild'; w.x=CV_ENT.x; w.y=CV_ENT.y+96; }
-  w.camp=w.camp&&WMAPS[w.camp.map]?w.camp:{map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30};
+  if(!WMAPS[w.map]) w.map='wild'; if((w.map==='rdd'||w.map==='rdf')&&!window._rdBoot){ const r=w.road||{}; w.map='wild'; w.x=r.rx||W_TOWN.x+140; w.y=r.ry||W_TOWN.y+30; w.road=null; } if(awMap(w.map)&&!awKeepMap(w.map)){ const wm=awWantMap(); if(wm){ w.map=wm; w.x=AW_CFG[wm].ARR.x; w.y=AW_CFG[wm].ARR.y; } else { w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } }
+  if(w.map==='town'&&(!jOn()||window.__noTown)){ w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } if(w.map==='star'&&!w.gate.entered) w.map='wild'; if(w.map==='jo'&&!w.jo.entered&&!JO_FORCE){ w.map='wild'; w.x=W_SIDE.s4[0]; w.y=W_SIDE.s4[1]+100; } if(cvF(w.map)&&!save.cave.ent){ w.map='wild'; w.x=CV_ENT.x; w.y=CV_ENT.y+96; }
+  if(w.map==='wild'&&!window._rdBoot){ const wm=awWantMap(); if(wm){ w.map=wm; w.x=AW_CFG[wm].ARR.x; w.y=AW_CFG[wm].ARR.y; w.camp=null; } } // 새 황야가 있는 막에서는 예전 황야로 이어지지 않아요
+  w.camp=w.camp&&WMAPS[w.camp.map]?w.camp:wSpotFor(w.map);
   const M=WMAPS[w.map]; if(!(w.x>0&&w.x<M.w)) w.x=W_TOWN.x+140; if(!(w.y>0&&w.y<M.h)) w.y=W_TOWN.y+30;
   if(cvF(w.map)&&!cvAllowed(cvF(w.map),w.x,w.y)){ const p=cvSafe(cvF(w.map),w.x,w.y); w.x=Math.round(p.x); w.y=Math.round(p.y); }
   if(w.map==='wild'){
@@ -283,7 +285,7 @@ function wDie(){ const h=WD.h; WD.dead=true; ctReset(); sfx.lose(); if(window.__
   if(awMap(WD.map)){ const D=WD; setTimeout(()=>{ if(SC!=='wild'||WD!==D) return; showOv('<div class="card paper" style="max-width:460px"><div class="logo" style="font-size:26px"><b>앗, 쓰러졌어요!</b></div><p>걱정 마요 · 사건 진행 · 단서는 그대로예요<br>먼지마을 문 앞에서 다시 일어나요</p><button class="big" id="bClose">다시 일어나기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); wNear0=null; awRespawn(); }; },700); return; }
   setTimeout(()=>{ if(SC!=='wild'||!WD) return;
     showOv('<div class="card paper" style="max-width:460px"><div class="logo" style="font-size:26px"><b>앗, 쓰러졌어요!</b></div><p>걱정 마요 · 금고는 그대로예요<br>마지막으로 쉰 '+(save.w.camp.map==='star'?'별빛 샘':'모닥불')+'에서 다시 일어나요</p><button class="big" id="bClose">다시 일어나기</button></div>','center');
-    $('bClose').onclick=()=>{ sfx.click(); const c=save.w.camp; save.w.map=c.map; save.w.x=c.x; save.w.y=c.y; save.w.hp=wMaxHp(); wNear0=null; persist(); toWild(); }; },700); }
+    $('bClose').onclick=()=>{ sfx.click(); const c=wCampFor(WD?WD.map:save.w.map); save.w.map=c.map; save.w.x=c.x; save.w.y=c.y; save.w.hp=wMaxHp(); wNear0=null; persist(); toWild(); }; },700); }
 
 /* ---- 진행 ---- */
 function wReveal(id){ const c=save.j&&save.j.ctl; if(!c||c[id]) return; c[id]=true; persist(); WD.jRev[id]=WD.t; WD.banner={s:id==='roll'?'새 버튼: 구르기!':(jYeoni()?'새 버튼: 포승줄!':'새 버튼: 폭탄!'),sub:id==='roll'?'누르면 굴러서 피해요 · 구르는 동안 무적':(jYeoni()?'탭하면 포승줄로 적을 묶어요':'탭하면 적이 모인 곳에 던져요'),t:0}; sfx.zone(); }

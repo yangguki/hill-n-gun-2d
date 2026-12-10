@@ -32,6 +32,22 @@ function awMap(m){ return !!(m&&AW_CFG[m]); }
 function awC(m){ return AW_CFG[m||(WD&&WD.map)]||AW_CFG.a1w; }
 function awWant(){ return !window.__noA1W&&a1On(); }
 function awWantMap(){ if(awWant()) return 'a1w'; if(typeof a2Want==='function'&&a2Want()) return 'a2w'; if(typeof a3Want==='function'&&a3Want()&&a3S().st>=1) return 'a3w'; return null; }
+// v18-17: 새 황야(a1w · a2w · a3w)는 그 막을 시작했거나 끝낸 뒤에도 그 막의 지도로 이어져요 (끝났다고 예전 황야로 튕기지 않아요)
+function awKeepMap(m){ if(!awMap(m)||!jOn()||!save) return false; if(m===awWantMap()) return true;
+  const a1=save.a1, a2=save.a2, a3=save.a3;
+  if(m==='a1w') return !window.__noA1W&&!!(a1&&!a1.old);
+  if(m==='a2w') return !window.__noA1W&&!window.__noA2W&&!!(a1&&a1.done&&!a1.old&&a2&&(a2.st>=1||a2.done));
+  if(m==='a3w') return typeof a3Ok==='function'&&a3Ok()&&!!(a3&&(a3.st>=1||a3.done));
+  return false; }
+// 귀환 호루라기 · 쓰러졌을 때 · 마을 시설에서 돌아올 때: 지금 있는 지도 안의 자리로 (새 황야에서 예전 황야로 가지 않아요)
+const WS_FAM=m=>awMap(m)?m:((m==='town'||m==='jo')?m:'old');
+function wSpotFor(cur){ if(awMap(cur)) return {map:cur,x:AW_CFG[cur].ARR.x,y:AW_CFG[cur].ARR.y};
+  if(cur==='town') return {map:'town',x:TOWN_ARR.x,y:TOWN_ARR.y};
+  if(cur==='jo') return {map:'jo',x:JO_ARR.x,y:JO_ARR.y};
+  return {map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30}; }
+function wCampFor(cur,onlyWild){ const c=save.w&&save.w.camp;
+  if(c&&WMAPS[c.map]&&WS_FAM(c.map)===WS_FAM(cur)&&(!onlyWild||c.map==='wild'||WS_FAM(cur)!=='old')) return c;
+  return wSpotFor(cur); }
 function awOn(){ return !!(WD&&awMap(WD.map)); }
 function awSv(){ const C=awC(), o=C.root(); if(!o.aw||typeof o.aw!=='object') o.aw={inc:{},cl:[0,0,0],kills:0,sup:0,amb:0}; const A=o.aw, z={}; for(const k of C.ORDER) z[k]=0; A.inc=Object.assign(z,A.inc||{}); A.cl=A.cl||[0,0,0]; return A; }
 function awDoneN(){ const A=awSv(); return awC().ORDER.filter(k=>A.inc[k]>=2).length; }
@@ -363,4 +379,4 @@ AW_CFG.a1w={id:'a1w',M:WMAPS.a1w,name:'뜨거운 황야',GATE:AW_GATE,ARR:AW_ARR
     if(a.bob&&vis(AW_BOSS.x,AW_BOSS.y+60,80)) list.push({y:AW_BOSS.y+60,f:()=>a1BobBody(AW_BOSS.x,AW_BOSS.y+60,t,{down:true,face:1})}); } };
 const AW_CH=AW_CFG.a1w._CH;
 if(!window.__w) window.__w={};
-Object.assign(window.__w,{AW_ROADS,AW_INC,AW_CLUES,AW_BOSS,AW_GATE,AW_BAR,AW_PW,AW_PW_ORD,AW_CFG,AW_IT,awRoads,awRoadD,awWant,awWantMap,awOn,awMap,awC,awSv,awR,awEnter,awToTown,awTarget,awDoneN,awSupNext,awDropCrate,awOpenCrate,awIncDone,awCap,awDeco,awChunk,awRespawn,AW_CH,awMiniInfo,awPowFire,awStep,awWantN,awSpawnPt,awObjTxt,awOrbPos,awFoe});
+Object.assign(window.__w,{AW_ROADS,AW_INC,AW_CLUES,AW_BOSS,AW_GATE,AW_BAR,AW_PW,AW_PW_ORD,AW_CFG,AW_IT,awRoads,awRoadD,awWant,awWantMap,awKeepMap,wSpotFor,wCampFor,awOn,awMap,awC,awSv,awR,awEnter,awToTown,awTarget,awDoneN,awSupNext,awDropCrate,awOpenCrate,awIncDone,awCap,awDeco,awChunk,awRespawn,AW_CH,awMiniInfo,awPowFire,awStep,awWantN,awSpawnPt,awObjTxt,awOrbPos,awFoe});

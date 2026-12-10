@@ -293,8 +293,8 @@ function gOpenBag(){ if(SC!=='wild'||!WD||WD.dead||wOvShown()) return; ctReset()
 function gWhistle(){ const G=gInit(); if(!WD||G.wh<=0||WD.dead) return false; WD.whis={t:0,hp:WD.h.hp}; sfx.zone(); jToast('호루라기를 불어요… 3초 동안 가만히!'); if(window.__wLog) window.__wLog.push(['whistle']); return true; }
 function gWhistleStep(dt,moving){ const D=WD, q=D.whis; if(!q) return;
   if(moving||D.h.hp<q.hp||D.h.roll>0){ D.whis=null; jToast('움직여서 호루라기가 멈췄어요'); return; }
-  q.t+=dt; if(q.t<3) return; D.whis=null; const G=save.gear; G.wh--; const w=save.w, c=w.camp&&w.camp.map==='wild'?w.camp:{map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30};
-  if(cvF(D.map)) cvLeaveFloor(); w.map='wild'; w.x=c.x; w.y=c.y; w.hp=wMaxHp(); wNear0=null; persist(); sfx.win(); if(window.__wLog) window.__wLog.push(['whistled']); toWild({banner:'모닥불로 돌아왔어요',sub:'귀환 호루라기 · 체력이 가득 찼어요'}); }
+  q.t+=dt; if(q.t<3) return; D.whis=null; const G=save.gear; G.wh--; const w=save.w, c=wCampFor(D.map,true);
+  if(cvF(D.map)) cvLeaveFloor(); w.map=c.map; w.x=c.x; w.y=c.y; w.hp=wMaxHp(); wNear0=null; persist(); sfx.win(); if(window.__wLog) window.__wLog.push(['whistled']); toWild({banner:'모닥불로 돌아왔어요',sub:'귀환 호루라기 · 체력이 가득 찼어요'}); }
 
 /* ---- 떠돌이 상점 마차 · 사기와 팔기 (영웅 · 전설은 팔지 않아요) ---- */
 const W_SHOP_T=[1,2,4,3];

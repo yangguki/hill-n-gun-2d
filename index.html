@@ -225,7 +225,10 @@ function ga(n){ const c=n.charCodeAt(n.length-1)-0xAC00; return n+((c>=0&&c%28!=
 const KEY='hillNGunWestern.v3', OLDKEY='hillNGunWestern.v2';
 let save={bank:100,best:0,runs:0,clears:0,perm:{},unlocked:{},build:{},gunLv:{},guns:{revolver:1,shotgun:1,rifle:1},deputy:0,drink:'',music:true,sound:true,assist:0,rlMode:'manual',fireMode:'hold',vs:{unlock:1,wins:{},best:{},played:0,fmt:3,gun:'revolver',perk:'none',rival:0}};
 try{ let raw=localStorage.getItem(KEY); if(!raw) raw=localStorage.getItem(OLDKEY); const s=JSON.parse(raw||'null'); if(s&&typeof s.bank==='number') save=Object.assign(save,s); if(!save.vs||typeof save.vs!=='object') save.vs={}; save.vs=Object.assign({unlock:1,wins:{},best:{},played:0,fmt:3,gun:'revolver',perk:'none',rival:0},save.vs); if(save.rlMode!=='auto') save.rlMode='manual'; if(save.fireMode!=='auto'&&save.fireMode!=='aim') save.fireMode='hold'; }catch(e){}
-function persist(){ try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){} }
+// v18-17: 창(탭)이 여러 개일 때 오래된 창이 나중에 저장해서 진행을 되돌리지 않게, 저장할 때마다 '누가 저장했는지' 표를 남겨요
+const REVKEY='hillNGunWestern.rev', TABID=Math.random().toString(36).slice(2,8); let _rev=0, _revSeen=null; try{ _revSeen=localStorage.getItem(REVKEY); }catch(e){}
+function persist(){ try{localStorage.setItem(KEY,JSON.stringify(save)); _revSeen=TABID+':'+(++_rev); localStorage.setItem(REVKEY,_revSeen);}catch(e){} }
+function revStale(){ try{ const r=localStorage.getItem(REVKEY); return !!(r&&_revSeen!==r&&r.split(':')[0]!==TABID); }catch(e){ return false; } }
 const perm=id=>save.perm[id]||0;
 const built=id=>!!save.build[id];
 
@@ -7600,8 +7603,10 @@ function wInitSave(){
   }
   w.seen=w.seen||{}; for(const m in WMAPS) w.seen[m]=w.seen[m]||{}; gInit(); cvInit(); gEqGun();
   w.gate=Object.assign({found:0,entered:0,hint:0},w.gate||{}); w.star=Object.assign({boss:0,chest:0},w.star||{}); w.jo=Object.assign({entered:0,chest:0,clears:0,visits:0,boss:0,bchest:0,mid:0,bossN:0},w.jo||{}); w.jo.talk=Object.assign({},w.jo.talk||{}); w.jo.clue=Object.assign({},w.jo.clue||{}); for(const q of ['wit','met','comp','gold','seal']) w.jo[q]=w.jo[q]|0;
-  if(!WMAPS[w.map]) w.map='wild'; if((w.map==='rdd'||w.map==='rdf')&&!window._rdBoot){ const r=w.road||{}; w.map='wild'; w.x=r.rx||W_TOWN.x+140; w.y=r.ry||W_TOWN.y+30; w.road=null; } if(awMap(w.map)&&awWantMap()!==w.map&&!(w.map==='a2w'&&typeof a3KeepA2w==='function'&&a3KeepA2w())){ w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } if(w.map==='town'&&(!jOn()||window.__noTown)){ w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } if(w.map==='star'&&!w.gate.entered) w.map='wild'; if(w.map==='jo'&&!w.jo.entered&&!JO_FORCE){ w.map='wild'; w.x=W_SIDE.s4[0]; w.y=W_SIDE.s4[1]+100; } if(cvF(w.map)&&!save.cave.ent){ w.map='wild'; w.x=CV_ENT.x; w.y=CV_ENT.y+96; }
-  w.camp=w.camp&&WMAPS[w.camp.map]?w.camp:{map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30};
+  if(!WMAPS[w.map]) w.map='wild'; if((w.map==='rdd'||w.map==='rdf')&&!window._rdBoot){ const r=w.road||{}; w.map='wild'; w.x=r.rx||W_TOWN.x+140; w.y=r.ry||W_TOWN.y+30; w.road=null; } if(awMap(w.map)&&!awKeepMap(w.map)){ const wm=awWantMap(); if(wm){ w.map=wm; w.x=AW_CFG[wm].ARR.x; w.y=AW_CFG[wm].ARR.y; } else { w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } }
+  if(w.map==='town'&&(!jOn()||window.__noTown)){ w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } if(w.map==='star'&&!w.gate.entered) w.map='wild'; if(w.map==='jo'&&!w.jo.entered&&!JO_FORCE){ w.map='wild'; w.x=W_SIDE.s4[0]; w.y=W_SIDE.s4[1]+100; } if(cvF(w.map)&&!save.cave.ent){ w.map='wild'; w.x=CV_ENT.x; w.y=CV_ENT.y+96; }
+  if(w.map==='wild'&&!window._rdBoot){ const wm=awWantMap(); if(wm){ w.map=wm; w.x=AW_CFG[wm].ARR.x; w.y=AW_CFG[wm].ARR.y; w.camp=null; } } // 새 황야가 있는 막에서는 예전 황야로 이어지지 않아요
+  w.camp=w.camp&&WMAPS[w.camp.map]?w.camp:wSpotFor(w.map);
   const M=WMAPS[w.map]; if(!(w.x>0&&w.x<M.w)) w.x=W_TOWN.x+140; if(!(w.y>0&&w.y<M.h)) w.y=W_TOWN.y+30;
   if(cvF(w.map)&&!cvAllowed(cvF(w.map),w.x,w.y)){ const p=cvSafe(cvF(w.map),w.x,w.y); w.x=Math.round(p.x); w.y=Math.round(p.y); }
   if(w.map==='wild'){
@@ -7796,7 +7801,7 @@ function wDie(){ const h=WD.h; WD.dead=true; ctReset(); sfx.lose(); if(window.__
   if(awMap(WD.map)){ const D=WD; setTimeout(()=>{ if(SC!=='wild'||WD!==D) return; showOv('<div class="card paper" style="max-width:460px"><div class="logo" style="font-size:26px"><b>앗, 쓰러졌어요!</b></div><p>걱정 마요 · 사건 진행 · 단서는 그대로예요<br>먼지마을 문 앞에서 다시 일어나요</p><button class="big" id="bClose">다시 일어나기</button></div>','center'); $('bClose').onclick=()=>{ sfx.click(); wNear0=null; awRespawn(); }; },700); return; }
   setTimeout(()=>{ if(SC!=='wild'||!WD) return;
     showOv('<div class="card paper" style="max-width:460px"><div class="logo" style="font-size:26px"><b>앗, 쓰러졌어요!</b></div><p>걱정 마요 · 금고는 그대로예요<br>마지막으로 쉰 '+(save.w.camp.map==='star'?'별빛 샘':'모닥불')+'에서 다시 일어나요</p><button class="big" id="bClose">다시 일어나기</button></div>','center');
-    $('bClose').onclick=()=>{ sfx.click(); const c=save.w.camp; save.w.map=c.map; save.w.x=c.x; save.w.y=c.y; save.w.hp=wMaxHp(); wNear0=null; persist(); toWild(); }; },700); }
+    $('bClose').onclick=()=>{ sfx.click(); const c=wCampFor(WD?WD.map:save.w.map); save.w.map=c.map; save.w.x=c.x; save.w.y=c.y; save.w.hp=wMaxHp(); wNear0=null; persist(); toWild(); }; },700); }
 
 /* ---- 진행 ---- */
 function wReveal(id){ const c=save.j&&save.j.ctl; if(!c||c[id]) return; c[id]=true; persist(); WD.jRev[id]=WD.t; WD.banner={s:id==='roll'?'새 버튼: 구르기!':(jYeoni()?'새 버튼: 포승줄!':'새 버튼: 폭탄!'),sub:id==='roll'?'누르면 굴러서 피해요 · 구르는 동안 무적':(jYeoni()?'탭하면 포승줄로 적을 묶어요':'탭하면 적이 모인 곳에 던져요'),t:0}; sfx.zone(); }
@@ -8432,8 +8437,8 @@ function gOpenBag(){ if(SC!=='wild'||!WD||WD.dead||wOvShown()) return; ctReset()
 function gWhistle(){ const G=gInit(); if(!WD||G.wh<=0||WD.dead) return false; WD.whis={t:0,hp:WD.h.hp}; sfx.zone(); jToast('호루라기를 불어요… 3초 동안 가만히!'); if(window.__wLog) window.__wLog.push(['whistle']); return true; }
 function gWhistleStep(dt,moving){ const D=WD, q=D.whis; if(!q) return;
   if(moving||D.h.hp<q.hp||D.h.roll>0){ D.whis=null; jToast('움직여서 호루라기가 멈췄어요'); return; }
-  q.t+=dt; if(q.t<3) return; D.whis=null; const G=save.gear; G.wh--; const w=save.w, c=w.camp&&w.camp.map==='wild'?w.camp:{map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30};
-  if(cvF(D.map)) cvLeaveFloor(); w.map='wild'; w.x=c.x; w.y=c.y; w.hp=wMaxHp(); wNear0=null; persist(); sfx.win(); if(window.__wLog) window.__wLog.push(['whistled']); toWild({banner:'모닥불로 돌아왔어요',sub:'귀환 호루라기 · 체력이 가득 찼어요'}); }
+  q.t+=dt; if(q.t<3) return; D.whis=null; const G=save.gear; G.wh--; const w=save.w, c=wCampFor(D.map,true);
+  if(cvF(D.map)) cvLeaveFloor(); w.map=c.map; w.x=c.x; w.y=c.y; w.hp=wMaxHp(); wNear0=null; persist(); sfx.win(); if(window.__wLog) window.__wLog.push(['whistled']); toWild({banner:'모닥불로 돌아왔어요',sub:'귀환 호루라기 · 체력이 가득 찼어요'}); }
 
 /* ---- 떠돌이 상점 마차 · 사기와 팔기 (영웅 · 전설은 팔지 않아요) ---- */
 const W_SHOP_T=[1,2,4,3];
@@ -9423,6 +9428,22 @@ function awMap(m){ return !!(m&&AW_CFG[m]); }
 function awC(m){ return AW_CFG[m||(WD&&WD.map)]||AW_CFG.a1w; }
 function awWant(){ return !window.__noA1W&&a1On(); }
 function awWantMap(){ if(awWant()) return 'a1w'; if(typeof a2Want==='function'&&a2Want()) return 'a2w'; if(typeof a3Want==='function'&&a3Want()&&a3S().st>=1) return 'a3w'; return null; }
+// v18-17: 새 황야(a1w · a2w · a3w)는 그 막을 시작했거나 끝낸 뒤에도 그 막의 지도로 이어져요 (끝났다고 예전 황야로 튕기지 않아요)
+function awKeepMap(m){ if(!awMap(m)||!jOn()||!save) return false; if(m===awWantMap()) return true;
+  const a1=save.a1, a2=save.a2, a3=save.a3;
+  if(m==='a1w') return !window.__noA1W&&!!(a1&&!a1.old);
+  if(m==='a2w') return !window.__noA1W&&!window.__noA2W&&!!(a1&&a1.done&&!a1.old&&a2&&(a2.st>=1||a2.done));
+  if(m==='a3w') return typeof a3Ok==='function'&&a3Ok()&&!!(a3&&(a3.st>=1||a3.done));
+  return false; }
+// 귀환 호루라기 · 쓰러졌을 때 · 마을 시설에서 돌아올 때: 지금 있는 지도 안의 자리로 (새 황야에서 예전 황야로 가지 않아요)
+const WS_FAM=m=>awMap(m)?m:((m==='town'||m==='jo')?m:'old');
+function wSpotFor(cur){ if(awMap(cur)) return {map:cur,x:AW_CFG[cur].ARR.x,y:AW_CFG[cur].ARR.y};
+  if(cur==='town') return {map:'town',x:TOWN_ARR.x,y:TOWN_ARR.y};
+  if(cur==='jo') return {map:'jo',x:JO_ARR.x,y:JO_ARR.y};
+  return {map:'wild',x:W_TOWN.x+140,y:W_TOWN.y+30}; }
+function wCampFor(cur,onlyWild){ const c=save.w&&save.w.camp;
+  if(c&&WMAPS[c.map]&&WS_FAM(c.map)===WS_FAM(cur)&&(!onlyWild||c.map==='wild'||WS_FAM(cur)!=='old')) return c;
+  return wSpotFor(cur); }
 function awOn(){ return !!(WD&&awMap(WD.map)); }
 function awSv(){ const C=awC(), o=C.root(); if(!o.aw||typeof o.aw!=='object') o.aw={inc:{},cl:[0,0,0],kills:0,sup:0,amb:0}; const A=o.aw, z={}; for(const k of C.ORDER) z[k]=0; A.inc=Object.assign(z,A.inc||{}); A.cl=A.cl||[0,0,0]; return A; }
 function awDoneN(){ const A=awSv(); return awC().ORDER.filter(k=>A.inc[k]>=2).length; }
@@ -9754,7 +9775,7 @@ AW_CFG.a1w={id:'a1w',M:WMAPS.a1w,name:'뜨거운 황야',GATE:AW_GATE,ARR:AW_ARR
     if(a.bob&&vis(AW_BOSS.x,AW_BOSS.y+60,80)) list.push({y:AW_BOSS.y+60,f:()=>a1BobBody(AW_BOSS.x,AW_BOSS.y+60,t,{down:true,face:1})}); } };
 const AW_CH=AW_CFG.a1w._CH;
 if(!window.__w) window.__w={};
-Object.assign(window.__w,{AW_ROADS,AW_INC,AW_CLUES,AW_BOSS,AW_GATE,AW_BAR,AW_PW,AW_PW_ORD,AW_CFG,AW_IT,awRoads,awRoadD,awWant,awWantMap,awOn,awMap,awC,awSv,awR,awEnter,awToTown,awTarget,awDoneN,awSupNext,awDropCrate,awOpenCrate,awIncDone,awCap,awDeco,awChunk,awRespawn,AW_CH,awMiniInfo,awPowFire,awStep,awWantN,awSpawnPt,awObjTxt,awOrbPos,awFoe});
+Object.assign(window.__w,{AW_ROADS,AW_INC,AW_CLUES,AW_BOSS,AW_GATE,AW_BAR,AW_PW,AW_PW_ORD,AW_CFG,AW_IT,awRoads,awRoadD,awWant,awWantMap,awKeepMap,wSpotFor,wCampFor,awOn,awMap,awC,awSv,awR,awEnter,awToTown,awTarget,awDoneN,awSupNext,awDropCrate,awOpenCrate,awIncDone,awCap,awDeco,awChunk,awRespawn,AW_CH,awMiniInfo,awPowFire,awStep,awWantN,awSpawnPt,awObjTxt,awOrbPos,awFoe});
 /* =================== v18-2 재디자인 3·4단계: 지역 땅 · 소품 · 하늘 · 효과 ===================
    시안(target_topdown)의 두꺼운 윤곽 · 부드러운 그림자 · 차분한 올리브/카키. 전부 그림만 (충돌 · 게임 규칙 그대로)
    테마: 서부(황야 · 이야기 전투 · 대결 '광장') · 조선(대결 '세로 길' · '협곡 다리') · 전시(대결 '큰 들판' · 3대3 광장 · 보스 시험)
@@ -11318,7 +11339,7 @@ function townExit(){ if(typeof a3On==='function'&&a3On()){ if(window.__twLog) wi
   const a=save.a1, st0=a1On()&&a.st===0; toWild({banner:'모래 황야',sub:st0?'목장 길에 무법자! 총은 알아서 쏴요':'먼지마을 문 밖'}); if(window.__twLog) window.__twLog.push(['exit']); }
 function townGateOv(){ const a=save.a1, on=a1On(); if(on&&a.st>=1&&a.st<=3){ jToast(a.st===1?'먼저 폴 가족 이야기를 들어요 (노란 화살표)':(a.st===2?'목장 단서를 먼저 모아요':'헛간 통 뒤 목격자를 먼저 찾아요')); return; } townExit(); }
 // 마을 시설(예전 마을 화면) → [황야로] 는 먼지마을 입구 밖 황야에서 이어져요
-function townToVillage(){ const w=save.w; wStash(); w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; wNear0='town'; persist(); toVillage(); }
+function townToVillage(){ const w=save.w; wStash(); if(awWantMap()||(typeof a3On==='function'&&a3On())){ w.map='town'; w.x=TOWN_ARR.x; w.y=TOWN_ARR.y; } else { w.map='wild'; w.x=W_TOWN.x+140; w.y=W_TOWN.y+30; } wNear0='town'; persist(); toVillage(); } // v18-17: 막이 진행 중이면 마을 시설에서 돌아와도 마을 (예전 황야 아님)
 /* ---- 대화 ---- */
 function townLineSet(id){ const a=save.a1||{done:1}, st=a.done?9:a.st, on=a1On();
   const L={
@@ -11798,7 +11819,7 @@ function a2DrawFrame(t){ const x=A2_BOSS.x, y=A2_BOSS.y, a=a2S(); ctx.save(); ct
   rr(-60,-132,120,16,4); twFill('#9a6a42',2.4); rr(-50,-146,100,14,4); twFill('#7a4f2e',2.2); ctx.restore();
   if(a.st===2) wPlate(x,y-176,'낡은 문틀 · 범인의 은신처'); }
 /* ---- 2막 이야기 상태 (save.a2) ---- */
-function a2Ok(){ const a1=save&&save.a1, w=save&&save.w, jo=w&&w.jo; return !!(jOn()&&a1&&a1.done&&!a1.old&&jo&&!jo.boss&&!jo.entered); }
+function a2Ok(){ const a1=save&&save.a1, w=save&&save.w, jo=w&&w.jo; return !!(jOn()&&a1&&a1.done&&!a1.old&&jo&&((!jo.boss&&!jo.entered)||(save.a2&&save.a2.st>=1))); } // v18-17: 이미 시작한 2막은 예전 조선 문틀을 지나갔어도 이어져요
 function a2On(){ return a2Ok()&&!(save.a2&&save.a2.done); }
 function a2Want(){ return !window.__noA1W&&!window.__noA2W&&a2On(); }
 function a2S(){ if(!save) return {st:0}; if(!save.a2||typeof save.a2!=='object') save.a2={st:0,v:1}; return save.a2; }
@@ -13079,7 +13100,11 @@ $('fxB').addEventListener('click',()=>{ save.lowfx=!save.lowfx; persist(); syncA
 $('musB').addEventListener('click',()=>{ audioInit(); save.music=!save.music; persist(); syncAudioBtns(); });
 $('sndB').addEventListener('click',()=>{ audioInit(); save.sound=!save.sound; persist(); syncAudioBtns(); });
 function toggleFS(){ try{ const d=document.documentElement; if(!document.fullscreenElement&&d.requestFullscreen){ d.requestFullscreen().then(()=>{ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{}); } else if(document.exitFullscreen) document.exitFullscreen(); }catch(e){} }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!paused&&!(VS&&VS.net)&&SC!=='tm') togglePause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!paused&&!(VS&&VS.net)&&SC!=='tm') togglePause();
+  // v18-17: 다른 창에서 더 나중에 저장했으면 이 창은 낡은 거예요 → 다시 불러와서 이어요 (낡은 창이 저장해서 진행이 되돌아가는 일 막기)
+  else if(!document.hidden&&!(VS&&VS.net)&&SC!=='tm'&&typeof revStale==='function'&&revStale()) location.reload(); });
+// v18-17: 새 서비스 워커가 넘겨받으면 (새 판이 올라옴) 타이틀 화면일 때만 조용히 새로 열어요 · 게임 중에는 건드리지 않아요
+if('serviceWorker' in navigator&&location.protocol!=='file:'){ const _had=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!_had) return; window.__swNew=1; if(SC==='title') location.reload(); }); }
 
 /* =================== 크기 / 루프 =================== */
 let rotOn=false;

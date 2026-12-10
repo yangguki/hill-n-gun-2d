@@ -550,7 +550,11 @@ $('fxB').addEventListener('click',()=>{ save.lowfx=!save.lowfx; persist(); syncA
 $('musB').addEventListener('click',()=>{ audioInit(); save.music=!save.music; persist(); syncAudioBtns(); });
 $('sndB').addEventListener('click',()=>{ audioInit(); save.sound=!save.sound; persist(); syncAudioBtns(); });
 function toggleFS(){ try{ const d=document.documentElement; if(!document.fullscreenElement&&d.requestFullscreen){ d.requestFullscreen().then(()=>{ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{}); } else if(document.exitFullscreen) document.exitFullscreen(); }catch(e){} }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!paused&&!(VS&&VS.net)&&SC!=='tm') togglePause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!paused&&!(VS&&VS.net)&&SC!=='tm') togglePause();
+  // v18-17: 다른 창에서 더 나중에 저장했으면 이 창은 낡은 거예요 → 다시 불러와서 이어요 (낡은 창이 저장해서 진행이 되돌아가는 일 막기)
+  else if(!document.hidden&&!(VS&&VS.net)&&SC!=='tm'&&typeof revStale==='function'&&revStale()) location.reload(); });
+// v18-17: 새 서비스 워커가 넘겨받으면 (새 판이 올라옴) 타이틀 화면일 때만 조용히 새로 열어요 · 게임 중에는 건드리지 않아요
+if('serviceWorker' in navigator&&location.protocol!=='file:'){ const _had=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!_had) return; window.__swNew=1; if(SC==='title') location.reload(); }); }
 
 /* =================== 크기 / 루프 =================== */
 let rotOn=false;

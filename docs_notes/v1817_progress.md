@@ -1,0 +1,13 @@
+# v18-17 진행 메모
+- 12:51 KST: 시작. 증상: '갑자기 예전 맵으로 돌아가는' (사용자 [pt661u]). 현재 작업본 = v18-16 (0f76f81). 백업 /tmp/v1816/bak
+- 13:01 KST 재현 1 (저장 → 새로고침): 보스를 이겨 막이 끝난 직후(a1.done · a3.done) 새 황야(a1w · a3w)에서 저장 후 다시 열면 예전 황야('wild' · 먼지마을 문 밖)로 튕김. 원인: wInitSave 가 awWantMap()!==w.map 이면 무조건 예전 황야로 (a2w 만 a3KeepA2w 로 예외). 또 2막 도중 예전 조선 문틀을 지나가면(jo.entered/boss) a2Ok 가 꺼져 a2w 도 예전 황야로.
+- 재현 2 (게임 중): 가방 → 귀환 호루라기는 새 황야·마을·고을 어디서나 켜지고, 도착은 'camp.map==="wild" ? camp : 예전 황야 문 밖' → 새 황야에서 쓰면 예전 황야로. 쓰러진 뒤 다시 일어나기(예전 황야 경로)도 camp.map 을 그대로 써서 막이 끝난 뒤 camp 가 a1w 면 거꾸로 튐.
+- 재현 3: 마을(먼지마을)에서 일시정지 → 마을 시설(townToVillage)이 map='wild' 로 바꿔서 '황야로' 누르면 예전 황야.
+- 고침: awKeepMap(시작했거나 끝낸 막의 지도는 그대로 이어짐) · 새 황야가 있는 막에서 'wild' 로 저장돼 있으면 그 막의 새 황야로 · wSpotFor/wCampFor (호루라기·부활은 같은 지도 안에서) · townToVillage(막 진행 중엔 마을 유지) · a2Ok(시작한 2막은 옛 문틀 지나가도 이어짐). 저장 → 새로고침 16상태 모두 ok.
+- 13:08 KST 재현 확인(고치기 전 빌드 /tmp/v1817/old): 호루라기 a1w/a2w/a3w/jo/town → 모두 예전 황야('wild'), 마을 → 마을 시설 → 황야로 → 예전 황야. 고친 뒤 전부 같은 지도에 남음 (27칸 표).
+- 서비스 워커 재현: 서버가 Cache-Control max-age=600 (GitHub Pages 처럼) 일 때 기존 sw 는 install 에서 cache.addAll 이 HTTP 캐시를 써서, 새 판을 올려도 옛 index.html 이 새 캐시 이름(hng-…)에 저장되고 다음 CACHE 이름을 바꿀 때까지 계속 옛 판이 나옴 (demo: 새 판 올린 뒤 새로고침 V1 V1 · 오프라인 V1). 새 sw: V2 V2 · 오프라인 V2.
+- 고침(sw.js): install 은 cache:'reload' 로 받아 cache.put · 문서는 네트워크 우선(cache:'no-cache', 4초) → 안 되면 이 버전 캐시만 · 옛 캐시는 섞어 보지 않음. CACHE hng-v18-17.
+- 고침(p1.html/p7.js): persist 때마다 REVKEY 표 · 창이 다시 보일 때 다른 창이 더 나중에 저장했으면 reload (낡은 창이 저장해 진행이 되돌아가는 것 방지) · 새 sw 가 넘겨받으면 타이틀 화면일 때만 reload.
+- 13:42 KST: 이어서. joseon_gate 가 잡은 실수 고침: pwild.js wInitSave 에서 내가 붙인 한 줄 뒤 '//' 주석이 같은 줄의 마을·별·조선·동굴 안전 검사를 삼키고 있었음 → 줄 분리. 테스트 호출 위치(RELOAD 인덱스) 정리. 전체 스위트 재실행 중 (/tmp/v1817/summary*.txt).
+- 13:55 KST: 테스트 결과(고친 뒤 마지막 실행): v1817 37/0 · v1816 42 · v1815 98 · v1814 84 · v1813 73 · map1812 65 · v1811 70 · town1810 45 · overlay_exit 122 · sample189 18 · act1_188 99 · yeoni186 66 · joseon_gate 199/0 (스위트 안에서는 3단계 여우불 고리 한 번 흔들림 → 단독 재실행 199/0) · gear 19 · boss 42 · chars 31 · versus 94 · pwa 18 · onboarding 36 · journey 75 · wilderness 68 · story 40 · restyle 31 · alien 58/0 (스위트 안에서는 campaign 순서 한 번 흔들림 → 단독 재실행 58/0) · versus_net 138 · t3 T3_PASS. 이전 테스트는 캐시 이름(hng-v18-16 → 17)만 바꿨어요.
+- 쪽지 (shots/v1817/): 01_before_* = 고치기 전 빌드(/tmp/v1817/old) 에서 3막 끝 직후 a3w 저장 → 새로고침 → 예전 황야(wild). 02_after_* = 고친 뒤 → a3w (달빛 솔숲) 그대로. 폰·데스크톱 둘 다.
