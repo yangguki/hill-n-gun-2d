@@ -42,7 +42,8 @@ function visibleFoe(h){
 }
 function rawAim(h){
   if(CT.aim){ const dx=CT.aim.x-CT.aim.bx, dy=CT.aim.y-CT.aim.by; if(Math.hypot(dx,dy)>=10) CT.ang=Math.atan2(dy,dx); return {has:true,ang:CT.ang,fire:true,drag:!!CT.aimDrag}; }
-  if(CT.mouse.seen&&!CT.touchRecent){ const ang=Math.atan2(CT.mouse.y+CAM.y-(h.y-6),CT.mouse.x+CAM.x-h.x); return {has:true,ang,fire:CT.mouse.down&&!CT.dyn,drag:!!CT.aimDrag}; }
+  const MW=mouseWorld();
+  if(CT.mouse.seen&&!CT.touchRecent){ const ang=Math.atan2(MW.y-(h.y-6),MW.x-h.x); return {has:true,ang,fire:CT.mouse.down&&!CT.dyn,drag:!!CT.aimDrag}; }
   return {has:false,ang:h.aim,fire:false,drag:false};
 }
 function ctlIntent(h,consume){
@@ -109,36 +110,41 @@ function dynTarget0(h){
     return {x:h.x+Math.cos(h.aim)*170,y:h.y+Math.sin(h.aim)*170}; }
   if(story3()&&d.src==='key') return jDynAuto(h);
   if(!CT.mouse.seen) return {x:h.x+Math.cos(h.aim)*170,y:h.y+Math.sin(h.aim)*170};
-  const dx=CT.mouse.x+CAM.x-h.x, dy=CT.mouse.y+CAM.y-h.y, l=Math.hypot(dx,dy)||1, r=Math.min(l,DYN_RANGE*(h.dynR||1)); return {x:h.x+dx/l*r,y:h.y+dy/l*r};
+  const MW=mouseWorld();
+  const dx=MW.x-h.x, dy=MW.y-h.y, l=Math.hypot(dx,dy)||1, r=Math.min(l,DYN_RANGE*(h.dynR||1)); return {x:h.x+dx/l*r,y:h.y+dy/l*r};
 }
 function throwDyn(){ const h=curHero(); if(!h||!CT.dyn) return; const t=dynTarget(h); CT.dyn=null; if(t&&inPlay()) actDyn(t.x,t.y); }
 function ctDown(id,x,y,type,btn){
   if(!inPlay()) return false;
-  if(typeof onbHit==='function'&&onbHit(x,y)){ if(type!=='mouse'){ CT.touch=true; CT.touchRecent=true; } return true; }
-  if((typeof gQsHit==='function'&&gQsHit(x,y))||uiGunHit(x,y)){ if(type!=='mouse'){ CT.touch=true; CT.touchRecent=true; } else { CT.mouse.seen=true; CT.touchRecent=false; } gQsCycle(); return true; }
+  if(typeof onbHit==='function'&&(()=>{ const tc=hudFrom(W/2,0,x,y); return onbHit(tc.x,tc.y); })()){ if(type!=='mouse'){ CT.touch=true; CT.touchRecent=true; } return true; }
+  { const tl=hudTLP(x,y); if((typeof gQsHit==='function'&&gQsHit(tl.x,tl.y))||uiGunHit(hudBRP(x,y).x,hudBRP(x,y).y)){ /* 우하 '총 바꾸기' 버튼은 우하 기준 */ if(type!=='mouse'){ CT.touch=true; CT.touchRecent=true; } else { CT.mouse.seen=true; CT.touchRecent=false; } gQsCycle(); return true; } }
+  const BR=hudBRP(x,y), MV=hudMvP(x,y);
   if(type==='mouse'){ CT.mouse.x=x; CT.mouse.y=y; CT.mouse.seen=true; CT.touchRecent=false;
     if(btn===2){ if(!CT.dyn) CT.dyn={id,src:'mouse'}; return true; }
-    const b=hitBtn(x,y); if(b){ pressBtn(b,id,x,y); return true; }
-    if(story3()){ if(!CT.mv) CT.mv={id,bx:x,by:y,x,y}; return true; }
+    const b=hitBtn(BR.x,BR.y); if(b){ pressBtn(b,id,BR.x,BR.y); return true; }
+    if(story3()){ if(!CT.mv) CT.mv={id,bx:MV.x,by:MV.y,x:MV.x,y:MV.y}; return true; }
     CT.mouse.down=true; CT.mouse.id=id; noteAimDown(); noteAimMove(x,y); return true; }
   CT.touch=true; CT.touchRecent=true;
-  const b=hitBtn(x,y); if(b){ pressBtn(b,id,x,y); return true; }
-  if(story3()){ if(!CT.mv) CT.mv={id,bx:x,by:y,x,y}; return true; }
-  if(x<W*0.4){ if(!CT.mv) CT.mv={id,bx:x,by:y,x,y}; }
-  else if(!CT.aim){ CT.aim={id,bx:x,by:y,x,y}; noteAimDown(); noteAimMove(x,y); }
+  const b=hitBtn(BR.x,BR.y); if(b){ pressBtn(b,id,BR.x,BR.y); return true; }
+  if(story3()){ if(!CT.mv) CT.mv={id,bx:MV.x,by:MV.y,x:MV.x,y:MV.y}; return true; }
+  if(x<W*0.4){ if(!CT.mv) CT.mv={id,bx:MV.x,by:MV.y,x:MV.x,y:MV.y}; }
+  else if(!CT.aim){ CT.aim={id,bx:MV.x,by:MV.y,x:MV.x,y:MV.y}; noteAimDown(); noteAimMove(x,y); }
   return true;
 }
-function pressBtn(b,id,x,y){ CT.pressed[b.id]=id; if(b.id==='roll') actRoll(); else if(b.id==='rl') actReload(); else if(b.id==='punch') actPunch(); else if(b.id==='quest'){ if(a3Hub()) a3QuestOv(); else townQuestOv(); } else if(b.id==='talk'){ if(a3Hub()) a3TalkNear(); else { const i=townNear(); if(i>=0) townTalkOv(i); } } else if(b.id==='dyn'&&!CT.dyn) CT.dyn={id,src:'btn',cx:b.x,cy:b.y,x,y}; }
-function ctMoveEv(id,x,y,type){
+function pressBtn(b,id,x,y){ CT.pressed[b.id]=id; if(b.id==='roll') actRoll(); else if(b.id==='rl') actReload(); else if(b.id==='punch') actPunch(); else if(b.id==='quest'){ if(a3Hub()) a3QuestOv(); else townQuestOv(); } else if(b.id==='talk'){ if(a3Hub()) a3TalkNear(); else { const i=townNear(); if(i>=0) townTalkOv(i); } } else if(b.id==='dyn'&&!CT.dyn) CT.dyn={id,src:'btn',cx:b.x,cy:b.y,x:(typeof HUD_ON==='function'&&HUD_ON())?b.x:x,y:(typeof HUD_ON==='function'&&HUD_ON())?b.y:y,p0:(typeof HUD_ON==='function'&&HUD_ON())?{x,y}:null}; }
+// v18-16: 넓은 화면에서 폭탄 버튼을 '누른 자리'를 기준으로 끌기를 재요 (누를 때와 움직일 때의 좌표 기준이 달라도 탭이면 자동 조준)
+function hudDynDrag(d,BR){ if(d&&d.p0){ return {x:d.cx+BR.x-d.p0.x, y:d.cy+BR.y-d.p0.y}; } return BR; }
+function ctMoveEv(id,x,y,type){ const MV=hudMvP(x,y), BR=hudBRP(x,y);
   if(type==='mouse'){ CT.mouse.x=x; CT.mouse.y=y; CT.mouse.seen=true; CT.touchRecent=false; if(CT.mouse.down) noteAimMove(x,y); }
-  if(CT.mv&&CT.mv.id===id){ CT.mv.x=x; CT.mv.y=y; const dx=x-CT.mv.bx, dy=y-CT.mv.by, l=Math.hypot(dx,dy); if(l>SR*1.5){ CT.mv.bx+=dx/l*(l-SR*1.5); CT.mv.by+=dy/l*(l-SR*1.5); } }
-  if(CT.aim&&CT.aim.id===id){ CT.aim.x=x; CT.aim.y=y; noteAimMove(x,y); const dx=x-CT.aim.bx, dy=y-CT.aim.by, l=Math.hypot(dx,dy); if(l>SR*1.8){ CT.aim.bx+=dx/l*(l-SR*1.8); CT.aim.by+=dy/l*(l-SR*1.8); } }
-  if(CT.dyn&&CT.dyn.id===id&&CT.dyn.src==='btn'){ CT.dyn.x=x; CT.dyn.y=y; }
+  if(CT.mv&&CT.mv.id===id){ CT.mv.x=MV.x; CT.mv.y=MV.y; const dx=MV.x-CT.mv.bx, dy=MV.y-CT.mv.by, l=Math.hypot(dx,dy); if(l>SR*1.5){ CT.mv.bx+=dx/l*(l-SR*1.5); CT.mv.by+=dy/l*(l-SR*1.5); } }
+  if(CT.aim&&CT.aim.id===id){ CT.aim.x=MV.x; CT.aim.y=MV.y; noteAimMove(MV.x,MV.y); const dx=MV.x-CT.aim.bx, dy=MV.y-CT.aim.by, l=Math.hypot(dx,dy); if(l>SR*1.8){ CT.aim.bx+=dx/l*(l-SR*1.8); CT.aim.by+=dy/l*(l-SR*1.8); } }
+  if(CT.dyn&&CT.dyn.id===id&&CT.dyn.src==='btn'){ const q=hudDynDrag(CT.dyn,BR); CT.dyn.x=q.x; CT.dyn.y=q.y; }
 }
 function releaseAim(from,id){
   let ang=CT.ang;
   if(from==='stick'&&CT.aim){ const dx=CT.aim.x-CT.aim.bx, dy=CT.aim.y-CT.aim.by; if(Math.hypot(dx,dy)>=10) ang=Math.atan2(dy,dx); }
-  if(from==='mouse'){ const h=curHero(); if(h&&CT.mouse.seen) ang=Math.atan2(CT.mouse.y+CAM.y-(h.y-6),CT.mouse.x+CAM.x-h.x); }
+  const MW=mouseWorld();
+  if(from==='mouse'){ const h=curHero(); if(h&&CT.mouse.seen) ang=Math.atan2(MW.y-(h.y-6),MW.x-h.x); }
   noteAimUp(ang);
 }
 function ctUp(id){
@@ -179,7 +185,8 @@ function drawAimLine(h,range){
   else if(fm!=='aim'&&a.has){ const ang=h.aim, ox=h.x+Math.cos(ang)*22, oy=h.y-6+Math.sin(ang)*22, len=Math.min(range||260,280);
     ctx.save(); ctx.lineCap='round'; const g=ctx.createLinearGradient(ox,oy,ox+Math.cos(ang)*len,oy+Math.sin(ang)*len); g.addColorStop(0,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,0)');
     ctx.strokeStyle=g; ctx.lineWidth=2.4; ctx.setLineDash([2,8]); ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+Math.cos(ang)*len,oy+Math.sin(ang)*len); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
-  if(!CT.touchRecent&&CT.mouse.seen&&(fm!=='auto'||aiming)){ const mx=CT.mouse.x+CAM.x,my=CT.mouse.y+CAM.y; ctx.save(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(mx,my,9,0,6.28); ctx.moveTo(mx-15,my); ctx.lineTo(mx-5,my); ctx.moveTo(mx+5,my); ctx.lineTo(mx+15,my); ctx.moveTo(mx,my-15); ctx.lineTo(mx,my-5); ctx.moveTo(mx,my+5); ctx.lineTo(mx,my+15); ctx.stroke(); ctx.strokeStyle=INK; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(mx,my,10.5,0,6.28); ctx.stroke(); ctx.restore(); }
+  const MW=mouseWorld();
+  if(!CT.touchRecent&&CT.mouse.seen&&(fm!=='auto'||aiming)){ const mx=MW.x,my=MW.y; ctx.save(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(mx,my,9,0,6.28); ctx.moveTo(mx-15,my); ctx.lineTo(mx-5,my); ctx.moveTo(mx+5,my); ctx.lineTo(mx+15,my); ctx.moveTo(mx,my-15); ctx.lineTo(mx,my-5); ctx.moveTo(mx,my+5); ctx.lineTo(mx,my+15); ctx.stroke(); ctx.strokeStyle=INK; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(mx,my,10.5,0,6.28); ctx.stroke(); ctx.restore(); }
 }
 function drawDynPreview(h,cd){
   if(!CT.dyn) return; const t=dynTarget(h); if(!t) return; const ready=!(cd>0), x0=h.x, y0=h.y-8;
@@ -213,8 +220,9 @@ function ctInfo(){
 function drawControls(){
   const inf=ctInfo(), touch=CT.touch;
   const s3=story3();
-  if(s3){ if(touch||CT.mv||COARSE) drawStick(CT.mv,112,H-88,'이동'); }
-  else if(touch){ const lab=fireMode()==='auto'?'탭 사격':(fireMode()==='aim'?'조준 · 떼서 발사':'조준 · 사격'); drawStick(CT.mv,112,H-88,'이동'); drawStick(CT.aim,W-98,H-92,lab); }
+  if(s3){ if(touch||CT.mv||COARSE) hudBL(()=>drawStick(CT.mv,112,H-88,'이동')); }
+  else if(touch){ const lab=fireMode()==='auto'?'탭 사격':(fireMode()==='aim'?'조준 · 떼서 발사':'조준 · 사격'); hudBL(()=>drawStick(CT.mv,112,H-88,'이동')); hudBR(()=>drawStick(CT.aim,W-98,H-92,lab)); }
+  const HB=hudPush(W,H);
   for(const b of ctBtns()){
     const down=CT.pressed[b.id]!=null||(b.id==='dyn'&&CT.dyn), cdp=b.id==='roll'?inf.rollP:(b.id==='dyn'?inf.dynP:(b.id==='punch'?inf.punchP:0));
     const RV=SC==='wild'?WD:B, rv=s3&&RV&&RV.jRev&&RV.jRev[b.id]!=null?RV.t-RV.jRev[b.id]:99;
@@ -227,5 +235,6 @@ function drawControls(){
     uiBtn(Object.assign({},b,{txt:b.id==='rl'?'':b.txt}),{down,cd:cdp,pop,alpha:down?1:(touch?0.86:0.9),touch,extra});
   }
   { const g=uiGunBtn(); if(g) uiBtn(g,{down:CT.pressed.gun!=null,cd:typeof _qsCd!=='undefined'?_qsCd/QS_CD:0,alpha:touch?0.86:0.9,touch:true}); }
-  if(typeof gQsDraw==='function') gQsDraw();
+  hudPop(HB);
+  hudTL(()=>{ if(typeof gQsDraw==='function') gQsDraw(); });
 }

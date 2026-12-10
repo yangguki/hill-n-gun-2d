@@ -1,0 +1,8 @@
+const L=require('./lib.js'); const W=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ for(const q of ['','?wide=0']){ const A=await L.launch({journey:true,story:true,act1:true,road:true,a1w:true,vp:{width:1280,height:720,deviceScaleFactor:1}}); const pg=A.pg;
+ await pg.goto('file:///workspace/healngun-western-demo/v17/index.html'+q); await W(900);
+ await pg.evaluate(()=>{ __cg.showModes(); document.getElementById('mCamp').click(); for(let i=0;i<6;i++){ const b=document.getElementById('bClose'); if(b) b.click(); else break; } const S=__j.save; S.j.tut.move=1; S.a1={done:1,board:1,st:7,clue:[1,1,1],log:{board:1},v:1,bob:1,paid:1}; S.a2={st:3,v:1,fox:1,done:1}; const jo=S.w.jo; jo.boss=1; jo.seal=1; jo.comp=1; S.a3={st:1,v:1,met:1}; __w.awEnter({map:'a3w'}); for(let n=8;n-->0;) __w.stepWild(0.025); __w.WD.en=[]; __w.tp(2300,1960); for(let n=12;n-->0;) __w.stepWild(0.025); window.__freeze=true; });
+ const g=await pg.evaluate(()=>{ const r=document.getElementById('c').getBoundingClientRect(); const h=__w.WD.h, c=__w.WD.cam, z=__wide.vs; return {l:r.left,t:r.top,k:r.width/__wide.W,px:(h.x-c.x)*z-140*z,py:(h.y-6-c.y)*z+100*z}; });
+ await pg.mouse.move(g.l+g.px*g.k,g.t+g.py*g.k); await pg.evaluate(()=>{ window.__freeze=false; }); await W(300); await pg.evaluate(()=>{ window.__freeze=true; });
+ const r=await pg.evaluate((px,py)=>{ const h=__w.WD.h, MW=__wide.mouseWorld(), raw=__wide.rawAim(h).ang, want=Math.atan2(MW.y-(h.y-6),MW.x-h.x); let d=Math.abs(raw-want); return {raw:Math.round(raw*100)/100,want:Math.round(want*100)/100,d:Math.round(d*1000)/1000,mouse:[Math.round(__ctS.mouse.x),Math.round(__ctS.mouse.y)],px:Math.round(px),py:Math.round(py)}; },g.px,g.py);
+ console.log(q||'default',JSON.stringify(r)); await A.br.close(); } })();

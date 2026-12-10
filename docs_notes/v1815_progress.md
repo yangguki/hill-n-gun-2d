@@ -27,3 +27,13 @@
 - 테스트 쪽 수정: 보스 짐 테스트는 heroHp(1)+hurt(1), 2단계 회전은 이전 sweep 비우고 측정.
 - 스크린샷 shots/v1815/ 01~11 (_phone/_desk). 전체 묶음 실행 중 (/tmp/v1815/run.sh).
 - 23:52 KST: 전체 묶음 14개 통과 (v1815~chars), 나머지 실행 중.
+- 00:02 KST: 전체 묶음 23개 모두 통과. zip 완성: /workspace/hill-n-gun-v18-15.zip (214MB) · -slim.zip (7.7MB). v18-15 완료.
+- 08:15 KST: 넓은 화면 시제품 시작 (world zoom ~0.79 · HUD ~0.85 · ?wide=1).
+
+## 2026-12-10 08:22 KST · 넓은 화면 시제품 (?wide=1)
+- src/pwide.js 추가: WIDE_ON(?wide=1) · VIEW_SCALE 0.79 · HUD_SCALE 0.85. 기본(플래그 없음)은 1.0 그대로.
+- 월드: drawWild 월드 부분에 scale(z) · 카메라 목표/클램프를 W/z, H/z 기준으로 · vis 범위 확장 · 화살표/미니맵 화면 사각형도 z 반영.
+- 보스: 넓은 아레나만 뒤로 (tbCam 에서 W/z,H/z · draw 에 scale). 보통 아레나는 그대로.
+- HUD: 모서리 기준 hudPush/hudA (좌상 HP·목표 판자·총 슬롯, 우상 미니맵, 위 가운데 KILLS/보스 체력/고을 등불 판자, 좌하 조이스틱, 우하 버튼). DOM #mini 는 transform scale 우상 기준.
+- 입력: 야생/보스 조작 pointerdown/move 좌표를 사분면별 모서리 기준으로 역변환(hudInv). 미니맵 탭은 원래 좌표.
+- 스크린샷 shots/wide/: wide_before/after_phone, wide_compare, wide_boss_*, wide_hub_*, wide_corner_*.

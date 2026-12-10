@@ -134,6 +134,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-ac
 .lob .chip{padding:2px 7px;font-size:11.5px;border-width:2.5px;box-shadow:0 2px 0 #3b2a2a;white-space:nowrap;flex:0 0 auto}.lob .chc{padding:1px 6px 1px 1px}.lob .chc img{width:18px;height:22px}
 .lobTeam{flex:1;min-width:0;border:3px solid #3b2a2a;border-radius:12px;padding:2px 5px 3px}.lobTeam .tmSlot{width:100%;margin:2px 0;justify-content:flex-start;padding:1px 7px;font-size:11.5px;min-height:22px}
 .lob .big{padding:6px 10px;border-width:3px}
+/* v18-16 오른쪽 위 버튼: 누르는 영역 넓히기 (안 보임) */
+#mini button::after{content:'';position:absolute;left:calc(-1*var(--hitX,0px));right:calc(-1*var(--hitX,0px));top:calc(-1*var(--hitY,0px));bottom:calc(-1*var(--hitY,0px));}
 </style>
 </head>
 <body>

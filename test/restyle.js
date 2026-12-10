@@ -4,7 +4,7 @@ const L=require('./lib.js'), H=require('./story_lib.js'), fs=require('fs');
 const TAG=process.argv[2]||'after', SH='/workspace/healngun-western-demo/v17/shots/restyle/'+TAG+'/'; fs.mkdirSync(SH,{recursive:true});
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0; const ok=(c,m,x)=>{ if(c){ pass++; console.log('PASS',m,x!==undefined?'· '+JSON.stringify(x):''); } else { fail++; console.log('FAIL',m,x!==undefined?'· '+JSON.stringify(x):''); } };
-const miniInfo=()=>{ const m=document.getElementById('mini'), a=document.getElementById('app').getBoundingClientRect(), ids=['pauseB','musB','sndB','fxB','bagB']; return ids.map(id=>{ const b=document.getElementById(id), r=b.getBoundingClientRect(), vis=getComputedStyle(b).display!=='none'; return {id,vis,w:Math.round(r.width),h:Math.round(r.height),in:r.right<=a.right+1&&r.top>=a.top-1}; }); };
+const miniInfo=()=>{ const m=document.getElementById('mini'), a=document.getElementById('app').getBoundingClientRect(), ids=['pauseB','musB','sndB','fxB','bagB']; return ids.map(id=>{ const b=document.getElementById(id), r=b.getBoundingClientRect(), vis=getComputedStyle(b).display!=='none'; const mr=m.getBoundingClientRect(), k=mr.width/Math.max(1,m.offsetWidth), cs=getComputedStyle(b,'::after'), hx=-parseFloat(cs.left)||0, hy=-parseFloat(cs.top)||0; const hs=window.__wide?__wide.hs:1; const cw=b.offsetWidth*k/hs, ch=b.offsetHeight*k/hs; return {id,vis,w:Math.round(r.width),h:Math.round(r.height),hitW:Math.round(r.width+2*hx*k),hitH:Math.round(r.height+2*hy*k),expW:Math.round(cw*hs),expH:Math.round(ch*hs),base:[Math.round(cw),Math.round(ch)],hs,in:r.right<=a.right+1&&r.top>=a.top-1}; }); };
 const SIM=`window.__ws=(sec,f)=>{ let n=Math.round(sec/0.025); while(n-->0){ const l=document.getElementById('lvOk'); if(l) l.click(); if(f) f(); __w.stepWild(0.025); } return __w.WD; };`;
 async function run(vp,suf){
   const A=await L.launch({journey:true,story:true,vp}); const pg=A.pg;
@@ -16,9 +16,9 @@ async function run(vp,suf){
   await pg.evaluate(()=>{ window.__freeze=true; __ws(4.2); __j.save.j.ctl.roll=true; __j.save.j.ctl.dyn=true; });
   let r=await pg.evaluate(()=>({nb:__ui.uiGunBtn(),bag:__ui.uiBagAvail()}));
   ok(r.nb===null&&r.bag,'황야: 퀵 슬롯 총이 1개면 총 버튼은 숨김 · 가방 버튼 보임',r);
-  r=await pg.evaluate(()=>{ const G=__w.G; __w.gEqGun(); const a=__w.gMk('gun',1,1,'shotgun'); G.bag.push(a); __w.gQsSet(1,a.id); const b=__ui.uiGunBtn(); const e0=G.eq.gun&&G.eq.gun.id; if(b){ __cg.touchSim('pointerdown',61,b.x,b.y); __cg.touchSim('pointerup',61,b.x,b.y); } return {b,e0,e1:G.eq.gun&&G.eq.gun.id,btns:__j.ctBtns().map(q=>({id:q.id,x:q.x,r:q.r}))}; });
+  r=await pg.evaluate(()=>{ const G=__w.G; __w.gEqGun(); const a=__w.gMk('gun',1,1,'shotgun'); G.bag.push(a); __w.gQsSet(1,a.id); let b=__ui.uiGunBtn(); const e0=G.eq.gun&&G.eq.gun.id; if(b){ const k=window.__wide?__wide.hs:1, Wd=__wide?__wide.W:W, Hd=__wide?__wide.H:H; const vx=Wd-k*(Wd-b.x), vy=Hd-k*(Hd-b.y); __cg.touchSim('pointerdown',61,vx,vy); __cg.touchSim('pointerup',61,vx,vy); b=Object.assign({},b,{tap:[Math.round(vx),Math.round(vy)]}); } return {b,e0,e1:G.eq.gun&&G.eq.gun.id,btns:__j.ctBtns().map(q=>({id:q.id,x:q.x,r:q.r}))}; });
   ok(r.b&&r.e1!==r.e0&&r.btns.every(q=>Math.hypot(q.x-r.b.x,0)>q.r+r.b.r),'퀵 슬롯 총 2개 → 오른쪽 아래 총 버튼 등장 · 누르면 다음 총 (구르기·폭탄과 안 겹침)',{b:r.b,e0:r.e0,e1:r.e1});
-  r=await pg.evaluate(miniInfo); ok(r.every(b=>!b.vis||(b.w>=44&&b.h>=44&&b.in))&&r.filter(b=>b.vis).length===5,'오른쪽 위 5버튼 (Ⅱ 음악 소리 효과 가방) 모두 44px 이상 · 화면 안',r);
+  r=await pg.evaluate(miniInfo); ok(r.every(b=>!b.vis||(b.hitW>=44&&b.hitH>=44&&Math.abs(b.w-b.expW)<=1&&Math.abs(b.h-b.expH)<=1&&b.base[0]>=44&&b.base[1]>=44&&b.in))&&r.filter(b=>b.vis).length===5,'오른쪽 위 5버튼 (Ⅱ 음악 소리 효과 가방) 누르는 영역 44px 이상 · 보이는 크기 = 0.85배(넓은 화면) · 화면 안',r);
   r=await pg.evaluate(()=>{ const p=__w.gQsPos(); return {p}; }); ok(r.p.x<80&&r.p.y-r.p.r>=70,'퀵 슬롯 아이콘: 왼쪽 위 나무 HUD 바로 아래',r);
   r=await pg.evaluate(()=>{ const MU=__ui.muteCol; return {a:'#4fb87e'}; }); 
   await pg.evaluate(()=>{ window.__freeze=false; }); await W(250); await pg.evaluate(()=>{ window.__freeze=true; });
@@ -74,7 +74,7 @@ async function run(vp,suf){
   await run({width:1280,height:720,deviceScaleFactor:1,isMobile:false,hasTouch:false},'_desktop');
   const src=fs.readFileSync('/workspace/healngun-western-demo/v17/index.html','utf8'), sw=fs.readFileSync('/workspace/healngun-western-demo/v17/sw.js','utf8');
   ok(/NET_V=13\b/.test(src)&&/TM_V=17\b/.test(src),'네트워크 버전 그대로 (NET_V 13 · TM_V 17)');
-  ok(/CACHE='hng-v18-15'/.test(sw),'캐시 hng-v18-15');
+  ok(/CACHE='hng-v18-16'/.test(sw),'캐시 hng-v18-16');
   ok(!new RegExp('\uCE74\uBC1C|\uC624\uBC1C').test(src),'금지 단어 없음');
   console.log('SHOTS',SH); console.log('RESULT restyle: '+pass+' pass, '+fail+' fail'); process.exit(fail?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

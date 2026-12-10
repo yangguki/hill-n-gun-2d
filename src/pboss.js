@@ -12,7 +12,7 @@ function tbPS(y){ return 0.8+0.3*clamp((y-210)/(H-215),0,1); }
 function tbSwapIn(){ if(!TB||!TB.wide||TB._sw) return null; const s={W,H}; W=TB.wide.aw; H=TB.wide.ah; TB._sw=s; return s; }
 function tbSwapOut(s){ if(!s) return; W=s.W; H=s.H; if(TB&&TB._sw===s) TB._sw=null; }
 function tbWideDo(fn){ const s=tbSwapIn(); try{ return fn(); } finally{ tbSwapOut(s); } }
-function tbCam(dt){ const D=TB; if(!D||!D.wide) return; const h=D.h, b=D.b, A=D.wide, bw=b&&(b.hp>0||b.st==='down')?0.4:0, fx=h.x*(1-bw)+(b?b.x:h.x)*bw, fy=h.y*(1-bw)+(b?b.y-170:h.y)*bw, tx=clamp(clamp(fx-W/2,h.x-W*0.72,h.x-W*0.28),0,Math.max(0,A.aw-W)), ty=clamp(clamp(fy-H*0.52,h.y-H*0.64,h.y-H*0.34),0,Math.max(0,A.ah-H)); if(!D.cam){ D.cam={x:tx,y:ty}; return; } const k=Math.min(1,dt*6); D.cam.x+=(tx-D.cam.x)*k; D.cam.y+=(ty-D.cam.y)*k; D.cam.x=clamp(D.cam.x,0,Math.max(0,A.aw-W)); D.cam.y=clamp(D.cam.y,0,Math.max(0,A.ah-H)); }
+function tbCam(dt){ const D=TB; if(!D||!D.wide) return; const W=VW_B(), H=VH_B(); const h=D.h, b=D.b, A=D.wide, bw=b&&(b.hp>0||b.st==='down')?0.4:0, fx=h.x*(1-bw)+(b?b.x:h.x)*bw, fy=h.y*(1-bw)+(b?b.y-170:h.y)*bw, tx=clamp(clamp(fx-W/2,h.x-W*0.72,h.x-W*0.28),0,Math.max(0,A.aw-W)), ty=clamp(clamp(fy-H*0.52,h.y-H*0.64,h.y-H*0.34),0,Math.max(0,A.ah-H)); if(!D.cam){ D.cam={x:tx,y:ty}; return; } const k=Math.min(1,dt*6); D.cam.x+=(tx-D.cam.x)*k; D.cam.y+=(ty-D.cam.y)*k; D.cam.x=clamp(D.cam.x,0,Math.max(0,A.aw-W)); D.cam.y=clamp(D.cam.y,0,Math.max(0,A.ah-H)); }
 function tbBK(y){ return tbPS(y)*1.18; } // 보스는 시안처럼 크게
 function tbLay(){ const w=W, ky=(H-218)/182, Y=y=>Math.round(TB_FY+(y-TB_FY)*ky); // v18-13: 넓은 아레나면 바닥 높이에 맞춰 퍼져요 (H=400 이면 예전 그대로)
   const props=[{k:'crate',x:w*0.72,y:256,r:15},{k:'crate2',x:w*0.935,y:300,r:22},{k:'cactus',x:w*0.33,y:248,r:8},{k:'cactus',x:w*0.795,y:278,r:8},{k:'cactus',x:w*0.6,y:374,r:7,sm:1},{k:'rock',x:w*0.045,y:318,r:22},{k:'rock',x:w*0.9,y:236,r:15,sm:1},{k:'rock',x:w*0.43,y:388,r:13,sm:1}];
@@ -362,15 +362,17 @@ function tbDrawVent(v,t){ { const K=tbK(); if(K&&K.vent&&K.vent(v,t)) return; } 
   ctx.beginPath(); ctx.ellipse(0,0,20,8,0,0,6.28); outlineFill('#6a6f76',2.6); ctx.beginPath(); ctx.ellipse(0,0,14,5,0,0,6.28); ctx.fillStyle='#2f2b28'; ctx.fill();
   for(const xx of[-8,-3,2,7]){ ctx.beginPath(); ctx.moveTo(xx,-4); ctx.lineTo(xx+1,4); ctx.lineWidth=1.8; ctx.strokeStyle='#8d939a'; ctx.stroke(); }
   ctx.restore(); if(v.st==='tele'){ tbRing(v.x,v.y,34*s,clamp(v.t/0.85,0,1)); if(Math.floor(t*10)%3===0&&!lowfx()) tbFx({k:'smoke',x:v.x+rand(-6,6),y:v.y-4,vx:0,vy:-30,t:0,life:0.4,r:3,grow:5,col:'#ffffff'}); } }
-function tbDrawHud(t){ const D=TB, h=D.h, b=D.b, x=10, jb=jXpBar(), hud=uiHud({hp:h.hp,max:h.maxHp,lv:jb.l,xf:jb.f,coins:save.bank}), y=hud.y, pw=hud.w;
+function tbDrawHud(t){ const H1=hudPush(0,0); const D=TB, h=D.h, b=D.b, x=10, jb=jXpBar(), hud=uiHud({hp:h.hp,max:h.maxHp,lv:jb.l,xf:jb.f,coins:save.bank}), y=hud.y, pw=hud.w;
   if(h.reload>0) T('장전 중…',gQsShow()?64:x+8,y+hud.h+12,10.5,'#fff7d0','left',3);
+  hudPop(H1); const H2=hudPush(W,0);
   uiMiniArena({x0:0,x1:D.wide?D.wide.aw:W,y0:TB_FY,y1:D.wide?D.wide.ah:H,hero:h,foes:[{x:b.x,y:b.y,big:true}].concat((D.adds||D.mins||[]).filter(e=>!e.dead).map(e=>({x:e.x,y:e.y}))),ground:'#c9b07e'});
   // 보스 체력 막대 (시안처럼 위 가운데)
+  hudPop(H2); const H3=hudPush(W/2,0);
   const mw=Math.min(300,W-2*(pw+30)), mx=W/2-mw/2; if(mw>120){ bar(mx,16,mw,12,b.hp/b.max,TB.o&&TB.o.col||(TB.kind==='bob'?'#f59a3c':'#ee5a48'),'#4a3d36'); ctx.beginPath(); ctx.moveTo(mx+mw/2,13); ctx.lineTo(mx+mw/2,31); ctx.lineWidth=2; ctx.strokeStyle='rgba(255,244,200,.85)'; ctx.stroke();
-    T((TB.o&&TB.o.hud||(TB.kind==='bob'?'빈털터리 밥 · 바퀴 통메카':'태엽 장군'))+(b.ph>1?' · 2단계':''),W/2,40,11.5,'#fff4c8','center',3.4); }
-  T(TB.o&&TB.o.hudSub||(TB.kind==='bob'?'1막 보스전':'보스전 시험'),W/2,54,9.5,'#ffe9a8','center',3); }
+    T((TB.o&&TB.o.hud||(TB.kind==='bob'?'빈털터리 밥 · 바퀴 통메카':'태엽 장군'))+(b.ph>1?' · 2단계':''),W/2,40,11.5,'#fff4c8','center',3.4); hudPop(H3); }
+  T(TB.o&&TB.o.hudSub||(TB.kind==='bob'?'1막 보스전':'보스전 시험'),W/2,54,9.5,'#ffe9a8','center',3); hudPop(H3); }
 function tbDrawAll(t){ const D=TB; if(!D) return; const b=D.b, h=D.h; if(D._sw) tbSwapOut(D._sw); const SW=tbSwapIn();
-  ctx.save(); if(SW&&D.cam) ctx.translate(-Math.round(D.cam.x),-Math.round(D.cam.y)); if(D.shake>0&&!lowfx()) ctx.translate(rand(-1,1)*D.shake*0.4,rand(-1,1)*D.shake*0.4);
+  ctx.save(); if(SW&&VIEW_SCALE!==1) ctx.scale(VIEW_SCALE,VIEW_SCALE); if(SW&&D.cam) ctx.translate(-Math.round(D.cam.x),-Math.round(D.cam.y)); if(D.shake>0&&!lowfx()) ctx.translate(rand(-1,1)*D.shake*0.4,rand(-1,1)*D.shake*0.4);
   const bg=tbBuildBg(); ctx.drawImage(bg,0,0,W,H);
   if(!lowfx()){ ctx.save(); ctx.globalAlpha=0.7; for(const [k,yy,sz] of [[0,30,0.6],[1,104,0.45]]){ const xx=((t*(6+k*4)+k*400)%(W+200))-100; ctx.beginPath(); for(const [dx,dy,r] of [[-20,0,12],[0,-6,15],[18,0,11]]){ ctx.moveTo(xx+(dx+r)*sz*1.6,yy+dy*sz); ctx.arc(xx+dx*sz*1.6,yy+dy*sz,r*sz*1.6,0,6.28); } ctx.fillStyle='#fffaf0'; ctx.fill(); } ctx.restore(); }
   // 바닥 자국 · 증기 구멍 · 충격파 · 경고

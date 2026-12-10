@@ -21,7 +21,7 @@ async function run(vp,suf){
     ok(!BAN.some(w=>src.includes(w)||aw.includes(w)),'금지어 없음 (index.html · paw.js)');
     ok(!/#e8573f|#ff3b30|#d22\b|#c00\b|crimson|blood|kenney|red cross/i.test(aw),'새 황야 그림에 빨간색 · 피 · 외부 에셋 없음');
     ok(/pui\.js paw\.js pterr\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 paw.js');
-    ok(/CACHE='hng-v18-15'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-15');
+    ok(/CACHE='hng-v18-16'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-16');
   }
   await pg.evaluate(()=>localStorage.clear()); await boot();
   // ---- 1) 마을 (컨셉 v2: 지역 판자 · 왼쪽 목표 판자 · 큰 의뢰 버튼 · 전투 없음)

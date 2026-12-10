@@ -273,6 +273,6 @@ function wmOpen(o){ o=o||{}; if(WMS.open) return false; if(typeof wOvShown==='fu
   WMS.sel=wmObj()||wmHere(); wmLayout(); wmDraw(); wmCard(); WMS.raf=requestAnimationFrame(wmFrame); return true; }
 function wmClose(){ if(!WMS.open) return; WMS.open=false; if(WMS.raf) cancelAnimationFrame(WMS.raf); WMS.raf=0; const back=WMS.back; WMS.back=null; WMS.cv=null; hideOv(); { const m=$('mini'); if(m&&WMS.miniD!=null) m.style.display=WMS.miniD; }
   if(back) back(); else if(SC==='wild'){ paused=!!WMS.wasPaused; if($('pauseB')) $('pauseB').textContent=paused?'▶':'II'; } }
-function wmMiniHit(p){ if(SC!=='wild'||!WD||!WD.miniRect||paused||WMS.open||(typeof wOvShown==='function'&&wOvShown())) return false; const q=WD.miniRect; if(p.x>=q.x-6&&p.x<=q.x+q.w+6&&p.y>=q.y-6&&p.y<=q.y+q.h+6){ if(typeof sfx!=='undefined'&&sfx.click) sfx.click(); return wmOpen(); } return false; }
+function wmMiniHit(p){ if(SC!=='wild'||!WD||!WD.miniRect||paused||WMS.open||(typeof wOvShown==='function'&&wOvShown())) return false; const q=WD.miniRect; p=hudTRP(p.x,p.y); if(p.x>=q.x-6&&p.x<=q.x+q.w+6&&p.y>=q.y-6&&p.y<=q.y+q.h+6){ if(typeof sfx!=='undefined'&&sfx.click) sfx.click(); return wmOpen(); } return false; }
 function wmFogA(n){ const c=wmFogLayer(), p=WM_P[n-1]; return c.getContext('2d').getImageData(Math.round(p.x),Math.round(p.y),1,1).data[3]; }
 Object.assign(window.__w,{wmOpen,wmClose,wmDraw,wmTapN,wmPos,wmPick,wmU,wmObj,wmHere,wmStat,wmObjText,wmSegs,wmSegState,wmTerrain,wmFogA,wmMiniHit,WM_P,WM_ORDER,WM_SAND,WM_CAN,get WMS(){ return WMS; }});

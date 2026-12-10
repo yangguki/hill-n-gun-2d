@@ -564,7 +564,7 @@ function resize(){
   const app=$('app'); app.style.width=dw+'px'; app.style.height='400px'; app.style.left=(I.l+aw/2)+'px'; app.style.top=(I.t+ah/2)+'px'; app.style.transform='translate(-50%,-50%) scale('+s+')';
   const oldW=W; W=dw; scale=s; dpr=Math.min(window.devicePixelRatio||1,2.5);
   cv.width=Math.round(dw*s*dpr); cv.height=Math.round(400*s*dpr);
-  layoutMini();
+  layoutMini(); hudDom();
   rotOn=COARSE&&vh>vw; $('rot').className=rotOn?'show':'';
   if(rotOn&&(SC==='battle'||SC==='vs')&&!paused) togglePause();
   if(B&&SC==='battle'&&oldW!==W){ buildArena(B.region,B.boss); buildBgArena(); B.hero.x=clamp(B.hero.x*W/oldW,16,W-16); }
@@ -582,7 +582,7 @@ function frame(now){
   try{
     if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepWild(s); tbStep(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
     if(NET.role) netFrame(dt);
-    uiBagTick(); { const bv=uiBagAvail(); if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; } }
+    uiBagTick(); { const bv=uiBagAvail(); if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; miniHitPads(); } }
     if(TNET.role==='host'&&TM){ tmNetFrame(dt); tmHostPerfFrame(); }
     ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
     if(SC==='battle'&&B){ drawBattle(); }

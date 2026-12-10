@@ -299,6 +299,7 @@ function awDrawGround(t){ if(!awOn()) return; const C=awC(), R=awR(), h=WD.h, A=
   const tg=awTarget(); if(tg){ const dx=tg.x-h.x, dy=tg.y-h.y, d=Math.hypot(dx,dy); if(d>90){ const L=Math.min(d-40,320), ux=dx/d, uy=dy/d; ctx.save(); for(let s=46;s<L;s+=26){ const f=1-s/L*0.7, px=h.x+ux*s, py=h.y+uy*s; ctx.globalAlpha=0.85*f; ctx.save(); ctx.translate(px,py); ctx.rotate(Math.atan2(uy,ux)); ctx.beginPath(); ctx.moveTo(7,0); ctx.lineTo(-5,-6); ctx.lineTo(-2,0); ctx.lineTo(-5,6); ctx.closePath(); ctx.fillStyle='#ffe34c'; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=TW_INK; ctx.stroke(); ctx.restore(); } ctx.restore(); } } }
 /* ---- 화면 위: 길 싸움 HUD (컨셉 v2) ---- */
 function awHud(t){ if(!awOn()||WD.dead||wOvShown()) return; const C=awC(), A=awSv(), R=awR(); ctx.save();
+  const HS=hudPush(W/2,0);
   // 위 가운데: 보급 진행 막대 + KILLS · 사건 판자
   const nx=awSupNext(), pv=A.sup?20+(A.sup-1)*30:0, f=clamp((A.kills-pv)/Math.max(1,nx-pv),0,1);
   const bw=Math.min(300,W-470), bx=W/2-bw/2, by=6; if(bw>=110){ rr(bx,by,bw,12,6); ctx.fillStyle=TW_INK; ctx.fill(); rr(bx+2,by+2,(bw-4)*(R.crate?1:f),8,4); ctx.fillStyle=R.crate?'#ffe34c':'#7fe0c8'; ctx.fill(); }
@@ -307,10 +308,13 @@ function awHud(t){ if(!awOn()||WD.dead||wOvShown()) return; const C=awC(), A=awS
   T(R.crate?'보급 상자가 떨어졌어요!':'다음 보급 · '+Math.max(0,nx-A.kills)+'마리',W/2,by+48,10.5,'#fff7d0','center',3);
   // 화려한 무기 시간
   if(R.pw){ const P=AW_PW[R.pw.k], pw=176, px=W/2-pw/2, py=by+60; woodPlate(px,py,pw,26); T('⚡ '+P.n,px+10,py+13,12,'#fff4c8','left',3); rr(px+92,py+9,pw-102,8,4); ctx.fillStyle=TW_INK; ctx.fill(); rr(px+93,py+10,(pw-104)*clamp(R.pw.t/AW_PW_T,0,1),6,3); ctx.fillStyle=P.col; ctx.fill(); }
+  hudPop(HS);
   // 왼쪽 목표 판자 (사건 이름 줄)
+  const HS2=hudPush(0,0);
   const hb=uiHudBottom(), ox=gQsShow()?64:10, oy=hb+22, txt=awObjTxt(), tg=awTarget(), dist=tg?Math.max(1,Math.round(Math.hypot(tg.x-WD.h.x,tg.y-WD.h.y)/10)):0; ctx.font='800 11.5px '+FONT;
   const ow=Math.min(Math.max(178,ctx.measureText(txt).width+40),W*0.36-ox+10); woodPlate(ox,oy,ow,tg?42:28); T('📒 '+txt,ox+10,oy+14,11.5,'#fff4c8','left',3); if(tg) T('▶ '+tg.n+' · '+dist+'M',ox+12,oy+31,10.5,'#ffe9b0','left',3);
   if(C.hudX) C.hudX(t,ox,oy+(tg?46:32));
+  hudPop(HS2);
   ctx.restore(); }
 function uiHudBottom(){ return 8+(save.j?60:40)+4; }
 function awMiniDeco(mw,mh,map){ const C=awC(map), M=C.M, sx=mw/M.w, sy=mh/M.h; ctx.fillStyle=C.pal.mini; ctx.fillRect(0,0,mw,mh); if(C.miniBg) C.miniBg(sx,sy,mw,mh); ctx.lineCap='round'; ctx.lineJoin='round'; awRoads(C.id);
