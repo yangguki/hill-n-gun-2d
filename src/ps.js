@@ -228,11 +228,13 @@ function tmDe(o){ if(typeof o==='string'&&o.startsWith('#S')) return TM.F[+o.sli
 function tmExtraSnap(base,force){
   const X=TM.lastX||(TM.lastX={}); const put=(key,val)=>{ const s=val==null?'null':JSON.stringify(tmSer(val)); if(force||s!==X[key]){ X[key]=s; base[key]=JSON.parse(s); } };
   put('al',B.al); put('u',B.ufo); put('sv',B.sup); put('dr',AR.drops||[]);
+  if(tvOn()){ const s19=JSON.stringify(tvSnap()); if(force||s19!==X.x19){ X.x19=s19; base.x19=JSON.parse(s19); } }
   if(B.supBn>0) base.sb=Math.round(B.supBn*100)/100; if(B.ufoBn>0) base.ub=Math.round(B.ufoBn*100)/100;
 }
 function tmExtraApply(m){
   if(m.al!==undefined) B.al=m.al?tmDe(m.al):null; if(m.u!==undefined) B.ufo=m.u?tmDe(m.u):null; if(m.sv!==undefined) B.sup=m.sv?tmDe(m.sv):null;
   if(m.dr!==undefined) AR.drops=(m.dr||[]).map(d=>Object.assign({},d));
+  if(m.x19) tvApply(m.x19);
   if(m.sb) B.supBn=Math.max(B.supBn||0,m.sb); if(m.ub) B.ufoBn=Math.max(B.ufoBn||0,m.ub);
 }
 function tmEraEv(e){ const k=e[0];

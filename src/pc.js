@@ -89,7 +89,7 @@ function ctBtns(){
   {id:'roll',x:W-200,y:H-56,r:29,key:'Space',txt:'구르기',col:'#bfe4ff'},
   {id:'rl',x:W-172,y:H-136,r:28,key:'R',txt:'장전',col:'#ffe38a'},
   {id:'dyn',x:W-86,y:H-190,r:31,key:'Q',txt:'폭탄',col:'#ffc9a0'},
-  {id:'punch',x:W-264,y:H-106,r:26,key:'F',txt:'주먹',col:'#ffd6a8'}]; }
+  {id:'punch',x:W-264,y:H-106,r:26,key:'F',txt:'주먹',col:'#ffd6a8'}].concat(SC==='tm'&&TM&&TM.x&&TM.x.sk?[tvBtn()]:[]); }
 function hitBtn(x,y){ for(const b of ctBtns()) if(Math.hypot(x-b.x,y-b.y)<=b.r+7) return b; return null; }
 function actRoll(){ if(SC==='boss'){ if(TB) tbRoll(); return; } if(SC==='wild'){ wRoll(); return; } if(SC==='tm'){ tmPress('roll'); return; } if(netPress('roll')) return; if(SC==='battle') doRoll(); else if(SC==='vs'){ const m=ctMove(); if(Math.hypot(m.x,m.y)>0.1) vsRoll(VS.p,m.x,m.y); else vsRoll(VS.p); } }
 function actReload(){ if(SC==='boss') return; if(SC==='tm'){ tmPress('reload'); return; } if(netPress('reload')) return; if(SC==='battle') startReload(); else if(SC==='vs') vsReload(VS.p); }
@@ -131,7 +131,7 @@ function ctDown(id,x,y,type,btn){
   else if(!CT.aim){ CT.aim={id,bx:MV.x,by:MV.y,x:MV.x,y:MV.y}; noteAimDown(); noteAimMove(x,y); }
   return true;
 }
-function pressBtn(b,id,x,y){ CT.pressed[b.id]=id; if(b.id==='roll') actRoll(); else if(b.id==='rl') actReload(); else if(b.id==='punch') actPunch(); else if(b.id==='quest'){ if(a3Hub()) a3QuestOv(); else townQuestOv(); } else if(b.id==='talk'){ if(a3Hub()) a3TalkNear(); else { const i=townNear(); if(i>=0) townTalkOv(i); } } else if(b.id==='dyn'&&!CT.dyn) CT.dyn={id,src:'btn',cx:b.x,cy:b.y,x:(typeof HUD_ON==='function'&&HUD_ON())?b.x:x,y:(typeof HUD_ON==='function'&&HUD_ON())?b.y:y,p0:(typeof HUD_ON==='function'&&HUD_ON())?{x,y}:null}; }
+function pressBtn(b,id,x,y){ CT.pressed[b.id]=id; if(b.id==='roll') actRoll(); else if(b.id==='rl') actReload(); else if(b.id==='punch') actPunch(); else if(b.id==='sk'){ if(SC==='tm') tmPress('sk'); } else if(b.id==='quest'){ if(a3Hub()) a3QuestOv(); else townQuestOv(); } else if(b.id==='talk'){ if(a3Hub()) a3TalkNear(); else { const i=townNear(); if(i>=0) townTalkOv(i); } } else if(b.id==='dyn'&&!CT.dyn) CT.dyn={id,src:'btn',cx:b.x,cy:b.y,x:(typeof HUD_ON==='function'&&HUD_ON())?b.x:x,y:(typeof HUD_ON==='function'&&HUD_ON())?b.y:y,p0:(typeof HUD_ON==='function'&&HUD_ON())?{x,y}:null}; }
 // v18-16: 넓은 화면에서 폭탄 버튼을 '누른 자리'를 기준으로 끌기를 재요 (누를 때와 움직일 때의 좌표 기준이 달라도 탭이면 자동 조준)
 function hudDynDrag(d,BR){ if(d&&d.p0){ return {x:d.cx+BR.x-d.p0.x, y:d.cy+BR.y-d.p0.y}; } return BR; }
 function ctMoveEv(id,x,y,type){ const MV=hudMvP(x,y), BR=hudBRP(x,y);

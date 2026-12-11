@@ -7,3 +7,6 @@
 - p5.js/pch.js: 맞은 순간 흰 번쩍(캐릭터는 brightness 6).
 - sw.js CACHE hng-v18-18 · 예전 테스트 캐시 이름 갱신.
 - test/v1818.js 30/0.
+- 21:25 KST 전체 스위트: v1818 30/0 · v1817 37 · v1816 42 · v1815 98 · v1814 84 · v1813 73 · map1812 65 · v1811 70 · town1810 45 · overlay_exit 122 · sample189 18 · act1_188 99 · yeoni186 66 · joseon_gate 199 · gear 19 · boss 42 · chars 31 · versus 94 · pwa 18 · onboarding 36 · journey 75 · wilderness 68 · story 40 · restyle 31 · alien 58 · versus_net 138 · t3 PASS. 모두 실패 0 (흔들림 없음).
+- 사고: zip 스크립트(/tmp/mkzip1818.py)를 만들 때 출력 이름 치환이 덜 돼서 /workspace/hill-n-gun-v18-17.zip (전체판) 이 v18-18 내용으로 덮어써졌어요 (21:24). v18-17-slim.zip 은 그대로. 전체판 v18-17 은 따로 백업이 없어요. 코드 쪽은 slim 과 비교해 v18-18 변경분만 달라요. shots 는 오늘 밤 스위트가 다시 찍어서 원래 v18-17 전체판과 같은지는 확인할 수 없어요.
+- v18-18 zip: /workspace/hill-n-gun-v18-18.zip · -slim.zip (21:25).

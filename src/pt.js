@@ -163,7 +163,7 @@ function tmHostRx(rec,m){
       if(TNET.st==='lobby') tmLobbySync(); else if(TM) tmRejoin(rec);
       break; }
     case 'pick': if(TNET.st==='lobby'&&rec.slot!=null) tmMoveSlot(rec.slot,m.slot|0,rec); break;
-    case 'sel':{ const s=TNET.slots[rec.slot]; if(!s||s.k!=='g') break; if(VG[m.gun]) s.gun=m.gun; if(m.ch) s.ch=chOk(m.ch); if(m.rm) s.rm=m.rm==='auto'?'auto':'manual'; if(m.fm&&['auto','aim','hold'].includes(m.fm)) s.fm=m.fm; if(m.ready!=null) s.ready=!!m.ready; if(TNET.st==='lobby') tmLobbySync(); break; }
+    case 'sel':{ const s=TNET.slots[rec.slot]; if(!s||s.k!=='g') break; if(VG[m.gun]) s.gun=m.gun; if(m.ch) s.ch=chOk(m.ch); if(m.rm) s.rm=m.rm==='auto'?'auto':'manual'; if(m.fm&&['auto','aim','hold'].includes(m.fm)) s.fm=m.fm; if(m.comp!=null) s.comp=tvCompOk(m.comp); if(m.ready!=null) s.ready=!!m.ready; if(TNET.st==='lobby') tmLobbySync(); break; }
     case 'i': if(m.s>(rec.inS||0)){ rec.inS=m.s; rec.inp=m; } break;
     case 'pi': tmSendRec(rec,{t:'po',t0:m.t0}); break;
     case 'bye': tmGuestGone(rec); break;
@@ -182,7 +182,7 @@ function tmLobbyPub(){ return TNET.slots.map(s=>s.k==='e'?{k:'e'}:{k:s.k,n:s.nam
 function tmLobbySync(){
   const pub=tmLobbyPub();
   const wn=tmWrCommon().length;
-  for(const r of TNET.guests.values()) if(r.slot!=null) tmSendRec(r,{t:'lob',slots:pub,map:TNET.map,you:r.slot,sz:TNET.sz,ai:TNET.ai,wr:wrOk(TNET.wr),wn});
+  const x19=tvOpts(); for(const r of TNET.guests.values()) if(r.slot!=null) tmSendRec(r,{t:'lob',slots:pub,map:TNET.map,you:r.slot,sz:TNET.sz,ai:TNET.ai,wr:wrOk(TNET.wr),wn,x19});
   if(SC==='tmnet'&&!TM) showTmLobby();
 }
 function tmAllReady(){ return TNET.slots.every(s=>s.k!=='g'||s.ready); }
@@ -215,9 +215,9 @@ function tmStartGame(){
   const sz=TNET.sz.slice();
   const roster=TNET.slots.map((s,i)=>{ const team=tmTeamOf(i,sz), k=i-tmRange(team,sz)[0];
     if(s.k==='e'){ const ch=chRand(); return {slot:i,team,k,name:chById(ch).short+'(봇)',human:false,gun:TM_BOTGUN[team*3+k],ch,rm:'manual',fm:'hold'}; }
-    return {slot:i,team,k,name:s.name,human:true,sid:s.sid,gun:s.gun,ch:chOk(s.ch),rm:s.rm,fm:s.fm,lk:lookOk(s.lk)}; });
+    return {slot:i,team,k,name:s.name,human:true,sid:s.sid,gun:s.gun,ch:chOk(s.ch),rm:s.rm,fm:s.fm,lk:lookOk(s.lk),cp:s.k==='h'?tvCompOk(save.tvComp):tvCompOk(s.comp)}; });
   const seed=(Math.random()*0x7fffffff)|0, lim=window.__tmLimit||tmLimit(TNET.map);
-  const wv=tmWrResolve(); const go={t:'go',seed,map:TNET.map,roster,lim,sz,ai:TNET.ai,wr:wv.wr,wp:wv.wp,wfb:wv.fb?1:0};
+  const wv=tmWrResolve(); const go={t:'go',seed,map:TNET.map,roster,lim,sz,ai:TNET.ai,wr:wv.wr,wp:wv.wp,wfb:wv.fb?1:0,x:tvOpts()};
   TNET.st='game';
   for(const r of TNET.guests.values()) if(r.slot!=null&&!r.gone){ r.replaced=false; r.lost=false; tmSendRec(r,Object.assign({},go,{you:r.slot})); }
   tmStart(go,TNET.me);
@@ -228,7 +228,7 @@ function tmGuestRx(m){
   TNET.lastRx=nowMs();
   switch(m.t){
     case 'wel': TNET.me=m.slot; if(TNET.st==='joining') TNET.st='lobby'; break;
-    case 'lob': TNET.slots=m.slots; TNET.sz=m.sz||[3,3]; TNET.map=m.map; TNET.ai=tmAiOk(m.ai); TNET.wr=wrOk(m.wr); TNET.wn=m.wn|0; TNET.me=m.you; TNET.st='lobby'; if(!TM) showTmLobby(); break;
+    case 'lob': TNET.slots=m.slots; TNET.sz=m.sz||[3,3]; TNET.map=m.map; TNET.ai=tmAiOk(m.ai); TNET.wr=wrOk(m.wr); TNET.wn=m.wn|0; TNET.me=m.you; if(m.x19){ TNET.mode19=tvModeOk(m.x19.mode); TNET.th19=tvThemeOk(m.x19.th); } TNET.st='lobby'; if(!TM) showTmLobby(); break;
     case 'full': tmReset(); showTmMenu(m.why==='started'?'이미 경기가 시작된 방이에요':'방이 꽉 찼어요 (최대 6명)'); break;
     case 'go': if(TM&&TM.phase!=='mend'&&TM.g.seed===m.seed){ TNET.me=m.you; break; } TNET.st='game'; TNET.me=m.you; tmStart(m,m.you); break;
     case 'r': tmGuestRound(m); break;
@@ -255,7 +255,7 @@ function tmStart(g,my){
   TM={g,wr:tmWrRule(g),roster:g.roster,host,my,F:[],phase:'wait',pt:0,t:0,round:0,rn:0,score:[0,0],need:2,sz:(g.sz||[3,3]).slice(),ai:tmAiOk(g.ai||window.__aiLv),limit:g.lim||90,bullets:B.bullets,dyn:B.dyn,ev:[],bid:0,
     st:g.roster.map(()=>({dmg:0,ko:0})),log:[],press:[],res:null,seed:0,hash:'',snapAcc:0,q:0,perf:{frame:[],acc:0,netAcc:0},hashBad:0,feed:[],
     G:{acc:0,s:0,hist:[],cnt:{rn:0,ln:0,pn:0,dn:0,sn:0},rx:0,lastQ:0,pulseT:0,roll:0,err:[]},
-    snapSz:[],naiveSz:[],rkIds:new Set(),buIds:new Set(),raw:[]};
+    snapSz:[],naiveSz:[],rkIds:new Set(),buIds:new Set(),raw:[],x:g.x&&typeof g.x==='object'?{mode:tvModeOk(g.x.mode),th:tvThemeOk(g.x.th),sk:g.x.sk?1:0,sdOn:g.x.sd?1:0}:null};
   VS={t:0,chain:[],bullets:TM.bullets,dyn:TM.dyn,fires:[],phase:'fight',net:{tm:1},rv:{ri:0,name:'',short:''},p:null,a:null,mapId:'big',tm:true};
   const c=ctlPack(); const TM_BALF=tmBal(TM.sz); TM.bal=TM_BALF;
   for(const r of g.roster){
@@ -265,8 +265,9 @@ function tmStart(g,my){
     Object.assign(f,{slot:r.slot,team:r.team,name:r.name,human:r.human,sid:r.sid||null,botCtl:false,alive:true,vis:true,netLost:false,buf:[],
       ctl:r.slot===my?{rl:c.rm,fm:c.fm}:{rl:r.human?r.rm:'manual',fm:r.human?r.fm:'hold'},shotIdle:0,
       ai:{t:0,tg:null,tgT:0,str:1,strT:0,cool:0.4,react:0.3,dynT:2,rlT:0,vx:0,vy:0,pv:null,shots:0,lastMag:null}});
-    TM.F.push(f);
+    f.compPick=r.cp||(r.human?'':TV_COMP_IDS[(g.seed+r.slot*3)%TV_COMP_IDS.length]); TM.F.push(f);
   }
+  tvInit();
   VS.p=TM.F[my];
   setMusic('desert');
   if(host) tmNewRound(); else { TM.phase='wait'; tmGenMap(g.map,g.seed); tmPlaceAll(); vsBuildBg(); vsCamUpdate(0,true); }
@@ -282,7 +283,7 @@ function tmGenMap(mid,seed){
   const A=AR.sp.p, Bp=AR.sp.a, offs=[[0,0],[62,-14],[-18,-62]];
   AR.tsp=[offs.map(o=>tmFreeSpot(A.x+o[0],A.y+o[1])),offs.map(o=>tmFreeSpot(Bp.x-o[0],Bp.y-o[1]))];
   TM.rkIds=new Set(AR.rocks.map(k=>k.nid)); TM.buIds=new Set(AR.bushes.map(b=>b.nid));
-  TM.hash=mapHash();
+  tvClearPath(); AR.navDirty=true; TM.hash=mapHash();
 }
 function tmFreeSpot(x,y){
   const e={x,y,r:12}; if(okMove(e,x,y)) return {x,y};
@@ -317,7 +318,7 @@ function tmNewRound(){
   tmGenMap(TM.g.map,TM.seed);
   for(const r of TNET.guests.values()){ const f=TM.F[r.slot]; if(f&&f.botCtl&&f.human&&r.replaced&&!r.lost&&!r.gone){ f.botCtl=false; r.replaced=false; tmEv(['ai',f.slot,0]); TM.log.push({round:TM.round+0,slot:f.slot,ev:'restored'}); } }
   tmPlaceAll(); TM.bullets.length=0; TM.dyn.length=0; VS.chain.length=0; B.parts.length=0; B.texts.length=0; ctReset();
-  TM.phase='intro'; TM.pt=0; TM.t=0; TM.res=null; TM.msg=''; vsBuildBg(); vsCamUpdate(0,true); sfx.round(); supPlanTM(); TM.lastX=null;
+  TM.phase='intro'; TM.pt=0; TM.t=0; TM.res=null; TM.msg=''; tvRound(); vsBuildBg(); vsCamUpdate(0,true); sfx.round(); supPlanTM(); TM.lastX=null;
   if(TM.host){ const keep=TM.ev.filter(e=>e[0]==='ai'); TM.ev=[]; tmBroadcast({t:'r',rn:TM.rn,seed:TM.seed,round:TM.round,sc:TM.score,hash:TM.hash}); TM.ev=keep; for(const r of TNET.guests.values()) r.last=[]; }
 }
 function tmGuestRound(m){
@@ -327,7 +328,7 @@ function tmGuestRound(m){
   if(m.rk){ const s=new Set(m.rk); AR.rocks=AR.rocks.filter(k=>s.has(k.nid)); TM.rkIds=new Set(m.rk); } if(m.bu){ const s=new Set(m.bu); AR.bushes=AR.bushes.filter(b=>s.has(b.nid)); } AR.navDirty=true;
   tmPlaceAll(); TM.bullets.length=0; TM.dyn.length=0; B.parts.length=0; B.texts.length=0; ctReset();
   B.al=null; B.fxs=[]; B.mf=null; B.ufo=null; B.ufoBn=0; B.sup=null; B.supBn=0; B.wfx=[];
-  TM.G.hist=[]; TM.G.roll=0; TM.phase='intro'; TM.pt=0; TM.t=0; TM.res=null; vsBuildBg(); vsCamUpdate(0,true); sfx.round();
+  TM.G.hist=[]; TM.G.roll=0; TM.phase='intro'; TM.pt=0; TM.t=0; TM.res=null; tvRound(); vsBuildBg(); vsCamUpdate(0,true); sfx.round();
 }
 
 /* ---------- 이벤트 ---------- */
@@ -345,7 +346,7 @@ function tmFire(f,ang){
 function tmFire0(f,ang){
   markShot(f); const g=f.gun, vk=f.sp?f.sp.id:0; f.mag--; f.fireT=1/g.rate; f.recoil=1; f.rev=Math.max(f.rev,1.0); const oy=f.y-6; let ox=0,oyy=0;
   if(f.gunId==='dual'){ f.alt=-f.alt; ox=Math.cos(ang+1.57)*6*f.alt; oyy=Math.sin(ang+1.57)*6*f.alt; }
-  const mx=f.x+Math.cos(ang)*26+ox, my=oy+Math.sin(ang)*26+oyy; const pm=(f.perf?1.2:1)*(f.aiDmg||1); if(f.mag<=0) f.perf=false;
+  const mx=f.x+Math.cos(ang)*26+ox, my=oy+Math.sin(ang)*26+oyy; const pm=(f.perf?1.2:1)*(f.aiDmg||1)*(f.sigM||1); if(f.mag<=0) f.perf=false;
   for(let i=0;i<g.pellets;i++){
     const a=ang+(g.pellets>1?(i-(g.pellets-1)/2)*(g.spread/(g.pellets-1)*2)+rand(-0.04,0.04):rand(-g.spread,g.spread)); const crit=Math.random()<0.08;
     const b={id:++TM.bid,src:f.slot,team:f.team,own:0,x:mx,y:my,sx:mx,sy:my,vx:Math.cos(a)*g.spd,vy:Math.sin(a)*g.spd,d:g.dmg*pm*(crit?1.6:1),crit,life:g.range/g.spd,r:crit?6:(g.aoe?7:4.5),flare:!!g.aoe,range:g.range,fall:!!g.fall};
@@ -387,7 +388,7 @@ function tmDamage(o,d,src,crit,fx,fy){
   if(fx!=null){ const l=Math.hypot(o.x-fx,o.y-fy)||1; o.kx+=(o.x-fx)/l*70; o.ky+=(o.y-fy)/l*70; }
   const S=TM.st[src]; if(S) S.dmg+=real;
   tmEv(['h',o.slot,Math.round(d),crit?1:0]); tmHitFx(o,d,crit);
-  if(o.hp<=0){ o.hp=0; o.alive=false; if(S) S.ko++; tmEv(['k',o.slot,src]); tmKoFx(o,src); }
+  if(o.hp<=0){ o.hp=0; o.alive=false; if(S) S.ko++; tmEv(['k',o.slot,src]); tmKoFx(o,src); tvKo(o,src); }
 }
 function tmHitFx(o,d,crit){
   const mine=o.slot===TM.my, ally=o.team===TM.F[TM.my].team;
@@ -433,6 +434,7 @@ function tmIntent(f,dt){
     if((I.ln|0)>D.ln){ D.ln=I.ln|0; press.push({k:'reload'}); }
     if((I.pn|0)>D.pn){ D.pn=I.pn|0; press.push({k:'punch'}); }
     if((I.dn|0)>D.dn){ D.dn=I.dn|0; press.push({k:'dyn',x:I.dx,y:I.dy}); }
+    if((I.kn|0)>(D.kn|0)){ D.kn=I.kn|0; press.push({k:'sk'}); }
     let fire=!!I.f; if(f.ctl.fm==='aim'){ fire=(I.sn|0)>D.sn; if(fire&&f.fireT<=0) D.sn=I.sn|0; }
     return {mx:clamp(+I.mx||0,-1,1),my:clamp(+I.my||0,-1,1),has:true,aim:+I.a||0,fire,press};
   }
@@ -440,10 +442,10 @@ function tmIntent(f,dt){
 }
 function tmDrive(f,I,dt){
   if(!f.alive){ f.dx=f.dy=0; return; }
-  for(const q of I.press||[]){ if(q.k==='roll') tmRoll(f,q.x,q.y); else if(q.k==='reload') tmReload(f); else if(q.k==='punch') tmPunch(f); else if(q.k==='dyn') tmDyn(f,q.x,q.y); }
+  for(const q of I.press||[]){ if(q.k==='roll') tmRoll(f,q.x,q.y); else if(q.k==='reload') tmReload(f); else if(q.k==='punch') tmPunch(f); else if(q.k==='dyn') tmDyn(f,q.x,q.y); else if(q.k==='sk') tvSkill(f); }
   if(f.stun>0){ f.dx=f.dy=0; return; }
   let mx=I.mx||0, my=I.my||0; const l=Math.hypot(mx,my); if(l>1){ mx/=l; my/=l; } f.dx=mx; f.dy=my;
-  if(f.roll<=0&&(mx||my)){ const sm=slowMul(f); tryMove(f,f.x+mx*f.spd*sm*dt,f.y+my*f.spd*sm*dt); if(Math.abs(mx)>0.1) f.face=mx>0?1:-1; f.step+=dt*Math.hypot(mx,my)*14; if(Math.random()<dt*4) puff(f.x,f.y+12,1,'#e8d3a8'); }
+  if(f.roll<=0&&(mx||my)){ const sm=slowMul(f)*(f.slowV?0.65:1); tryMove(f,f.x+mx*f.spd*sm*dt,f.y+my*f.spd*sm*dt); if(Math.abs(mx)>0.1) f.face=mx>0?1:-1; f.step+=dt*Math.hypot(mx,my)*14; if(Math.random()<dt*4) puff(f.x,f.y+12,1,'#e8d3a8'); }
   if(I.has){ f.aim=I.aim; f.face=Math.cos(I.aim)>=0?1:-1; }
   if(!(f.botCtl||!f.human)&&eraHold(f,I.fire,dt,()=>tmFire(f,f.aim))) return;
   if(I.fire&&f.roll<=0&&f.reload<=0){ if(f.mag>0){ if(f.fireT<=0) tmFire(f,f.aim); } else if(f.dryT<=0){ f.dryT=0.45; if(f.slot===TM.my){ sfx.dry(); text(f.x,f.y-46,'탄창이 비었어요!','#fff',12,0.6); } } }
@@ -458,7 +460,7 @@ function tmBrain(f,dt){
   if(!f.alive||TM.phase!=='fight') return out;
   ai.t+=dt;
   if(ai.lastMag!=null&&f.mag<ai.lastMag){ ai.shots++; if(ai.shots>=Math.max(1,Math.round((f.gun.burst||3)*(rv.burst||1)))){ ai.shots=0; ai.cool=rand(rv.cool[0],rv.cool[1]); } } ai.lastMag=f.mag; ai.cool-=dt;
-  const foes=TM.F.filter(o=>o.alive&&o.team!==f.team&&o.vis!==false);
+  const foes=TM.F.filter(o=>o.alive&&o.team!==f.team&&o.vis!==false&&!tvHidden(o,f));
   if(!foes.length){ const any=TM.F.find(o=>o.alive&&o.team!==f.team); if(any){ const nd=navDir(f,any.x,any.y); out.mx=nd.x; out.my=nd.y; } return out; }
   ai.tgT-=dt;
   if(ai.tgT<=0||!ai.tg||!ai.tg.alive||ai.tg.vis===false){
@@ -466,7 +468,7 @@ function tmBrain(f,dt){
     for(const o of foes){ const d=Math.hypot(o.x-f.x,o.y-f.y), vis=vsSeen(o,f)&&hasLOS(f.x,f.y-6,o.x,o.y-6); const s=d-(vis?rv.visW:0)+o.hp*rv.hpW+(o===ai.tg?-40:0); if(s<bs){ bs=s; best=o; } }
     if(best!==ai.tg){ ai.tg=best; ai.react=rv.react*rand(0.8,1.3); ai.pv=null; }
   }
-  const tg=ai.tg; if(!tg) return out;
+  const tg=tvDecoy(f,ai.tg); if(!tg) return out;
   const dx=tg.x-f.x, dy=tg.y-f.y, d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d;
   const seen=vsSeen(tg,f), los=seen&&hasLOS(f.x,f.y-6,tg.x,tg.y-6);
   if(!ai.pv||ai.t-ai.pv.t>0.12){ if(ai.pv){ const k=ai.t-ai.pv.t; ai.vx=(tg.x-ai.pv.x)/k; ai.vy=(tg.y-ai.pv.y)/k; if(Math.hypot(ai.vx,ai.vy)>420){ ai.vx=ai.vy=0; } } ai.pv={x:tg.x,y:tg.y,t:ai.t}; }
@@ -491,7 +493,7 @@ function tmBrain(f,dt){
   ai.dynT-=dt;
   if(f.dynCd<=0&&ai.dynT<=0&&d>90&&d<DYN_RANGE){ ai.dynT=rand(1,2.2); const near=foes.filter(o=>Math.hypot(o.x-tg.x,o.y-tg.y)<80).length; if((!los||near>=2||Math.random()<0.25)&&Math.random()<rv.dynP) press.push({k:'dyn',x:tg.x+ai.vx*0.4,y:tg.y+ai.vy*0.4}); }
   if(d<f.r+tg.r+PUNCH.reach&&f.punchCd<=0&&Math.random()<dt*(rv.punch||3)) press.push({k:'punch'});
-  tmBotLoot(f,out,los,d,rv);
+  tmBotLoot(f,out,los,d,rv); tvAi(f,out,tg,d,los);
   return out;
 }
 
@@ -525,6 +527,7 @@ function tmTrackRocks(){
 /* ---------- 라운드 ---------- */
 function tmAlive(t){ return TM.F.filter(f=>f.team===t&&f.alive).length; }
 function tmCheckRound(){
+  if(tvCheck()) return;
   const a=tmAlive(0), b=tmAlive(1); let w=null, msg='';
   if(a===0||b===0) w=a===0&&b===0?-1:(a===0?1:0);
   else if(TM.t>=TM.limit){ msg='시간 종료'; const hp=t=>{ const a=TM.F.filter(f=>f.team===t); return a.reduce((s,f)=>s+Math.max(0,f.hp)/f.hpMax,0)/Math.max(1,a.length); }; const ha=hp(0), hb=hp(1); w=Math.abs(ha-hb)<0.01?-1:(ha>hb?0:1); }
@@ -533,7 +536,7 @@ function tmCheckRound(){
   B.hitStop=0.15; tmRoundSfx(w); TM.log.push({round:TM.round,win:w,t:Math.round(TM.t*10)/10,msg});
 }
 function tmRoundSfx(w){ const mt=TM.F[TM.my].team; setTimeout(()=>{ if(TM) (w===mt?sfx.win:sfx.lose)(); },250); }
-function tmAfterRound(){ if(TM.score[0]>=TM.need||TM.score[1]>=TM.need||TM.round>=5) tmMatchEnd(); else tmNewRound(); }
+function tmAfterRound(){ if(tvAfter()) return; if(TM.score[0]>=TM.need||TM.score[1]>=TM.need||TM.round>=5) tmMatchEnd(); else tmNewRound(); }
 function tmResult(){ const sc=TM.score; return {win:sc[0]===sc[1]?-1:(sc[0]>sc[1]?0:1),sc:sc.slice(),rounds:TM.round,st:TM.st.map(s=>({dmg:Math.round(s.dmg),ko:s.ko}))}; }
 function tmMatchEnd(){
   TM.phase='mend'; TM.pt=0; TM.res=tmResult();
@@ -563,6 +566,7 @@ function tmHostStep(dt){
   if(TM.phase!=='fight') return;
   TM.t+=dt; VS.t=TM.t;
   for(const f of TM.F) tmTick(f,dt);
+  if(tvOn()){ tvStepSkills(dt); tvStepHaz(dt); tvStepMode(dt); }
   TM.flip=!TM.flip; const ord=TM.flip?TM.F:TM.F.slice().reverse(); // 처리 순서를 매 틱 뒤집어 팀 편향 제거
   for(const f of ord){ if(!f.alive) continue; tmDrive(f,tmIntent(f,dt),dt); }
   stepDrops(dt,TM.F.filter(f=>f.alive)); tmSeparate(); tmStepProj(dt); stepAlien(dt); stepUfo(dt); tmTrackRocks(); tmCheckRound();
@@ -573,7 +577,7 @@ function tmCam(dt){
 }
 function tmVisTeam(f,team){
   if(f.team===team||!f.alive) return true; let any=false;
-  for(const a of TM.F){ if(a.team!==team||!a.alive) continue; any=true; if(vsSeen(f,a)) return true; }
+  for(const a of TM.F){ if(a.team!==team||!a.alive) continue; any=true; if(vsSeen(f,a)&&!tvHidden(f,a)) return true; }
   return !any;
 }
 
@@ -666,6 +670,7 @@ function tmGuestEv(e){
   else if(k==='u'){ const i=AR.bushes.findIndex(q=>q.nid===e[1]); if(i>=0){ const b=AR.bushes[i]; debris(b.x,b.y,'bush',12,220); AR.bushes.splice(i,1); } }
   else if(k==='pf'){ const f=TM.F[e[1]]; if(f) tmPerfFx(f); }
   else if(tmEraEv(e)){}
+  else if(tvGuestEv(e)){}
   else if(k==='ai'){ const f=TM.F[e[1]]; if(f){ f.botCtl=!!e[2]; text(f.x,f.y-64,e[2]?f.name+' → AI 대신':f.name+' 복귀!','#fff',12,1.4); } }
 }
 function tmGuestStep(dt){
@@ -681,6 +686,7 @@ function tmGuestStep(dt){
     else if(q.k==='reload') G.cnt.ln++;
     else if(q.k==='punch'){ G.cnt.pn++; if(me.punchCd<=0){ me.punchT=0.2; me.punchAng=me.aim; } }
     else if(q.k==='dyn'){ G.cnt.dn++; G.dx=Math.round(q.x); G.dy=Math.round(q.y); }
+    else if(q.k==='sk'){ G.cnt.kn=(G.cnt.kn|0)+1; }
   }
   if(I.has){ me.aim=I.aim; me.face=Math.cos(I.aim)>=0?1:-1; }
   let fire=!!I.fire; G.pulseT-=dt;
@@ -693,7 +699,7 @@ function tmGuestStep(dt){
   }
   G.acc+=dt;
   if(G.acc>=TM_IN){ G.acc%=TM_IN; G.s++;
-    const c=G.cnt, o={t:'i',s:G.s,mx:q1(I.mx||0),my:q1(I.my||0),a:Math.round(me.aim*100)/100,f:fire?1:0,sn:c.sn,rn:c.rn,ln:c.ln,pn:c.pn,dn:c.dn};
+    const c=G.cnt, o={t:'i',s:G.s,mx:q1(I.mx||0),my:q1(I.my||0),a:Math.round(me.aim*100)/100,f:fire?1:0,sn:c.sn,rn:c.rn,ln:c.ln,pn:c.pn,dn:c.dn}; if(c.kn) o.kn=c.kn;
     if(c.rn){ o.rx=q1(G.rx||0); o.ry=q1(G.ry||0); } if(c.dn){ o.dx=G.dx; o.dy=G.dy; }
     tmToHost(o); if(ctlOn) G.hist.push({s:G.s,x:me.x,y:me.y}); if(G.hist.length>90) G.hist.shift();
   }
@@ -704,6 +710,7 @@ function tmGuestStep(dt){
     else for(let i=0;i<L.length-1;i++){ if(L[i].t<=tR&&L[i+1].t>=tR){ a=L[i]; b=L[i+1]; k=(tR-a.t)/Math.max(1,b.t-a.t); break; } }
     const px=f.x, py=f.y; f.x=a.x+(b.x-a.x)*k; f.y=a.y+(b.y-a.y)*k; let da=b.a-a.a; while(da>Math.PI) da-=6.283; while(da<-Math.PI) da+=6.283; f.aim=a.a+da*k;
     const mv=Math.hypot(f.x-px,f.y-py); if(mv>0.3) f.step+=mv*0.09; f.dx=(f.x-px)/(dt*150||1); f.dy=(f.y-py)/(dt*150||1); f.face=Math.cos(f.aim)>=0?1:-1; }
+  if(tvOn()){ const X=TM.x; for(const f of TM.F) f.skCd=Math.max(0,(f.skCd||0)-dt); for(const w of X.wv){ w.x+=w.vx*dt; w.y+=w.vy*dt; } for(const r of X.rk) if(r.warn<=0){ r.x+=r.vx*dt; r.rot=(r.rot||0)+r.vx*dt/26; } }
   tmStepProj(dt); stepAlien(dt);
 }
 function tmGuestRollPredict(f,dx,dy){ const G=TM.G; let x=dx,y=dy; if(x==null||Math.hypot(x,y)<0.1){ x=f.dx; y=f.dy; if(Math.hypot(x,y)<0.1){ x=-Math.cos(f.aim); y=-Math.sin(f.aim); } } const l=Math.hypot(x,y)||1; G.rdx=x/l; G.rdy=y/l; G.roll=f.rollMax; f.rollCd=f.rollCdMax; sfx.roll(); puff(f.x,f.y+8,6,'#e8d3a8'); }
@@ -730,27 +737,27 @@ function drawTM(t){
   if(bgA){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(bgA,-CAM.x*S0,-CAM.y*S0,AR.ww*S0,AR.wh*S0); ctx.restore(); }
   ctx.save(); if(B.shake>0) ctx.translate(rand(-1,1)*B.shake*0.5,rand(-1,1)*B.shake*0.5); ctx.translate(-CAM.x,-CAM.y);
   const vis=f=>f.team===myT||(TM.host?tmVisTeam(f,myT):f.vis!==false);
-  drawDrops(); drawUfoGround();
+  drawDrops(); drawUfoGround(); tvDrawGround(B.t);
   for(const d of TM.dyn){ if(d.t>0.05&&d.fuse<50){ const e=d.team!==myT; ctx.save(); ctx.beginPath(); ctx.ellipse(d.tx,d.ty,66,66*0.78,0,0,6.28); ctx.fillStyle=e?'rgba(255,120,40,.2)':'rgba(255,200,80,.14)'; ctx.fill(); ctx.setLineDash([7,6]); ctx.lineDashOffset=-B.t*20; ctx.lineWidth=3; ctx.strokeStyle=e?'rgba(255,110,30,.95)':'rgba(255,190,70,.7)'; ctx.stroke(); ctx.restore(); } }
   const allyBush=new Set(); for(const f of TM.F) if(f.alive&&f.team===myT){ const b=bushAt(f); if(b) allyBush.add(b); }
   const list=[]; for(const k of AR.rocks) list.push({y:k.y,f:()=>drawCoverObj(k)});
-  for(const b of AR.bushes) list.push({y:b.y+b.r,f:()=>drawBush(b,allyBush.has(b)?0.5:1)});
+  for(const b of AR.bushes) list.push({y:b.y+b.r,f:()=>drawBush(b,allyBush.has(b)?0.5:1)}); tvDrawObj(list,B.t);
   for(const f of TM.F){
     if(!f.alive){ list.push({y:f.y-20,f:()=>tmDrawDown(f)}); continue; }
     if(!vis(f)) continue;
     list.push({y:f.y,f:()=>{ tmRing(f,f===me); const hid=f.team===myT&&bushAt(f); if(hid){ ctx.save(); ctx.globalAlpha=0.55; } drawSpAura(f,B.t); drawHero(f,B.t,{gun:visGun(f),pal:f.pal,glow:heroGlow(f)}); if(hid) ctx.restore(); drawPunchFx(f); drawStunStars(f,B.t); }});
   }
   list.sort((u,v)=>u.y-v.y); for(const o of list) o.f();
-  for(const f of TM.F) if(f.alive&&vis(f)) tmTag(f,f===me);
+  for(const f of TM.F) if(f.alive&&vis(f)){ tmTag(f,f===me); tvDrawOver(f,f===me); }
   for(const d of TM.dyn) if(d.fuse<50||d.t<d.dur) drawDyn(d);
   if(me.alive&&!me.botCtl&&TM.phase==='fight') drawAimLine(me,me.gun.range);
   for(const b of TM.bullets) b.own=b.team===myT?0:1;
-  ctx.lineCap='round'; drawBulletsFx(TM.bullets,true); drawMuzzles(); drawAlien(); drawUfoSky(); drawParts(); if(terrTheme()==='war') terrSky(gT,CAM.x,CAM.y,W,H);
+  ctx.lineCap='round'; drawBulletsFx(TM.bullets,true); drawMuzzles(); drawAlien(); drawUfoSky(); drawParts(); if(terrTheme()==='war') terrSky(gT,CAM.x,CAM.y,W,H); tvDrawSky(B.t);
   if(me.alive&&!me.botCtl){ drawDynPreview(me,me.dynCd); drawHeroOverlay(me,me.mag,me.reload,me.reloadMax,me.rlBase,me.rlTried); }
   ctx.restore();
   for(const tx of B.texts){ const age=tx.max-tx.life; const pop=1+0.6*clamp(1-age/0.12,0,1); ctx.save(); ctx.globalAlpha=clamp(tx.life/tx.max*1.8,0,1); ctx.translate(tx.x-CAM.x,tx.y-CAM.y); ctx.scale(pop,pop); T(tx.s,0,0,tx.size,tx.col,'center',4); ctx.restore(); }
   if(B.flash>0){ const g=ctx.createRadialGradient(W/2,H/2,H*0.25,W/2,H/2,W*0.5); g.addColorStop(0,'rgba(255,200,140,0)'); g.addColorStop(1,'rgba(255,190,130,'+(B.flash*0.8)+')'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
-  drawMF(); drawUfoHud(); tmHud(me); if(me.sp&&me.alive){ const S=SPG[me.sp.id], Rr=RAR[S.rar]; T('★ '+S.name+' · '+me.sp.ammo+(S.kind==='mel'?'회':'발'),W/2,H-(W<800?150:96),12,Rr.c,'center',3.4); }
+  tvDrawScreen(me); drawMF(); drawUfoHud(); tmHud(me); if(me.sp&&me.alive){ const S=SPG[me.sp.id], Rr=RAR[S.rar]; T('★ '+S.name+' · '+me.sp.ammo+(S.kind==='mel'?'회':'발'),W/2,H-(W<800?150:96),12,Rr.c,'center',3.4); }
   if(me.alive&&!me.botCtl&&TM.phase!=='mend') drawControls();
 }
 function tmRing(f,mine){
@@ -776,7 +783,7 @@ function tmHud(me){
   }
   woodPlate(cx-50,5,100,22); T('라운드 '+Math.max(1,TM.round),cx,16,12,'#fff4c8','center',3.2);
   const left=Math.max(0,Math.ceil(TM.limit-TM.t)); T(TM.phase==='fight'?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'—',cx,40,15,left<=10&&TM.phase==='fight'?'#ffb0a0':'#fff','center',4);
-  T('3판 2선승 · '+TM.sz[0]+'대'+TM.sz[1]+' · 봇 '+tmAi(TM.ai).name,cx,54,9.5,'#fff3d0','center',3);
+  T((tvObj()?tvMode(TM.x.mode).n:'3판 2선승')+' · '+TM.sz[0]+'대'+TM.sz[1]+' · 봇 '+tmAi(TM.ai).name,cx,54,9.5,'#fff3d0','center',3);
   let y=68; for(const q of TM.feed){ ctx.save(); ctx.globalAlpha=clamp(q.t,0,1); T(q.s,W-(W<800?160:12),y,10,q.c,'right',3); ctx.restore(); y+=14; }
   const mt=me.team;
   if(TM.phase==='intro'||TM.phase==='wait'){ const k=TM.pt; ctx.save(); ctx.translate(W/2,H*0.38); woodPlate(-175,-30,350,70); T(TM.phase==='wait'?'연결 중…':(k<1.15?'라운드 '+Math.max(1,TM.round):'대결!'),0,-6,k<1.15?26:34,'#fff4c8','center',6); T('나는 '+TEAMS[mt].name+' · 마지막까지 남은 팀이 승리',0,22,12,INK,'center',0); T(TM.bal[0]!==TM.bal[1]?(TEAMS[TM.bal[0]>1?0:1].name+' 체력 +'+Math.round(((TM.bal[0]>1?TM.bal[0]:TM.bal[1])-1)*100)+'% (인원이 적어요)'):'같은 팀은 맞지 않아요 · 봇 난이도 '+tmAi(TM.ai).name,0,54,11,'#fff','center',3.6); ctx.restore(); }
@@ -831,6 +838,7 @@ function showTmLobby(msg){
     h+='</div>'; }
   h+='</div>';
   if(host){ h+='<div class="set"><span>인원</span><div class="chips">'+TM_PRESETS.map(p=>'<button class="chip tmSz'+(sz[0]===p[0]&&sz[1]===p[1]?' on':'')+'" data-sz="'+p[0]+','+p[1]+'">'+p[0]+'대'+p[1]+'</button>').join('')+'<button class="chip" id="tmFlip" title="두 팀의 인원을 서로 바꿔요 (예: 1대3 → 3대1)"'+(sz[0]===sz[1]?' disabled style="opacity:.4"':'')+'>↔ 바꾸기</button></div></div>'; }
+  h+=tvLobbyRow(host);
   h+='<div class="set"><span>캐릭터</span>'+chChips(chOk(me.c||myCh()),'tc')+'</div>';
   h+='<div class="set"><span>총</span><div class="chips">'+['revolver','shotgun','rifle','dual','lever'].map(g=>'<button class="chip tmGun'+(me.g===g?' on':'')+'" data-g="'+g+'">'+VG[g].name+'</button>').join('')+'</div>'+
     '<span style="flex:0 0 auto;margin-left:6px">장전·발사</span><div class="chips"><button class="chip tmRm'+(ctl.rm==='manual'?' on':'')+'" data-v="manual">수동 장전</button><button class="chip tmRm'+(ctl.rm==='auto'?' on':'')+'" data-v="auto">자동 장전</button>'+
@@ -842,8 +850,8 @@ function showTmLobby(msg){
     '<span style="flex:0 0 auto;margin-left:6px">무기 규칙</span><div class="chips">'+WR_LIST.map(x=>'<button class="chip tmWr'+(wr===x.id?' on':'')+(host?'':' lock')+'" data-wr="'+x.id+'" title="'+x.d+'">'+x.n+'</button>').join('')+'<span id="tmWrN" class="mini" style="white-space:nowrap;align-self:center">'+tmWrNote()+'</span></div></div>';
   const nG=pub.filter(s=>s.k==='g').length, nR=pub.filter(s=>s.k==='g'&&s.r).length, nE=pub.filter(s=>s.k==='e').length;
   h+='<p id="tmSt" class="mini" style="min-height:13px;margin:2px 0;text-align:center">'+(msg||(host?((online?'친구 '+nG+'명 · 준비 '+nR+'/'+nG+' · ':'')+'빈 자리 '+nE+'곳은 AI 봇 · '+ai.name+(bal[0]!==bal[1]?' · 인원이 적은 팀은 체력 보너스':'')):(me.r?'준비 완료! 방장이 시작하길 기다리는 중':'준비를 누르면 방장이 시작할 수 있어요')))+'</p>';
-  h+='<div class="row">'+(host?'<button class="big" id="tmStart" style="flex:1.4;margin:0;background:'+(tmAllReady()?'#8fe3a8':'#e0d6c0')+'">시작! (3판 2선승)</button>':'<button class="big" id="tmReady" style="flex:1.4;margin:0;background:'+(me.r?'#e0d6c0':'#8fe3a8')+'">'+(me.r?'준비 취소':'준비')+'</button>')+'<button class="big sm" id="tmLeave" style="flex:1;margin:0">나가기</button></div></div>';
-  showOv(h,'center');
+  h+='<div class="row">'+(host?'<button class="big" id="tmStart" style="flex:1.4;margin:0;background:'+(tmAllReady()?'#8fe3a8':'#e0d6c0')+'">시작! ('+(tvOpts().mode==='elim'?'3판 2선승':tvMode(tvOpts().mode).n)+')</button>':'<button class="big" id="tmReady" style="flex:1.4;margin:0;background:'+(me.r?'#e0d6c0':'#8fe3a8')+'">'+(me.r?'준비 취소':'준비')+'</button>')+'<button class="big sm" id="tmLeave" style="flex:1;margin:0">나가기</button></div></div>';
+  showOv(h,'center'); tvLobbyBind();
   document.querySelectorAll('.tmSlot').forEach(b=>b.onclick=()=>{ sfx.click(); tmPick(+b.dataset.i); });
   ov.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{ sfx.click(); tmSel({ch:b.dataset.tc}); });
   document.querySelectorAll('.tmGun').forEach(b=>b.onclick=()=>{ sfx.click(); tmSel({gun:b.dataset.g}); });
@@ -872,10 +880,10 @@ function tmReady(v){ if(TNET.role!=='guest') return; const s=TNET.slots&&TNET.sl
 function tmShowResult(){
   if(!TM||!TM.res) return; const R0=TM.res, mt=TM.F[TM.my].team, won=R0.win===mt, draw=R0.win===-1;
   const rows=TM.F.map(f=>{ const s=R0.st[f.slot]||{dmg:0,ko:0}; return {f,dmg:s.dmg,ko:s.ko}; });
-  const mvp=rows.slice().sort((a,b)=>b.ko*60+b.dmg-(a.ko*60+a.dmg))[0];
+  const mvp=rows.slice().sort((a,b)=>b.ko*60+b.dmg-(a.ko*60+a.dmg))[0]; const tvH=tvOn()?tvMvpHtml(mvp)+tvReward():'';
   let h='<div class="board paper" style="max-width:640px;padding-top:6px"><div class="plank wood" style="font-size:22px">'+(draw?'무승부':(won?'승리!':'패배…'))+'</div>'+
     '<div style="text-align:center;font-size:20px;font-weight:900;margin:2px 0 6px"><span style="color:'+TEAMS[0].ink+'">★ '+TEAMS[0].name+' '+R0.sc[0]+'</span> : <span style="color:'+TEAMS[1].ink+'">'+R0.sc[1]+' '+TEAMS[1].name+' ☠</span></div>'+
-    '<div class="row" style="gap:8px;margin:0">';
+    tvH+'<div class="row" style="gap:8px;margin:0">';
   for(let t=0;t<2;t++){ h+='<div style="flex:1;border:3px solid #3b2a2a;border-radius:12px;background:'+(t?'#efe6ff':'#fff4d0')+';padding:4px 8px;font-size:12.5px">'+
     '<div style="font-weight:900;color:'+TEAMS[t].ink+';text-align:center">'+TEAMS[t].name+(R0.win===t?' 🏆':'')+'</div>';
     for(const r of rows.filter(r=>r.f.team===t)) h+='<div style="display:flex;gap:6px;margin:2px 0"><b style="flex:1">'+(r.f.slot===TM.my?'나':r.f.name)+(r===mvp?' ⭐MVP':'')+'</b><span>피해 '+r.dmg+'</span><span>다운 '+r.ko+'</span></div>';

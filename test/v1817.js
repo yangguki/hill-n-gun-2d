@@ -145,7 +145,7 @@ async function multiTab(){
   const src=fs.readFileSync(ROOT+'index.html','utf8'), sw=fs.readFileSync(ROOT+'sw.js','utf8'), bs=fs.readFileSync(ROOT+'build.sh','utf8');
   ok(/const NET_V=13,/.test(src)&&/TM_V=17,/.test(src),'NET_V 13 · TM_V 17 그대로');
   ok(BAN.every(b=>!src.includes(b)),'금지어 없음');
-  ok(/const CACHE='hng-v18-18'/.test(sw)&&/cache:'reload'/.test(sw)&&/cache:'no-cache'/.test(sw)&&!/caches\.match\(/.test(sw),'sw.js: CACHE hng-v18-18 · 설치는 cache:reload · 문서는 네트워크 우선 · 이 버전 캐시만 봐요');
+  ok(/const CACHE='hng-v18-19'/.test(sw)&&/cache:'reload'/.test(sw)&&/cache:'no-cache'/.test(sw)&&!/caches\.match\(/.test(sw),'sw.js: CACHE hng-v18-19 · 설치는 cache:reload · 문서는 네트워크 우선 · 이 버전 캐시만 봐요');
   ok(/function awKeepMap/.test(src)&&/function wSpotFor/.test(src)&&/function wCampFor/.test(src)&&/function revStale/.test(src),'고침 함수들이 들어 있어요 (awKeepMap · wSpotFor · wCampFor · revStale)');
   if(process.env.ONLY==='mt'){ await multiTab(); console.log('RESULT v1817: '+pass+' pass, '+fail+' fail'); process.exit(fail?1:0); }
   await run({width:844,height:390,deviceScaleFactor:1,isMobile:true,hasTouch:true},'_phone');

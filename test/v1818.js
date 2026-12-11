@@ -20,7 +20,7 @@ const PIX=`window.__px=(wx,wy)=>{ const c=document.querySelector('canvas'); cons
   const src=fs.readFileSync(ROOT+'index.html','utf8'), sw=fs.readFileSync(ROOT+'sw.js','utf8');
   ok(/const NET_V=13,/.test(src)&&/TM_V=17,/.test(src),'NET_V 13 · TM_V 17 그대로');
   ok(BAN.every(b=>!src.includes(b)),'금지어 없음');
-  ok(/const CACHE='hng-v18-18'/.test(sw),'sw.js CACHE hng-v18-18');
+  ok(/const CACHE='hng-v18-19'/.test(sw),'sw.js CACHE hng-v18-19');
   const core=(src.match(/EP_CORE='(#[0-9a-f]{6})'/)||[])[1], hot=(src.match(/EP_HOT='(#[0-9a-f]{6})'/)||[])[1], edge=(src.match(/EP_EDGE='(#[0-9a-f]{6})'/)||[])[1];
   const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   const [cr,cg,cb]=rgb(core), [er,eg,eb]=rgb(edge);

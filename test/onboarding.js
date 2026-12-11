@@ -101,7 +101,7 @@ async function enter(pg){ await pg.evaluate(()=>{ __cg.showModes(); document.get
   ok(/const NET_V\s*=\s*13/.test(src)||/NET_V=13/.test(src),'NET_V 13 그대로');
   ok(/TM_V\s*=\s*17/.test(src)||/TM_V=17/.test(src),'TM_V 17 그대로');
   r=await pg.evaluate(()=>{ __w.wStash(); __cg.showModes(); return {vs:!!document.getElementById('mVs')}; });
-  const sw=fs.readFileSync('/workspace/healngun-western-demo/v17/sw.js','utf8'); ok(/CACHE='hng-v18-18'/.test(sw),'캐시 hng-v18-18');
+  const sw=fs.readFileSync('/workspace/healngun-western-demo/v17/sw.js','utf8'); ok(/CACHE='hng-v18-19'/.test(sw),'캐시 hng-v18-19');
   // 폰 · 데스크톱 스샷
   await fresh(pg); await enter(pg);
   await pg.evaluate(()=>{ document.getElementById('bClose').click(); __until(40,()=>__onb.stage()==='d'); __until(8,()=>__w.WD.ob.marks.length>0); });
