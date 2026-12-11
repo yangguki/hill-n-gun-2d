@@ -113,6 +113,6 @@ const shot=async(pg,n)=>{ await pg.evaluate(()=>{ window.__tmBot=false; }); awai
   const bad=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)];
   ok(!bad.some(b=>html.includes(b)),'금지 낱말 없음');
   ok(/NET_V=13\b/.test(html)&&/TM_V=17\b/.test(html),'NET_V 13 · TM_V 17 그대로');
-  ok(/const CACHE='hng-v18-19'/.test(sw),'sw.js CACHE hng-v18-19');
+  ok(/const CACHE='hng-v18-20'/.test(sw),'sw.js CACHE hng-v18-20');
   console.log('RESULT pass='+pass+' fail='+fail);
 })();

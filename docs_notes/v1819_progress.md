@@ -8,3 +8,5 @@
 - ps.js: 스냅샷 x19 넣기/적용. pc.js: 기술 버튼(E). sw.js CACHE hng-v18-19, 예전 테스트 15개 캐시 이름만.
 - 테스트 test/v1819.js 65/65 · versus 94/94 · versus_net 0 fail (최종 빌드로 다시 도는 중).
 - 남은 것: 전체 스위트 결과 확인 → zip (/tmp/mkzip1819.py, 덮어쓰기 거부).
+- 11:08 KST 끝: 전체 스위트 0 fail (v1813 은 4줄 병렬 실행에서 4 fail → 혼자 다시 73/73). v1819 65/65 · versus 94/94 · versus_net 138/138.
+- zip: /workspace/hill-n-gun-v18-19.zip (248,634,477) · -slim.zip (7,795,968) · 11:08 · 예전 zip 그대로.

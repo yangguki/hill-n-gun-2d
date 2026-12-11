@@ -251,7 +251,7 @@ function netReUi(){ const e=$('netReSt'); if(e) e.textContent=NET.want.op&&NET.w
 /* ---- 경기 시작 ---- */
 function netStartMatch(g){
   const host=NET.role==='host'; const mine=host?g.h:g.g, theirs=host?g.g:g.h;
-  netWrap(); hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; SC='vs'; $('mini').style.display='flex'; CAM.x=CAM.y=0;
+  netWrap(); hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; SC='vs'; $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); CAM.x=CAM.y=0;
   NET.st='match'; NET.cap=host; NET.ph=[]; NET.hold=false; NET.evq.length=0; NET.sq=0; NET.ack=0; NET.kt=0; NET.inp=null; NET.done={roll:0,reload:0,dyn:0,punch:0,shot:0}; NET.want={re:false,op:false};
   NET.stats=Object.assign(newStats(),{mt0:nowMs()}); NET.lastRx=nowMs();
   const rv={id:-1,name:'친구',short:'친구',ri:0,gun:theirs.gun,hpM:1,dmgM:1,spdM:1,loot:0.5,rollP:0,dynP:0,react:0.2,err:0.05,lead:0.5,tel:0.3,perfect:0,aggr:0.5,ambush:0,stealP:0,punchP:0,pal:NET_PAL};
@@ -328,7 +328,7 @@ function netGuestRound(m){
   const h=netGenMap(m.seed,m.w); VS.net.hashOk=h===m.hash; VS.net.hashes=(VS.net.hashes||0)+1;
   if(!VS.net.hashOk){ VS.net.hashBad=(VS.net.hashBad||0)+1; netLog('map hash mismatch → full map'); netSend({t:'mapreq'}); }
   VS.net.grn=m.rn; netGuestReset();
-  if(SC!=='vs'){ SC='vs'; hideOv(); $('mini').style.display='flex'; }
+  if(SC!=='vs'){ SC='vs'; hideOv(); $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); }
 }
 function netGuestMapFull(m){ const a=m.ar; const W0=W; W=a.ww; try{ vsGenMap(a.mid); } finally{ W=W0; }
   Object.assign(AR,{bx0:a.bx0,bx1:a.bx1,by0:a.by0,by1:a.by1,ww:a.ww,wh:a.wh,cx:a.cx,cy:a.cy,div:a.div,sp:a.sp});

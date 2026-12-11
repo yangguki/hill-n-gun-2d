@@ -620,7 +620,7 @@ function initBattle(){
     if(Math.random()<0.7) B.boss_o.carry=rollSp(true);
     B.enemies.push(B.boss_o); B.banner=reg.bossName; B.sub='두목 · '+bn.name; B.bannerT=2.6; sfx.warn(); setMusic('boss');
   } else { B.banner=reg.name+' '+S.n+'구역'; B.sub='언덕을 점령하라! · 위험: '+reg.hazName; B.bannerT=2.4; setMusic(reg.music); }
-  ufoPlan(); if(R.cave) caveSetup(); buildBgArena(); setPanelBattle(); $('mini').style.display='flex'; paused=false;
+  ufoPlan(); if(R.cave) caveSetup(); buildBgArena(); setPanelBattle(); $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); paused=false;
 }
 function pickEnemyType(){
   const reg=B.reg; const pool=reg.enemies.slice(); if(B.zone===2) pool.push(...reg.hard); return pick(pool);
@@ -5084,7 +5084,7 @@ function mkFighter(id,gunId,perk,pal,rv){
 }
 function vsStart(ri,fmt,gun,perk,mapId){
   const rv=RIVALS[ri]; hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; mapId=mapId||(save.vs.sel&&save.vs.sel.map)||'arena';
-  SC='vs'; $('mini').style.display='flex'; CAM.x=CAM.y=0;
+  SC='vs'; $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); CAM.x=CAM.y=0;
   B={vs:true,t:0,parts:[],texts:[],lights:[],muzzles:[],shake:0,flash:0,whiteT:0,hitStop:0,hsCool:0,reg:REGIONS[rv.ri],dyn:[],bullets:[],eb:[],enemies:[],coins:[],warns:[],haz:[],lobs:[],fires:[],pickups:[],chain:[],hero:null};
   VS={rv,ri,fmt,need:fmt===5?3:2,round:1,score:[0,0],phase:'intro',pt:0,t:0,limit:mapById(mapId).limit,bullets:B.bullets,dyn:B.dyn,fires:[],lost:0,res:null,gunId:gun,perk,msg:'',kos:0,mapId,chain:[],eLast:null,tmo:0};
   VS.p=chApply(mkFighter(0,gun,perk,undefined,null),myCh()); VS.p.look=gLook(); /* v17: 장비는 모습만 (능력 · 등급 · 강화 · 레벨 영향 없음) */ VS.a=mkFighter(1,rv.gun,['none','fast','hide','quick','bomb'][ri%5===0?0:(ri===2?1:ri===3?3:0)],rv.pal,rv);
@@ -5631,7 +5631,7 @@ function netReUi(){ const e=$('netReSt'); if(e) e.textContent=NET.want.op&&NET.w
 /* ---- 경기 시작 ---- */
 function netStartMatch(g){
   const host=NET.role==='host'; const mine=host?g.h:g.g, theirs=host?g.g:g.h;
-  netWrap(); hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; SC='vs'; $('mini').style.display='flex'; CAM.x=CAM.y=0;
+  netWrap(); hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; SC='vs'; $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); CAM.x=CAM.y=0;
   NET.st='match'; NET.cap=host; NET.ph=[]; NET.hold=false; NET.evq.length=0; NET.sq=0; NET.ack=0; NET.kt=0; NET.inp=null; NET.done={roll:0,reload:0,dyn:0,punch:0,shot:0}; NET.want={re:false,op:false};
   NET.stats=Object.assign(newStats(),{mt0:nowMs()}); NET.lastRx=nowMs();
   const rv={id:-1,name:'친구',short:'친구',ri:0,gun:theirs.gun,hpM:1,dmgM:1,spdM:1,loot:0.5,rollP:0,dynP:0,react:0.2,err:0.05,lead:0.5,tel:0.3,perfect:0,aggr:0.5,ambush:0,stealP:0,punchP:0,pal:NET_PAL};
@@ -5708,7 +5708,7 @@ function netGuestRound(m){
   const h=netGenMap(m.seed,m.w); VS.net.hashOk=h===m.hash; VS.net.hashes=(VS.net.hashes||0)+1;
   if(!VS.net.hashOk){ VS.net.hashBad=(VS.net.hashBad||0)+1; netLog('map hash mismatch → full map'); netSend({t:'mapreq'}); }
   VS.net.grn=m.rn; netGuestReset();
-  if(SC!=='vs'){ SC='vs'; hideOv(); $('mini').style.display='flex'; }
+  if(SC!=='vs'){ SC='vs'; hideOv(); $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); }
 }
 function netGuestMapFull(m){ const a=m.ar; const W0=W; W=a.ww; try{ vsGenMap(a.mid); } finally{ W=W0; }
   Object.assign(AR,{bx0:a.bx0,bx1:a.bx1,by0:a.by0,by1:a.by1,ww:a.ww,wh:a.wh,cx:a.cx,cy:a.cy,div:a.div,sp:a.sp});
@@ -6200,7 +6200,7 @@ function tmSendSel(o){ if(TNET.role==='guest') tmToHost(Object.assign({t:'sel'},
 
 /* ---------- 경기 시작 / 맵 ---------- */
 function tmStart(g,my){
-  hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; $('mini').style.display='flex'; CAM.x=CAM.y=0;
+  hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); CAM.x=CAM.y=0;
   SC='tm';
   B={vs:true,tm:true,t:0,parts:[],texts:[],lights:[],muzzles:[],shake:0,flash:0,whiteT:0,hitStop:0,hsCool:0,reg:REGIONS[0],dyn:[],bullets:[],eb:[],enemies:[],coins:[],warns:[],haz:[],lobs:[],fires:[],pickups:[],chain:[],hero:null};
   const host=TNET.role==='host';
@@ -6753,13 +6753,13 @@ function showTmMenu(msg){
   const pre=(netParam('room3')||'').toUpperCase().slice(0,6);
   showOv('<div class="board paper" style="max-width:600px"><div class="plank wood">대전</div>'+
     '<p class="mini" style="margin:2px 0 6px;text-align:center">1대1 · 1대2 · 1대3 · 2대2 · 2대3 · 3대3 — 빈 자리는 AI 봇이 채워요<br>친구와 함께라면 방 코드로 연결 (방장 폰이 판정을 맡고, 중계 서버는 없어요)</p>'+
-    '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big'+(jGate('room')?'':' dis')+'" id="tmNew" style="flex:1;margin:0;background:#ffe38a">'+(jGate('room')?'친구와 · 방 만들기':'친구방 만들기 · Lv'+J_GATE.room+'에 열려요')+'</button></div>'+
+    '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big'+((jGate('room')||TV_ALWAYS)?'':' dis')+'" id="tmNew" style="flex:1;margin:0;background:#ffe38a">'+((jGate('room')||TV_ALWAYS)?'친구와 · 방 만들기':'친구방 만들기 · Lv'+J_GATE.room+'에 열려요')+'</button></div>'+
     '<div class="row" style="align-items:center;margin-top:6px"><input id="tmCode" maxlength="6" placeholder="방 코드" value="'+pre+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;font-family:inherit;font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:8px;border-radius:12px;border:3px solid #3b2a2a;background:#fffaf0"><button class="big" id="tmGo" style="flex:0 0 120px;margin:0">참가</button></div>'+
     '<p id="tmSt" class="mini" style="min-height:16px;margin:6px 0 2px;text-align:center;color:'+(msg?'#b0402a':'inherit')+'">'+(msg||'')+'</p>'+
     '<p class="mini" style="margin:0 0 4px;text-align:center">연결 중개: '+netSigLabel()+'</p>'+
     '<button class="big sm" id="tmBack" style="max-width:220px">← 뒤로</button></div>','center');
   $('tmSolo').onclick=()=>{ audioInit(); sfx.click(); tmCreate(true); };
-  $('tmNew').onclick=()=>{ audioInit(); sfx.click(); if(!jGate('room')){ tmUi('친구방 만들기는 Lv'+J_GATE.room+'에 열려요 · 친구 방 코드로 참가는 지금도 돼요'); return; } tmCreate(); };
+  $('tmNew').onclick=()=>{ audioInit(); sfx.click(); if(!jGate('room')&&!TV_ALWAYS){ tmUi('친구방 만들기는 Lv'+J_GATE.room+'에 열려요 · 친구 방 코드로 참가는 지금도 돼요'); return; } tmCreate(); };
   const go=()=>{ audioInit(); sfx.click(); tmJoin($('tmCode').value); };
   $('tmGo').onclick=go; $('tmCode').onkeydown=e=>{ if(e.key==='Enter') go(); e.stopPropagation(); }; $('tmCode').onkeyup=e=>e.stopPropagation();
   $('tmBack').onclick=()=>{ sfx.click(); tmQuit(); showModes(); };
@@ -6852,6 +6852,8 @@ function tmPauseMenu(){
   $('tmRes').onclick=()=>{ sfx.click(); hideOv(); };
   $('tmExit').onclick=()=>{ sfx.click(); hideOv(); tmQuit(); showTmMenu(); };
 }
+/* v18-20: 대전은 레벨과 상관없이 처음부터 열려요 */
+const TV_ALWAYS=true;
 /* =================== v18-19: 대전 큰 업그레이드 ===================
    모드 4가지(섬멸 · 등불 수레 밀기 · 금고 털이 · 현상금 사냥) · 동료 고유 기술 5가지(+주총 보너스) ·
    장소 장치(황야 모래바람 · 붉은 협곡 굴러오는 바위 · 달빛 솔숲 어둠) + 부서지는 엄폐물 ·
@@ -7914,7 +7916,7 @@ function wNew(map,x,y){ const w=save.w, mh=wMaxHp();
   return D; }
 function toWild(o){
   o=o||{}; jInit(); a1Init(); onbInit(); const w=wInitSave(); SC='wild'; B=null; R=null; VS=null; paused=false; ctReset(); hideOv(); setTip('');
-  $('mini').style.display='flex'; if($('pauseB')) $('pauseB').textContent='II';
+  $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); if($('pauseB')) $('pauseB').textContent='II';
   if(o.heal) w.hp=wMaxHp();
   const neu=wNoteLocks(false);
   if(w.reloc){ jToast('보안관이 아직 열리지 않은 길을 막아 두었어요'); w.reloc=0; persist(); }
@@ -9036,7 +9038,7 @@ function tbStart(o){ o=o||{};
   if(o.wide&&!o._in){ const aw=Math.round(Math.max(W*2.1,1500)), ah=660, s={W,H}; TB=null; W=aw; H=ah; try{ tbStart(Object.assign({},o,{_in:1})); } finally{ W=s.W; H=s.H; } TB.o=o; TB.wide={aw,ah}; TB.h.x=aw*0.3; TB.h.y=ah*0.66; TB.b.x=aw*0.52; TB.b.y=ah*0.56; TB.cam=null; TB_BG=null; tbCam(1); if(window.__tbLog) window.__tbLog.push(['wide',aw,ah]); return; }
   const kind=o.kind||'tb', hp0=o.hp||TB_HP, mx0=o.max||TB_HP;
   jInit(); if(typeof gInit==='function') gInit(); SC='boss'; B=null; R=null; VS=null; paused=false; ctReset(); hideOv(); setTip(''); CAM.x=CAM.y=0;
-  $('mini').style.display='flex'; if($('pauseB')) $('pauseB').textContent='II'; setMusic('boss');
+  $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); if($('pauseB')) $('pauseB').textContent='II'; setMusic('boss');
   const L=tbLay();
   TB={kind,o,say:null,hs:0,hsCd:0,t:0,h:tbHeroNew(),b:{x:W*0.6,y:274,hp:hp0,max:mx0,ph:1,st:'intro',stT:2.2,pat:null,last:null,key:0,keyV:2.2,wp:0,mv:0,recL:0,recR:0,hit:0,lift:0,crouch:0,dt:0,boomT:0,aimL:Math.PI*0.92,aimR:0.15,seq:0},
     props:L.props,vents:L.vents.map(v=>({x:v.x,y:v.y,st:'hide',t:0})),ventCd:1.5,sh:[],dyn:[],marks:[],shells:[],bombs:[],waves:[],plane:null,fx:[],decal:[],smokeT:0,shake:0,banner:o.banner?Object.assign({},o.banner):kind==='bob'?{s:'보스전 · 빈털터리 밥의 바퀴 통메카',sub:'노란 원이 뜨면 굴러서 피해요',t:0}:{s:'보스전 시험 · 태엽 장군',sub:'시험 모드 · 이야기 진행과 상관없어요',t:0},over:null,overT:0,log:[],hits:0,force:null,time:0};
@@ -9553,7 +9555,8 @@ function hudBL(fn){ return hudA(0,H,fn); }
 function hudBR(fn){ return hudA(W,H,fn); }
 function hudAuto(x,y,fn){ return hudA(x<W*0.38?0:(x>W*0.62?W:W/2), y<H*0.5?0:H, fn); }
 // 조작 입력: 화면 좌표 → 그 조작을 그린 모서리 기준의 좌표 (그린 곳 = 눌리는 곳)
-const HUD_ON=()=>HUD_SCALE!==1&&(SC==='wild'||SC==='boss');
+// v18-20: 대전(tm)·예전 대결(vs)·전투(battle)도 버튼이 HUD_SCALE 로 작게 그려지는데 누른 자리는 되돌리지 않아서 주먹·동료 기술처럼 구석에서 먼 버튼이 안 눌렸어요 → 조작 화면 모두에서 되돌려요
+const HUD_ON=()=>HUD_SCALE!==1&&(SC==='wild'||SC==='boss'||SC==='tm'||SC==='vs'||SC==='battle');
 function hudFrom(ax,ay,x,y){ if(!HUD_ON()) return {x,y}; const k=HUD_SCALE; return {x:ax+(x-ax)/k, y:ay+(y-ay)/k}; }
 const hudTLP=(x,y)=>hudFrom(0,0,x,y), hudTRP=(x,y)=>hudFrom(W,0,x,y), hudBLP=(x,y)=>hudFrom(0,H,x,y), hudBRP=(x,y)=>hudFrom(W,H,x,y);
 function hudMvP(x,y){ return story3()||x<W*0.4?hudBLP(x,y):hudBRP(x,y); } // 이동 스틱(스토리: 아무 데나 · 항상 좌하 기준) / 조준 스틱(우하 기준)
@@ -9561,7 +9564,9 @@ function hudMvP(x,y){ return story3()||x<W*0.4?hudBLP(x,y):hudBRP(x,y); } // 이
 function hudDom(){ const m=document.getElementById('mini'); if(!m) return; if(HUD_SCALE===1){ m.style.transform=''; return; } m.style.transformOrigin='100% 0'; m.style.transform='scale('+HUD_SCALE+')'; m.style.top='5px'; m.style.right='6px'; miniHitPads(); }
 // v18-16: 오른쪽 위 버튼은 보이는 크기는 0.85배 그대로, 누르는 영역만 화면에서 44px 이상으로 (안 보이는 ::after 판)
 function miniHitPads(){ const m=document.getElementById('mini'); if(!m) return; const bs=[...m.querySelectorAll('button')].filter(b=>getComputedStyle(b).display!=='none');
-  if(HUD_SCALE===1||!bs.length){ for(const b of m.querySelectorAll('button')){ b.style.setProperty('--hitX','0px'); b.style.setProperty('--hitY','0px'); } return; }
+  // v18-20: #mini 가 숨어 있을 때(display:none) 재면 크기가 0 → 배율 0.01 로 나눠 누르는 판이 2200px 로 커져 화면 오른쪽 전체를 덮었어요
+  //   (대전 구르기·장전·폭탄·주먹·동료 기술 버튼이 캔버스 대신 음악/효과 버튼에 눌림). 숨어 있으면 판을 0 으로 두고, 보일 때 다시 재요.
+  if(HUD_SCALE===1||!bs.length||getComputedStyle(m).display==='none'||m.getBoundingClientRect().width<1){ for(const b of m.querySelectorAll('button')){ b.style.setProperty('--hitX','0px'); b.style.setProperty('--hitY','0px'); } return; }
   const mr=m.getBoundingClientRect(), k=mr.width/Math.max(1,m.offsetWidth); // 화면 px / #app 논리 px (CSS 변환 포함)
   const rs=bs.map(b=>b.getBoundingClientRect());
   const hs=[]; for(let i=1;i<rs.length;i++) hs.push((rs[i].left-rs[i-1].right)/2);
@@ -12862,7 +12867,7 @@ function showModes(){
   SC='title'; setTip(''); JO_FORCE=false;
   showOv('<div class="hdr" style="font-size:22px">게임 모드를 골라요</div><div class="modes">'+
     '<button class="mode" id="mCamp" style="background:linear-gradient(180deg,#fff4d8,#ffd9a0)"><img src="'+iconFor('hat')+'"><b>수배의 길</b><span>'+(save.j&&save.j.started?'수배범을 하나씩 생포하며 길을 따라가요<br>샛길 보물 · 동굴 · 마을 키우기':'수배 전단을 보고 길을 떠나요!<br>조작은 3개뿐 · 총은 알아서 쏴요')+'</span><span style="font-weight:900;color:#2f7a3f">Lv'+jLv()+' · 생포 '+Object.keys(save.j.caught).length+'/'+J_N+' · 금고 $'+Math.floor(save.bank)+'</span></button>'+
-    '<button class="mode'+(jGate('vs')?'':' lockd')+'" id="mVs" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)'+(jGate('vs')?'':';filter:grayscale(.7);opacity:.75')+'"><img src="'+iconFor('duel')+'"><b>대전</b><span>1대1부터 3대3까지 · 빈 자리는 AI 봇<br>친구와 온라인 · 방 코드로 연결(P2P)</span><span style="font-weight:900;color:#2f5f9a">'+(!jGate('vs')?'🔒 Lv'+J_GATE.vs+'에 열려요':((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!'))+'</span></button></div>'+
+    '<button class="mode'+((jGate('vs')||TV_ALWAYS)?'':' lockd')+'" id="mVs" style="background:linear-gradient(180deg,#fff4d8,#bfe0ff)'+((jGate('vs')||TV_ALWAYS)?'':';filter:grayscale(.7);opacity:.75')+'"><img src="'+iconFor('duel')+'"><b>대전</b><span>1대1부터 3대3까지 · 빈 자리는 AI 봇<br>친구와 온라인 · 방 코드로 연결(P2P)</span><span style="font-weight:900;color:#2f5f9a">'+((!jGate('vs')&&!TV_ALWAYS)?'🔒 Lv'+J_GATE.vs+'에 열려요':((save.tmW||save.tmL)?(save.tmW||0)+'승 '+(save.tmL||0)+'패':'새 모드!'))+'</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px;margin-bottom:6px"><button class="big sm" id="mBoss" style="flex:1;margin:0;background:linear-gradient(180deg,#fff4d8,#e8d6a6);border-style:dashed">보스전 시험 · 태엽 장군 <span style="font-size:11px;opacity:.75">(시험용 · 이야기와 무관)</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px;margin-bottom:6px"><button class="big sm" id="mJo" style="flex:1;margin:0;background:linear-gradient(180deg,#fff4d8,#d6e6c0);border-style:dashed">조선 차원문 시험 · 붉은 협곡 문틀 앞 <span style="font-size:11px;opacity:.75">(시험용 · 조건 무시)</span></button><button class="big sm" id="mYn" style="flex:0.8;margin:0;background:linear-gradient(180deg,#fff4d8,#c8dcf0);border-style:dashed">연이 시험 <span style="font-size:11px;opacity:.75">(해금 · 주인공)</span></button></div>'+
     '<div class="row" style="max-width:520px;width:100%;gap:8px"><button class="big sm" id="mChar" style="flex:1.3;margin:0;display:flex;align-items:center;justify-content:center;gap:6px"><img src="'+chImg(myCh())+'" style="width:30px;height:36px;border-radius:8px;border:2px solid #3b2a2a">캐릭터: '+chById(myCh()).short+'</button><button class="big sm" id="mBack" style="flex:1;margin:0">← 처음으로</button></div>','center');
@@ -12871,7 +12876,7 @@ function showModes(){
   $('mJo').onclick=()=>{ sfx.click(); audioInit(); joDevStart(); };
   $('mYn').onclick=()=>{ sfx.click(); audioInit(); yeoniDevStart(); };
   $('mCamp').onclick=()=>{ sfx.click(); if(jOn()) jEnter(); else toVillage(); };
-  $('mVs').onclick=()=>{ sfx.click(); if(!jGate('vs')){ jLockOv('대전은 Lv'+J_GATE.vs+'에 열려요'); return; } showTmMenu(); };
+  $('mVs').onclick=()=>{ sfx.click(); if(!jGate('vs')&&!TV_ALWAYS){ jLockOv('대전은 Lv'+J_GATE.vs+'에 열려요'); return; } showTmMenu(); };
   $('mBack').onclick=()=>{ sfx.click(); showTitle(); };
 }
 function assistChips(){ const L=['끔','약 (자석)','강 (자석)']; return '<div class="chips">'+L.map((n,i)=>'<button class="chip'+((save.assist||0)===i?' on':'')+'" data-assist="'+i+'">'+n+'</button>').join('')+'</div>'; }

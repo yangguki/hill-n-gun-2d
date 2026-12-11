@@ -5,7 +5,7 @@
  *   (예전엔 HTTP 캐시에 남은 옛 index.html 이 새 캐시 이름으로 저장돼 '갑자기 예전 판'이 나올 수 있었어요).
  * 같은 출처 GET만 처리합니다. PeerJS 브로커·WebRTC·그 밖의 교차 출처 요청은 가로채지 않습니다.
  */
-const CACHE='hng-v18-19';
+const CACHE='hng-v18-20';
 const SHELL=[
   './',
   './index.html',

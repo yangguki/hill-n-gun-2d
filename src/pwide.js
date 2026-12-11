@@ -14,7 +14,8 @@ function hudBL(fn){ return hudA(0,H,fn); }
 function hudBR(fn){ return hudA(W,H,fn); }
 function hudAuto(x,y,fn){ return hudA(x<W*0.38?0:(x>W*0.62?W:W/2), y<H*0.5?0:H, fn); }
 // 조작 입력: 화면 좌표 → 그 조작을 그린 모서리 기준의 좌표 (그린 곳 = 눌리는 곳)
-const HUD_ON=()=>HUD_SCALE!==1&&(SC==='wild'||SC==='boss');
+// v18-20: 대전(tm)·예전 대결(vs)·전투(battle)도 버튼이 HUD_SCALE 로 작게 그려지는데 누른 자리는 되돌리지 않아서 주먹·동료 기술처럼 구석에서 먼 버튼이 안 눌렸어요 → 조작 화면 모두에서 되돌려요
+const HUD_ON=()=>HUD_SCALE!==1&&(SC==='wild'||SC==='boss'||SC==='tm'||SC==='vs'||SC==='battle');
 function hudFrom(ax,ay,x,y){ if(!HUD_ON()) return {x,y}; const k=HUD_SCALE; return {x:ax+(x-ax)/k, y:ay+(y-ay)/k}; }
 const hudTLP=(x,y)=>hudFrom(0,0,x,y), hudTRP=(x,y)=>hudFrom(W,0,x,y), hudBLP=(x,y)=>hudFrom(0,H,x,y), hudBRP=(x,y)=>hudFrom(W,H,x,y);
 function hudMvP(x,y){ return story3()||x<W*0.4?hudBLP(x,y):hudBRP(x,y); } // 이동 스틱(스토리: 아무 데나 · 항상 좌하 기준) / 조준 스틱(우하 기준)
@@ -22,7 +23,9 @@ function hudMvP(x,y){ return story3()||x<W*0.4?hudBLP(x,y):hudBRP(x,y); } // 이
 function hudDom(){ const m=document.getElementById('mini'); if(!m) return; if(HUD_SCALE===1){ m.style.transform=''; return; } m.style.transformOrigin='100% 0'; m.style.transform='scale('+HUD_SCALE+')'; m.style.top='5px'; m.style.right='6px'; miniHitPads(); }
 // v18-16: 오른쪽 위 버튼은 보이는 크기는 0.85배 그대로, 누르는 영역만 화면에서 44px 이상으로 (안 보이는 ::after 판)
 function miniHitPads(){ const m=document.getElementById('mini'); if(!m) return; const bs=[...m.querySelectorAll('button')].filter(b=>getComputedStyle(b).display!=='none');
-  if(HUD_SCALE===1||!bs.length){ for(const b of m.querySelectorAll('button')){ b.style.setProperty('--hitX','0px'); b.style.setProperty('--hitY','0px'); } return; }
+  // v18-20: #mini 가 숨어 있을 때(display:none) 재면 크기가 0 → 배율 0.01 로 나눠 누르는 판이 2200px 로 커져 화면 오른쪽 전체를 덮었어요
+  //   (대전 구르기·장전·폭탄·주먹·동료 기술 버튼이 캔버스 대신 음악/효과 버튼에 눌림). 숨어 있으면 판을 0 으로 두고, 보일 때 다시 재요.
+  if(HUD_SCALE===1||!bs.length||getComputedStyle(m).display==='none'||m.getBoundingClientRect().width<1){ for(const b of m.querySelectorAll('button')){ b.style.setProperty('--hitX','0px'); b.style.setProperty('--hitY','0px'); } return; }
   const mr=m.getBoundingClientRect(), k=mr.width/Math.max(1,m.offsetWidth); // 화면 px / #app 논리 px (CSS 변환 포함)
   const rs=bs.map(b=>b.getBoundingClientRect());
   const hs=[]; for(let i=1;i<rs.length;i++) hs.push((rs[i].left-rs[i-1].right)/2);

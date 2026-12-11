@@ -142,7 +142,7 @@ function wNew(map,x,y){ const w=save.w, mh=wMaxHp();
   return D; }
 function toWild(o){
   o=o||{}; jInit(); a1Init(); onbInit(); const w=wInitSave(); SC='wild'; B=null; R=null; VS=null; paused=false; ctReset(); hideOv(); setTip('');
-  $('mini').style.display='flex'; if($('pauseB')) $('pauseB').textContent='II';
+  $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); if($('pauseB')) $('pauseB').textContent='II';
   if(o.heal) w.hp=wMaxHp();
   const neu=wNoteLocks(false);
   if(w.reloc){ jToast('보안관이 아직 열리지 않은 길을 막아 두었어요'); w.reloc=0; persist(); }

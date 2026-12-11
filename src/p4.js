@@ -23,7 +23,7 @@ function initBattle(){
     if(Math.random()<0.7) B.boss_o.carry=rollSp(true);
     B.enemies.push(B.boss_o); B.banner=reg.bossName; B.sub='두목 · '+bn.name; B.bannerT=2.6; sfx.warn(); setMusic('boss');
   } else { B.banner=reg.name+' '+S.n+'구역'; B.sub='언덕을 점령하라! · 위험: '+reg.hazName; B.bannerT=2.4; setMusic(reg.music); }
-  ufoPlan(); if(R.cave) caveSetup(); buildBgArena(); setPanelBattle(); $('mini').style.display='flex'; paused=false;
+  ufoPlan(); if(R.cave) caveSetup(); buildBgArena(); setPanelBattle(); $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); paused=false;
 }
 function pickEnemyType(){
   const reg=B.reg; const pool=reg.enemies.slice(); if(B.zone===2) pool.push(...reg.hard); return pick(pool);

@@ -22,7 +22,7 @@ async function run(vp,suf){
     ok(!BAN.some(w=>src.includes(w)||a2.includes(w)||aw.includes(w)),'금지어 없음 (index.html · pa2.js · paw.js)');
     ok(!/#e8573f|#ff3b30|#d22\b|#c00\b|crimson|blood|kenney|red cross|2차 대전/i.test(a2),'붉은 협곡 그림에 빨간 경고색 · 피 · 외부 에셋 · 실제 전쟁 이름 없음');
     ok(/pact1\.js pa2\.js pa3\.js p7\.js/.test(fs.readFileSync(ROOT+'build.sh','utf8')),'build.sh 에 pa2.js');
-    ok(/CACHE='hng-v18-19'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-19');
+    ok(/CACHE='hng-v18-20'/.test(fs.readFileSync(ROOT+'sw.js','utf8')),'캐시 이름 hng-v18-20');
     ok(/AW_CFG\.a2w=/.test(a2)&&!/function awStep|function awHordeStep|function awChunk/.test(a2),'2막은 같은 엔진(paw.js)을 설정으로 써요 · 복사 없음');
   }
   await pg.evaluate(()=>localStorage.clear()); await boot();

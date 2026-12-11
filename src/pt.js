@@ -248,7 +248,7 @@ function tmSendSel(o){ if(TNET.role==='guest') tmToHost(Object.assign({t:'sel'},
 
 /* ---------- 경기 시작 / 맵 ---------- */
 function tmStart(g,my){
-  hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; $('mini').style.display='flex'; CAM.x=CAM.y=0;
+  hideOv(); paused=false; ctReset(); $('pauseB').textContent='II'; $('mini').style.display='flex'; if(typeof hudDom==='function') hudDom(); CAM.x=CAM.y=0;
   SC='tm';
   B={vs:true,tm:true,t:0,parts:[],texts:[],lights:[],muzzles:[],shake:0,flash:0,whiteT:0,hitStop:0,hsCool:0,reg:REGIONS[0],dyn:[],bullets:[],eb:[],enemies:[],coins:[],warns:[],haz:[],lobs:[],fires:[],pickups:[],chain:[],hero:null};
   const host=TNET.role==='host';
@@ -801,13 +801,13 @@ function showTmMenu(msg){
   const pre=(netParam('room3')||'').toUpperCase().slice(0,6);
   showOv('<div class="board paper" style="max-width:600px"><div class="plank wood">대전</div>'+
     '<p class="mini" style="margin:2px 0 6px;text-align:center">1대1 · 1대2 · 1대3 · 2대2 · 2대3 · 3대3 — 빈 자리는 AI 봇이 채워요<br>친구와 함께라면 방 코드로 연결 (방장 폰이 판정을 맡고, 중계 서버는 없어요)</p>'+
-    '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big'+(jGate('room')?'':' dis')+'" id="tmNew" style="flex:1;margin:0;background:#ffe38a">'+(jGate('room')?'친구와 · 방 만들기':'친구방 만들기 · Lv'+J_GATE.room+'에 열려요')+'</button></div>'+
+    '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big'+((jGate('room')||TV_ALWAYS)?'':' dis')+'" id="tmNew" style="flex:1;margin:0;background:#ffe38a">'+((jGate('room')||TV_ALWAYS)?'친구와 · 방 만들기':'친구방 만들기 · Lv'+J_GATE.room+'에 열려요')+'</button></div>'+
     '<div class="row" style="align-items:center;margin-top:6px"><input id="tmCode" maxlength="6" placeholder="방 코드" value="'+pre+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;font-family:inherit;font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:8px;border-radius:12px;border:3px solid #3b2a2a;background:#fffaf0"><button class="big" id="tmGo" style="flex:0 0 120px;margin:0">참가</button></div>'+
     '<p id="tmSt" class="mini" style="min-height:16px;margin:6px 0 2px;text-align:center;color:'+(msg?'#b0402a':'inherit')+'">'+(msg||'')+'</p>'+
     '<p class="mini" style="margin:0 0 4px;text-align:center">연결 중개: '+netSigLabel()+'</p>'+
     '<button class="big sm" id="tmBack" style="max-width:220px">← 뒤로</button></div>','center');
   $('tmSolo').onclick=()=>{ audioInit(); sfx.click(); tmCreate(true); };
-  $('tmNew').onclick=()=>{ audioInit(); sfx.click(); if(!jGate('room')){ tmUi('친구방 만들기는 Lv'+J_GATE.room+'에 열려요 · 친구 방 코드로 참가는 지금도 돼요'); return; } tmCreate(); };
+  $('tmNew').onclick=()=>{ audioInit(); sfx.click(); if(!jGate('room')&&!TV_ALWAYS){ tmUi('친구방 만들기는 Lv'+J_GATE.room+'에 열려요 · 친구 방 코드로 참가는 지금도 돼요'); return; } tmCreate(); };
   const go=()=>{ audioInit(); sfx.click(); tmJoin($('tmCode').value); };
   $('tmGo').onclick=go; $('tmCode').onkeydown=e=>{ if(e.key==='Enter') go(); e.stopPropagation(); }; $('tmCode').onkeyup=e=>e.stopPropagation();
   $('tmBack').onclick=()=>{ sfx.click(); tmQuit(); showModes(); };

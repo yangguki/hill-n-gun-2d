@@ -16,12 +16,12 @@ async function fresh(pg){ await pg.evaluate(()=>localStorage.clear()); await pg.
   await fresh(pg);
   // 1) 첫 화면: 수배의 길 · 대전 잠김
   r=await pg.evaluate(()=>{ __cg.showModes(); const c=document.getElementById('mCamp'), v=document.getElementById('mVs'); return {camp:c.innerText, vs:v.innerText, lv:__j.jLv()}; });
-  ok(/수배의 길/.test(r.camp)&&/Lv5에 열려요/.test(r.vs)&&r.lv===1,'모드 화면: 수배의 길 + 대전(Lv5 잠김)',r);
+  ok(/수배의 길/.test(r.camp)&&!/Lv5에 열려요/.test(r.vs)&&r.lv===1,'모드 화면: 수배의 길 + 대전(v18-20: 처음부터 열림)',r);
   await pg.screenshot({path:SH+'00_modes_lv1.png'});
   r=await pg.evaluate(()=>{ document.getElementById('mVs').click(); const t=document.getElementById('ov').innerText; const tm=!!document.getElementById('tmSolo'); return {t:t.slice(0,40),tm}; });
-  ok(!r.tm&&/Lv5/.test(r.t),'Lv1 에서 대전 누르면 잠김 안내만',r);
-  r=await pg.evaluate(closeInfo); ok(r.btn==='bClose'&&r.full&&r.hit,'잠김 안내 닫기 보임',r);
-  await pg.evaluate(()=>document.getElementById('bClose').click()); await W(100);
+  ok(r.tm&&!/Lv5/.test(r.t),'Lv1 에서 대전 누르면 대전 메뉴 (v18-20: 처음부터 열림)',r);
+  r=await pg.evaluate(()=>{ const ov=document.getElementById('ov'), R=ov.getBoundingClientRect(), b=document.getElementById('tmBack'); if(!b) return {btn:null}; const r=b.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {btn:b.id,full:r.top>=R.top-1&&r.bottom<=R.bottom+1&&r.left>=R.left-1&&r.right<=R.right+1,hit:!!(hit&&(hit===b||b.contains(hit)))}; }); ok(r.btn==='tmBack'&&r.full&&r.hit,'대전 메뉴 뒤로 버튼 보임 (v18-20)',r);
+  await pg.evaluate(()=>{ const b=document.getElementById('bClose')||document.getElementById('tmBack'); if(b) b.click(); }); await W(100);
   // 새 저장으로 마을 먼저 가도 괜찮아요 (수배판 비어 있음)
   r=await pg.evaluate(()=>{ __cg.toVillage(); return {sc:__st.SC,n:__st.V.bounties.length,go:[...document.querySelectorAll('#panel .pb')].map(b=>b.innerText.replace(/\s+/g,' ')).join('|')}; }); await W(300);
   ok(r.sc==='village'&&r.n===0&&/길 지도/.test(r.go),'새 저장 마을: 재수배 없음 · [길 지도] 버튼',r);
@@ -147,7 +147,7 @@ async function fresh(pg){ await pg.evaluate(()=>localStorage.clear()); await pg.
   await pg.evaluate(()=>{ __autoRun(); document.getElementById('toJ').click(); while(document.getElementById('lvOk')) document.getElementById('lvOk').click(); });
   // 8) 대전: Lv5 열림 · 친구방 Lv8 · 레벨 효과 없음
   r=await pg.evaluate(()=>{ const lv=__j.jLv(); __cg.showModes(); document.getElementById('mVs').click(); const solo=!!document.getElementById('tmSolo'); const nw=document.getElementById('tmNew'); return {lv,solo,room:nw&&nw.className,txt:nw&&nw.innerText}; });
-  ok(r.lv>=5&&r.solo&&/dis/.test(r.room)&&/Lv8/.test(r.txt),'Lv5: 대전(AI) 열림 · 친구방 만들기는 Lv8 (참가는 가능)',r);
+  ok(r.lv>=5&&r.solo&&!/dis/.test(r.room)&&!/Lv8/.test(r.txt),'Lv5: 대전(AI) 열림 · 친구방 만들기도 열림 (v18-20: 대전은 처음부터)',r);
   await pg.screenshot({path:SH+'14_vs_open_lv5.png'});
   r=await pg.evaluate(()=>{ const S=__st; const sc=S.SC; const inB=__j.jDmgMul(); return {sc,mul:inB,code:!!document.getElementById('tmCode')}; });
   ok(r.mul===1&&r.code,'대전 화면에서 레벨 피해 보너스 없음 · 방 코드 참가 칸 있음',r);
