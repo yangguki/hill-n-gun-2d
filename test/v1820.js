@@ -140,7 +140,7 @@ async function freshLobby(pg,tag,touch){
     clearInterval(iv); await P.H.br.close(); await P.G.br.close();
   }
   // 정적 확인
-  const sw=fs.readFileSync('/workspace/healngun-western-demo/v17/sw.js','utf8'); ok(/CACHE='hng-v18-20'/.test(sw),'캐시 이름 hng-v18-20');
+  const sw=fs.readFileSync('/workspace/healngun-western-demo/v17/sw.js','utf8'); ok(/CACHE='hng-v18-21'/.test(sw),'캐시 이름 hng-v18-21');
   const src=['pt.js','pn.js'].map(f=>fs.readFileSync('/workspace/healngun-western-demo/v17/src/'+f,'utf8')).join('');
   ok(/NET_V\s*=\s*13/.test(src)&&/TM_V\s*=\s*17/.test(src),'NET_V 13 · TM_V 17 그대로');
   console.log('RESULT pass',pass,'fail',fail); process.exit(fail?1:0);

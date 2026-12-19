@@ -13,7 +13,7 @@ function softShadow(ctx,x,y,rx,ry,a){ const aa=a||0.38; ctx.save(); ctx.translat
 function starPath(ctx,x,y,r,rot){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=(rot||0)+i*Math.PI/5-Math.PI/2, q=i%2?r*0.45:r; ctx[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);} ctx.closePath(); }
 const ERA={
   west:{n:'서부',sub:'마차 보급',c:'#e8c36a'},
-  ww2:{n:'2차 대전',sub:'비행기 보급',c:'#c4a06a'},
+  ww2:{n:'옛 비행장',sub:'비행기 보급',c:'#c4a06a'},
   modern:{n:'현대',sub:'스텔스 보급',c:'#7ad0ff'},
   joseon:{n:'조선',sub:'가마 보급',c:'#e08a72'}
 };
@@ -50,7 +50,7 @@ const CHARS=[
     line:'편지는 반드시 도착해!',
     skill:'급강하',skillD:'구르기가 조금 더 길고 멀리 가요(급강하). 구르는 동안 먼지 구름으로 짧게 숨어요.',
     look:'둥근 비둘기 몸, 주황 부리, 가죽 비행모와 동그란 고글(실재 군 표시 없음), 편지 가방, 날리는 스카프.',
-    concept:'2차 대전 비행기 보급과 맞춘 전서구. 군복·국적 표식 없이 민간 급행 전령으로 그립니다.',
+    concept:'옛 비행장 보급과 맞춘 전서구. 군복·국적 표식 없이 민간 급행 전령으로 그립니다.',
     stats:{spd:5,hp:2,aim:3,melee:2,hide:4,boom:2},
     pal:['#c8c0b8','#6a4a32','#8aa0b8','#ff9a5c']},
   {id:'dutum',name:'정비곰 두툼',short:'두툼',era:'ww2',role:'근접 탱커',gun:'shotgun',gunN:'샷건',

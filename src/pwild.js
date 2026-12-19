@@ -433,19 +433,10 @@ function drawWild(t){
   ctx.fillStyle=D.cv?'#2a2026':(star?'#2a2048':(jo?'#b9b585':(D.map==='town'?'#dfc78a':(awMap(D.map)?awBg():'#dfc78a')))); ctx.fillRect(0,0,W,H);
   const WZ=VIEW_SCALE; ctx.save(); if(WZ!==1) ctx.scale(WZ,WZ); ctx.translate(-cx,-cy); if(D.shake>0&&!lowfx()) ctx.translate((Math.random()-0.5)*D.shake*2,(Math.random()-0.5)*D.shake*2);
   const x0=cx-40/WZ, x1=cx+W/WZ+40/WZ, y0=cy-60/WZ, y1=cy+H/WZ+60/WZ, vis=(x,y,m)=>x>x0-(m||0)&&x<x1+(m||0)&&y>y0-(m||0)&&y<y1+(m||0);
-  if(D.cv) cvDrawFloor(D.cv,t,x0,x1,y0,y1); else if(jo) joDrawFloor(t,x0,x1,y0,y1); else if(D.map==='town') townDrawFloor(t,x0,x1,y0,y1); else if(awMap(D.map)) awDrawFloor(t,x0,x1,y0,y1); else if(D.map==='rdd'||D.map==='rdf') rdDrawFloor(t,x0,x1,y0,y1); else {
-  // 바닥 타일 (200px)
+  if(D.cv) cvDrawFloor(D.cv,t,x0,x1,y0,y1); else if(jo) joDrawFloor(t,x0,x1,y0,y1); else if(D.map==='town') townDrawFloor(t,x0,x1,y0,y1); else if(awMap(D.map)) awDrawFloor(t,x0,x1,y0,y1); else if(D.map==='rdd'||D.map==='rdf') rdDrawFloor(t,x0,x1,y0,y1); else if(typeof caDrawWildFloor==='function') caDrawWildFloor(D,M,t,x0,x1,y0,y1); else {
   const TS=200; for(let gy=Math.floor(y0/TS);gy<=Math.floor(y1/TS);gy++) for(let gx=Math.floor(x0/TS);gx<=Math.floor(x1/TS);gx++){ const tx=gx*TS, ty=gy*TS; if(tx>=M.w||ty>=M.h||tx<0||ty<0) continue;
-    const r=wRegAt(D.map,tx+TS/2,ty+TS/2), hs=wHash(gx,gy); ctx.fillStyle=W_GC[r][hs<0.5?0:1]; ctx.fillRect(tx,ty,TS+1,TS+1);
-    if(lowfx()) continue; const h2=wHash(gx+7,gy+3);
-    if(star){ ctx.fillStyle='rgba(255,255,255,'+(0.35+0.3*Math.sin(t*2+hs*9))+')'; ctx.fillRect(tx+hs*180,ty+h2*180,2.5,2.5); ctx.fillRect(tx+h2*170+10,ty+hs*160+20,2,2);
-      if(hs>0.7){ ctx.beginPath(); ctx.ellipse(tx+100,ty+110,34,14,0,0,6.28); ctx.fillStyle='rgba(30,20,60,.35)'; ctx.fill(); ctx.strokeStyle='rgba(200,170,255,.35)'; ctx.lineWidth=2; ctx.stroke(); } }
-    else { ctx.fillStyle=r===2?'rgba(90,70,60,.18)':(r===1?'rgba(170,80,50,.16)':'rgba(140,120,60,.18)'); ctx.beginPath(); ctx.ellipse(tx+hs*160+20,ty+h2*160+20,10,4,0,0,6.28); ctx.fill();
-      { const h3=wHash(gx+13,gy+29); if(r!==2) tuft(tx+h3*170+15,ty+h2*60+120,0.8+h3*0.4,r===3?'#c9a640':'#a9aa5a',r===3?'#dcb850':'#bdbc68'); if(h3>0.4) tuft(tx+h2*120+50,ty+h3*150+20,0.7,r===3?'#c9a640':'#a9aa5a','#bdbc68'); if(h3<0.5) pebble(tx+h3*150+30,ty+h2*170+10,3+h3*3,r===2?'#9a8a7c':(r===1?'#d29a74':'#cbb58a')); }
-      if(h2>0.55){ ctx.strokeStyle=r===3?'#d8b040':'#9fb85a'; ctx.lineWidth=2; const gx2=tx+h2*150+25, gy2=ty+hs*140+40; ctx.beginPath(); ctx.moveTo(gx2-5,gy2); ctx.lineTo(gx2-2,gy2-8); ctx.moveTo(gx2,gy2); ctx.lineTo(gx2+1,gy2-10); ctx.moveTo(gx2+5,gy2); ctx.lineTo(gx2+4,gy2-7); ctx.stroke(); } } }
-  // 지도 끝
-  ctx.strokeStyle=star?'rgba(200,170,255,.6)':'rgba(120,80,40,.45)'; ctx.lineWidth=6; ctx.setLineDash([14,10]); ctx.strokeRect(18,22,M.w-36,M.h-40); ctx.setLineDash([]);
-  if(!star&&vis(1200,500,500)) cvDrawRails(t); }
+    const r=wRegAt(D.map,tx+TS/2,ty+TS/2), hs=wHash(gx,gy); ctx.fillStyle=W_GC[r][hs<0.5?0:1]; ctx.fillRect(tx,ty,TS+1,TS+1); }
+  }
   if(typeof brawlWildRim==='function') brawlWildRim(D,M,x0,x1,y0,y1);
   // 그림 목록 (y 정렬)
   onbDrawGround(t); a1DrawGround(t); rdDrawGround(t); awDrawGround(t);
