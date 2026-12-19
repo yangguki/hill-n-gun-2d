@@ -80,10 +80,15 @@ function inPlay(){ return !paused&&((SC==='boss'&&!!TB&&!TB.over&&TB.h.hp>0&&!ov
 function curHero(){ if(SC==='boss') return TB&&TB.h; if(SC==='wild') return WD&&WD.h; return SC==='tm'&&TM?TM.F[TM.my]:(SC==='vs'?VS.p:(B&&B.hero)); }
 function ctBtns(){
   if(story3()){ const c=SC==='boss'?{roll:true,dyn:true}:jCtl(), L=[]; // v15 스토리: 이동 스틱 + 구르기 + 폭탄 (하나씩 나타나요)
-    if(c.roll) L.push({id:'roll',x:W-88,y:H-84,r:42,key:'Space',txt:'구르기',col:'#bfe4ff'});
     const tw=SC==='wild'&&WD&&(WD.map==='town'||a3Hub()); // v18-10 먼지마을: 폭탄 대신 의뢰 · 가까운 NPC가 있으면 대화
-    if(c.dyn&&!tw) L.push({id:'dyn',x:W-196,y:H-56,r:33,key:'Q',txt:jYeoni()?'포승줄':'폭탄',col:jYeoni()?'#ead9b0':'#ffc9a0'});
-    if(tw){ L.push({id:'quest',x:W-110,y:H-88,r:48,key:'Q',txt:'의뢰',col:'#ffe34c'}); if((a3Hub()?a3Near():townNear())>=0) L.push({id:'talk',x:W-210,y:H-168,r:36,key:'E',txt:'대화',col:'#fff4dc'}); if(a1On()&&a1S().st===3) L.push({id:'roll',x:W-210,y:H-70,r:36,key:'Space',txt:'구르기',col:'#bfe4ff'}); }
+    if(tw){ // 마을: 의뢰가 기본. 구르기·대화는 왼쪽에 쌓아 서로 겹치지 않아요
+      L.push({id:'quest',x:W-88,y:H-84,r:46,key:'Q',txt:'의뢰',col:'#ffe34c'});
+      const near=(a3Hub()?a3Near():townNear())>=0, needRoll=!!c.roll||!!(a1On()&&a1S().st===3);
+      if(needRoll) L.push({id:'roll',x:W-200,y:H-72,r:34,key:'Space',txt:'구르기',col:'#bfe4ff'});
+      if(near) L.push({id:'talk',x:W-200,y:needRoll?H-168:H-72,r:34,key:'E',txt:'대화',col:'#fff4dc'});
+      return L; }
+    if(c.roll) L.push({id:'roll',x:W-88,y:H-84,r:42,key:'Space',txt:'구르기',col:'#bfe4ff'});
+    if(c.dyn) L.push({id:'dyn',x:W-196,y:H-56,r:33,key:'Q',txt:jYeoni()?'포승줄':'폭탄',col:jYeoni()?'#ead9b0':'#ffc9a0'});
     return L; }
   return [
   {id:'roll',x:W-200,y:H-56,r:29,key:'Space',txt:'구르기',col:'#bfe4ff'},

@@ -448,7 +448,7 @@ function drawWild(t){
   if(D.map==='wild'&&!(save.cave&&save.cave.found)&&vis(CV_ENT.x,CV_ENT.y,120)) list.push({y:CV_ENT.y,f:()=>cvDrawEntrance(t,false)});
   for(const L of D.loot) if(vis(L.x,L.y,60)) list.push({y:L.y,f:()=>cvDrawLoot(L,t)});
   if(D.pile&&vis(D.pile.x,D.pile.y)) list.push({y:D.pile.y,f:()=>cvDrawPile(D.pile,t)});
-  for(const cn of D.coins) if(vis(cn.x,cn.y)) list.push({y:cn.y-1,f:()=>{ const b=Math.sin(t*6+cn.x)*2; ctx.beginPath(); ctx.arc(cn.x,cn.y-6+b,6,0,6.28); outlineFill('#ffd42a',2); T('$',cn.x,cn.y-5.5+b,8,INK,'center',0); }});
+  for(const cn of D.coins) if(vis(cn.x,cn.y)) list.push({y:cn.y-1,f:()=>{ const b=Math.sin(t*6+cn.x)*2, tw=0.55+0.45*Math.sin(t*10+cn.x); caShadow(cn.x+1,cn.y+2,8,3,0.28); ctx.beginPath(); ctx.arc(cn.x,cn.y-6+b,6.4,0,6.28); outlineFill('#ffd42a',2.1); ctx.beginPath(); ctx.arc(cn.x-1.6,cn.y-8+b,1.8,0,6.28); ctx.fillStyle='rgba(255,255,230,'+(0.45+0.4*tw)+')'; ctx.fill(); T('$',cn.x,cn.y-5.5+b,8,INK,'center',0); if(!lowfx()){ ctx.save(); ctx.globalAlpha=0.55*tw; starPath(cn.x+7,cn.y-12+b,3.2,t*4); ctx.fillStyle='#fff6c0'; ctx.fill(); ctx.restore(); } }});
   onbList(list,vis,t);
   for(const e of D.en) if(vis(e.x,e.y,40)) list.push({y:e.y,f:()=>{ wDrawFoe(e,t); if(e.snare>0) yeoniDrawRope(e,e.snare,t); }});
   if(D.boss&&vis(D.boss.x,D.boss.y,120)) list.push({y:D.boss.y+30,f:()=>wDrawBoss(D.boss,t)});
@@ -564,7 +564,7 @@ function wMiniBase(map,mw,mh){ const k=map+mw+(cvF(map)?(cvShortOpen()?'o':'c'):
     if(map==='rdd'||map==='rdf'){ rdMiniDeco(mw,mh,map); return; }
     if(map==='wild'){ ctx.strokeStyle='rgba(90,60,40,.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(1500/M.w*mw,0); ctx.lineTo(1500/M.w*mw,mh); ctx.moveTo(2800/M.w*mw,0); ctx.lineTo(2800/M.w*mw,mh); ctx.moveTo(2800/M.w*mw,1250/M.h*mh); ctx.lineTo(mw,1250/M.h*mh); ctx.stroke(); } });
   return (W_MINI[k]=c); }
-function wDrawMini(t){ const map=WD.map, M=WMAPS[map], mw=Math.min(150,Math.round(W*0.2)), mh=Math.round(mw*M.h/M.w), x=W-mw-10, y=(typeof miniHudBottom==='function'?miniHudBottom():50), sx=mw/M.w, sy=mh/M.h, w=save.w; WD.miniRect={x,y,w:mw,h:mh+26};
+function wDrawMini(t){ const map=WD.map, M=WMAPS[map], mw=Math.min(150,Math.round(W*0.2)), mh=Math.round(mw*M.h/M.w), x=W-mw-10, y=(typeof miniHudBottom==='function'?miniHudBottom():50), sx=mw/M.w, sy=mh/M.h, w=save.w; WD.miniRect={x,y,w:mw,h:mh+58};
   ctx.save(); uiMiniFrame(x,y,mw,mh); ctx.drawImage(wMiniBase(map,mw,mh),x,y,mw,mh);
   const C=wCellSz(map), S=w.seen[map]||{}; ctx.fillStyle=WD.cv?'rgba(15,10,15,.82)':'rgba(40,30,50,.62)'; if(map==='rdd'||map==='rdf'){ ctx.fillStyle='#e0703a'; for(const e of WD.en) if(!e.dead){ ctx.fillRect(x+e.x*sx-1.5,y+e.y*sy-1.5,e.elite?5:3,e.elite?5:3); } } else if(map!=='town') for(let gy=0;gy*C<M.h;gy++) for(let gx=0;gx*C<M.w;gx++) if(!S[gx+','+gy]) ctx.fillRect(x+gx*C*sx,y+gy*C*sy,C*sx+0.5,C*sy+0.5);
   if(map==='wild'){ ctx.fillStyle='rgba(30,22,18,.5)'; if(!wRegOpen(1)) ctx.fillRect(x+W_BX1*sx,y,(W_BX2-W_BX1)*sx,mh); if(!wRegOpen(2)) ctx.fillRect(x+W_BX2*sx,y,(M.w-W_BX2)*sx,W_BY*sy); if(!wRegOpen(3)) ctx.fillRect(x+W_BX2*sx,y+W_BY*sy,(M.w-W_BX2)*sx,(M.h-W_BY)*sy);
@@ -584,8 +584,8 @@ function wDrawMini(t){ const map=WD.map, M=WMAPS[map], mw=Math.min(150,Math.roun
   ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1; ctx.strokeRect(x+WD.cam.x*sx,y+WD.cam.y*sy,VW()*sx,VH()*sy);
   dot(WD.h.x,WD.h.y,3.4,'#79d9a2');
   ctx.restore();
-  T((WD.cv?'선인장 동굴 '+WD.cv+'층':joMapName(map,WD.h.x,WD.h.y)),x+mw/2,y+mh+11,10.5,'#fff7d0','center',3);
-  if(tg) T('목표: '+tg.n,x+mw/2,y+mh+25,10,'#ffe9a0','center',3); }
+  T((WD.cv?'선인장 동굴 '+WD.cv+'층':joMapName(map,WD.h.x,WD.h.y)),x+mw/2,y+mh+14,10.5,'#fff7d0','center',3);
+  if(tg) T('목표: '+tg.n,x+mw/2,y+mh+38,10,'#ffe9a0','center',3); }
 function wDrawLocks(t,x0,x1,y0,y1){
   const segs=wLockSegs();
   if(WD.unlock&&WD.unlock.t<1.8&&WD.unlock.seg){ const u=WD.unlock; segs.push(Object.assign({},u.seg,{fade:u.t})); }

@@ -213,7 +213,7 @@ function gQsClear(i){ const G=gInit(); i=i|0; if(i<0||i>2||G.qs[i]==null) return
 function gQsSwap(a,b){ const G=gInit(); a=a|0; b=b|0; if(a===b||a<0||b<0||a>2||b>2) return 'bad'; const t=G.qs[a]; G.qs[a]=G.qs[b]; G.qs[b]=t; if(G.eq.gun){ const i=G.qs.indexOf(G.eq.gun.id); if(i>=0) G.qsOn=i; } persist(); if(window.__gLog) window.__gLog.push(['qsSwap',a,b]); return 'ok'; }
 function gQsList(){ gQsFix(); const G=save.gear; return G.qs.map((id,i)=>({i,it:gQsGun(id),on:G.eq.gun&&id===G.eq.gun.id})); }
 function gQsShow(){ return !!(save&&save.gear&&((SC==='boss'&&TB&&!TB.over&&TB.h.hp>0)||(SC==='wild'&&WD&&!WD.dead)||(SC==='battle'&&B&&!VS&&!(B.vs)&&jOn()))); }
-function gQsPos(){ return {x:34,y:100,r:21}; } // 왼쪽 위 나무 HUD 아래 (시안)
+function gQsPos(){ return {x:36,y:132,r:21}; } // 나무 HUD · 지역 이름판 아래
 function gQsHit(x,y){ if(!gQsShow()) return false; const p=gQsPos(); return Math.hypot(x-p.x,y-p.y)<=p.r+8; }
 function gQsAmmoOf(h){ return h&&((TB&&h===TB.h)||h===((WD&&WD.h)||null)||h===((B&&B.hero)||null)); }
 function gQsWear(it){ const G=gInit(); if(!it||it.s!=='gun') return 'none'; if(G.eq.gun&&G.eq.gun.id===it.id){ gQsOnEquip(it); return 'same'; } if(jLv()<gReq(it)) return 'lv';
