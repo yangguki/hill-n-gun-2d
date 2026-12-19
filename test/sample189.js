@@ -1,7 +1,7 @@
 const puppeteer=require('/workspace/healngun-western-demo/v17/test/node_modules/puppeteer-core');
 const http=require('http'), fs=require('fs'), path=require('path');
 const ROOT='/workspace/healngun-western-demo/v17', SH=ROOT+'/shots/sample189/';
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.json':'application/json','.png':'image/png','.md':'text/plain; charset=utf-8'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.json':'application/json','.png':'image/png','.md':'text/plain; charset=utf-8'};
 const srv=http.createServer((req,res)=>{ let u=decodeURIComponent((req.url||'/').split('?')[0]); if(u.startsWith('/hill-n-gun-2d/')) u=u.slice('/hill-n-gun-2d'.length); else if(u==='/hill-n-gun-2d') u='/';
   if(u==='/'||u==='/sample-map/') u+='index.html';
   const f=path.normalize(path.join(ROOT,u)); fs.readFile(f,(e,d)=>{ if(e){ res.writeHead(404); return res.end('nf'); } res.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}); res.end(d); }); });
@@ -22,7 +22,7 @@ const BAN=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)
     await Promise.all([pg.waitForNavigation({timeout:15000}).catch(e=>null), pg.click('#goSample')]); await W(1500);
     ok(/\/sample-map\/$/.test(pg.url()),'['+suf+'] 버튼을 누르면 sample-map/ 으로 가요 (하위 경로 /hill-n-gun-2d/ 포함)',pg.url());
     let s=await pg.evaluate(()=>({title:document.title,back:(document.getElementById('hngBack')||{}).textContent}));
-    ok(/map style mini sample/.test(s.title)&&s.back==='← 데모로','['+suf+'] 샘플 페이지가 열림 · 「← 데모로」 링크',s);
+    ok(/Concept B brawl-pop sample/.test(s.title)&&/← 데모로/.test(s.back),'['+suf+'] 샘플 페이지가 열림 · 「← 데모로」 링크',s);
     await pg.screenshot({path:SH+'02_sample_'+suf+'.png'});
     // ---- 샘플 동작: 이동 · 자동 사격 · 구르기
     const before=await pg.evaluate(()=>document.querySelector('canvas').toDataURL().length);
@@ -46,13 +46,13 @@ const BAN=[String.fromCharCode(0xCE74,0xBC1C),String.fromCharCode(0xC624,0xBC1C)
   const c1=await pg.evaluate(()=>!!navigator.serviceWorker.controller);
   await pg.goto(base+'sample-map/'); await W(1800);
   const s2=await pg.evaluate(()=>({title:document.title,back:!!document.getElementById('hngBack')}));
-  ok(c1&&/map style mini sample/.test(s2.title)&&s2.back,'[sw] SW가 켜진 상태에서도 sample-map/ 은 샘플 페이지 (메인으로 안 바뀜)',{c1,...s2});
+  ok(c1&&/Concept B brawl-pop sample/.test(s2.title)&&s2.back,'[sw] SW가 켜진 상태에서도 sample-map/ 은 샘플 페이지 (메인으로 안 바뀜)',{c1,...s2});
   const cached=await pg.evaluate(async()=>{ const ks=await caches.keys(); const out=[]; for(const k of ks){ const c=await caches.open(k); for(const q of await c.keys()) out.push(q.url); } return out; });
   ok(!cached.some(u=>u.includes('sample-map')),'[sw] 캐시에 sample-map 파일 없음 (항상 새로 받음)',cached);
   await pg.screenshot({path:SH+'04_sample_under_sw_phone.png'});
   await pg.close();
   // ---- 금지어
-  const files=['index.html','sw.js','src/p7.js','sample-map/index.html','sample-map/README.md','sample-map/assets/assets_spec_mini.json'];
+  const files=['index.html','sw.js','src/p7.js','sample-map/index.html','sample-map/README.md','sample-map/sample.js','sample-map/sample.css'];
   const hits=files.filter(f=>BAN.some(w=>fs.readFileSync(ROOT+'/'+f,'utf8').includes(w)));
   ok(hits.length===0,'금지어 없음 (메인 · 샘플)',hits);
   await br.close(); srv.close();
