@@ -90,7 +90,7 @@ function jOnWin(bn,cap){
   else out.xp+=J_XP.rep[bn.t]||20;
   const r=jXp(out.xp,'capture'); out.lv1=r.lv1; J.stampPend=out.stamp; persist(); return out; }
 function jResHtml(o){ if(!o) return ''; const b=jXpBar();
-  let h='<div style="display:flex;gap:8px;align-items:center;justify-content:center;margin:2px 0"><b style="background:#ffe34c;border:2.5px solid #3b2a2a;border-radius:12px;padding:1px 8px">Lv'+o.lv1+'</b><span><b>경험치 +'+o.xp+'</b>'+(o.lv1>o.lv0?' · <b style="color:#2f7a3f">레벨 업! Lv'+o.lv0+' → Lv'+o.lv1+'</b>':' · 다음 레벨까지 '+Math.max(0,b.z-b.cur))+'</span></div>';
+  let h='<div style="display:flex;gap:8px;align-items:center;justify-content:center;margin:2px 0"><b style="background:#ffe34c;border:2.5px solid #261910;border-radius:12px;padding:1px 8px">Lv'+o.lv1+'</b><span><b>경험치 +'+o.xp+'</b>'+(o.lv1>o.lv0?' · <b style="color:#2f7a3f">레벨 업! Lv'+o.lv0+' → Lv'+o.lv1+'</b>':' · 다음 레벨까지 '+Math.max(0,b.z-b.cur))+'</span></div>';
   if(o.first) h+='<p class="mini" style="margin:0">수배 전단에 <b>CAUGHT</b> 도장 · '+(o.stamp+1<J_N?(wOn()?'다음 은신처가 황야 지도에 나타나요!':'다음 길이 열려요!'):'수배의 길 1막 끝!')+'</p>';
   if(o.met){ const c=chById(o.met); h+='<div style="display:flex;gap:6px;align-items:center;justify-content:center"><img src="'+chImg(o.met)+'" style="width:34px;height:40px"><span class="mini"><b>새 만남: '+c.short+'</b> — 이제 주인공으로 고를 수 있어요</span></div>'; }
   return h; }
@@ -285,7 +285,7 @@ function jToast(s){ J.toast={s,t:gT}; }
 // 레벨 업 알림
 function jFlush(){ const j=save.j; if(!j||!j.pend.length||ov.classList.contains('show')) return false; const l=j.pend.shift(); persist();
   const L=J_UNL[l]||['스토리에서 조금 더 세져요 (피해 +2%)'];
-  showOv('<div class="card paper" style="max-width:480px"><div class="logo" style="font-size:30px"><b>레벨 업!</b></div><div style="display:flex;justify-content:center;margin:2px 0"><b style="font-size:26px;background:#ffe34c;border:3px solid #3b2a2a;border-radius:16px;padding:0 14px">Lv'+l+'</b></div>'+
+  showOv('<div class="card paper" style="max-width:480px"><div class="logo" style="font-size:30px"><b>레벨 업!</b></div><div style="display:flex;justify-content:center;margin:2px 0"><b style="font-size:26px;background:#ffe34c;border:3px solid #261910;border-radius:16px;padding:0 14px">Lv'+l+'</b></div>'+
     '<div style="text-align:left;margin:6px auto;max-width:360px">'+L.map(s=>'<div style="font-size:14px;font-weight:800;margin:2px 0">★ '+s+'</div>').join('')+'<div class="mini">스토리 총 피해 +'+((l-1)*2)+'% (대전에는 적용 안 돼요)</div></div><button class="big" id="lvOk">좋아요!</button></div>','center'); sfx.win();
   $('lvOk').onclick=()=>{ sfx.click(); hideOv(); if(!jFlush()){ if(SC==='journey') jPanel(); else if(SC==='village') refreshVillagePanel(); else if(SC==='wild'&&WD) WD.flushAt=gT+0.3; } };
   return true; }
@@ -293,9 +293,9 @@ function jFlush(){ const j=save.j; if(!j||!j.pend.length||ov.classList.contains(
 function jHeroPick(back){
   const cur=jHeroCh(); let h='<div class="board paper" style="max-width:720px"><div class="plank wood">주인공 고르기</div><div class="boardIn"><p class="mini" style="text-align:center;margin:0 0 4px">길에서 만난 친구가 주인공이 될 수 있어요 · 대전에서는 모두 고를 수 있어요</p><div class="chgrid">';
   for(const q of CH_LIST){ const met=!!save.j.met[q.id];
-    h+=met?'<button class="rv chcard'+(cur===q.id?' on':'')+'" data-jh="'+q.id+'"><img src="'+chImg(q.id)+'"><b>'+q.short+'</b><small style="color:#3b2a2a">'+q.role+'</small></button>'
+    h+=met?'<button class="rv chcard'+(cur===q.id?' on':'')+'" data-jh="'+q.id+'"><img src="'+chImg(q.id)+'"><b>'+q.short+'</b><small style="color:#261910">'+q.role+'</small></button>'
       :'<div class="rv chcard" style="opacity:.55;cursor:default"><img src="'+chImg(q.id)+'" style="filter:brightness(0) opacity(.45)"><b>???</b><small>길에서 만나요</small></div>'; }
-  { const yu=yeoniUnlocked(); h+=yu?'<button class="rv chcard'+(cur==='yeoni'?' on':'')+'" data-jy="1" id="jhYeoni"><img src="'+chImg('yeoni')+'"><b>연이</b><small style="color:#3b2a2a">편전 · 포승줄</small><small class="era" style="background:'+HC.ERA.joseon.c+'">조선</small></button>'
+  { const yu=yeoniUnlocked(); h+=yu?'<button class="rv chcard'+(cur==='yeoni'?' on':'')+'" data-jy="1" id="jhYeoni"><img src="'+chImg('yeoni')+'"><b>연이</b><small style="color:#261910">편전 · 포승줄</small><small class="era" style="background:'+HC.ERA.joseon.c+'">조선</small></button>'
       :'<div class="rv chcard" id="jhYeoniLock" style="opacity:.62;cursor:default"><img src="'+chImg('yeoni')+'" style="filter:brightness(0) opacity(.5)"><b>???</b><small style="font-weight:900;color:#7a4a2a;font-size:11px">구미호를 잡으면 해금</small></div>'; }
   h+='</div>'+(cur==='yeoni'?'<p class="mini" id="jhYeoniInfo" style="text-align:center;margin:4px 0 0"><b>연이</b> · 편전 자동 사격(빠르고 좁게) · 회피 걸음 · 포승줄(묶으면 그 적에게 +20% 피해)</p>':'')+'</div><button class="big" id="bClose">닫기</button></div>';
   showOv(h,'center');

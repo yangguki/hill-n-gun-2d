@@ -301,7 +301,7 @@ function joDrawClue(i,x,y,t){ ctx.save(); ctx.translate(x,y); const bob=Math.sin
   ctx.restore(); }
 /* ---- 증인 · 단서 · 수첩 카드 ---- */
 function joClueImg(i){ const [c,x]=mkCanvas(64,64,2); withCtx(x,()=>joDrawClue(i,32,40,0)); return c.toDataURL(); }
-function joCaseRows(){ const jo=save.w.jo, st=joGateInfo(); const row=(ok,t,d)=>'<div style="display:flex;gap:8px;align-items:center;margin:4px 0;text-align:left"><span style="flex:none;width:22px;height:22px;border-radius:11px;border:2px solid #3b2a2a;background:'+(ok?'#8fe3a8':'#f2d9a0')+';text-align:center;line-height:19px;font-size:12px">'+(ok?'●':'○')+'</span><div style="font-size:13.5px"><b>'+t+'</b>'+(d?'<br><span style="font-size:12px;opacity:.85">'+d+'</span>':'')+'</div></div>';
+function joCaseRows(){ const jo=save.w.jo, st=joGateInfo(); const row=(ok,t,d)=>'<div style="display:flex;gap:8px;align-items:center;margin:4px 0;text-align:left"><span style="flex:none;width:22px;height:22px;border-radius:11px;border:2px solid #261910;background:'+(ok?'#8fe3a8':'#f2d9a0')+';text-align:center;line-height:19px;font-size:12px">'+(ok?'●':'○')+'</span><div style="font-size:13.5px"><b>'+t+'</b>'+(d?'<br><span style="font-size:12px;opacity:.85">'+d+'</span>':'')+'</div></div>';
   let h=row(!!jo.wit,'증인 · 금고 주인 호킨스',jo.wit?'간밤에 푸른 불꽃이 금고를 털고 남쪽으로 사라졌대요.':'붉은 협곡 서쪽에서 기다리고 있어요.');
   JO_CLUE.forEach((c,i)=>{ h+=row(!!jo.clue[i],'단서 '+(i+1)+' · '+(jo.clue[i]?c.n:'???'),jo.clue[i]?c.d:(jo.wit?'붉은 협곡 어딘가에 반짝이는 것이 있어요.':'증인에게 먼저 이야기를 들어요.')); });
   h+=row(st.open||jo.entered,'낡은 문틀 · 조선 차원',jo.entered?'들어갔어요.':(st.open?'문틀이 빛나요! 걸어 들어가요.':'단서 3개(또는 생포 5명) + Lv'+JO_NEED_LV+'가 필요해요.'));

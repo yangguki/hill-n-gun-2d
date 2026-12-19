@@ -253,7 +253,7 @@ function gBagQsHtml(){ gQsFix(); const G=save.gear;
   let h='<div id="gQsRow" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">';
   h+='<b style="font-size:12px;white-space:nowrap">퀵 슬롯</b>';
   for(let i=0;i<3;i++){ const it=gQsGun(G.qs[i]), on=!!(G.eq.gun&&it&&it.id===G.eq.gun.id), pick=G_QSTAP===i;
-    h+='<button type="button" data-qs="'+i+'" class="cd'+(on||pick?' on':'')+'" style="width:52px;height:52px;padding:2px;flex:0 0 auto;flex-direction:column;gap:0;box-shadow:0 3px 0 #3b2a2a"><img src="'+(it?gIcon(it,40):gEmptyIc('gun'))+'" style="width:32px;height:32px"><small style="font-size:10px">'+(i+1)+(on?' · 착용':'')+'</small></button>'; }
+    h+='<button type="button" data-qs="'+i+'" class="cd'+(on||pick?' on':'')+'" style="width:52px;height:52px;padding:2px;flex:0 0 auto;flex-direction:column;gap:0;box-shadow:0 3px 0 #261910"><img src="'+(it?gIcon(it,40):gEmptyIc('gun'))+'" style="width:32px;height:32px"><small style="font-size:10px">'+(i+1)+(on?' · 착용':'')+'</small></button>'; }
   h+='<span class="mini" style="flex:1;min-width:110px;text-align:left;opacity:.9">고른 총을 칸에 등록 · 같은 칸을 다시 누르면 해제 · 다른 칸을 누르면 순서를 바꿔요</span></div>';
   return h; }
 function gBagQsTap(i){ const G=save.gear, cur=gQsGun(G.qs[i]);
@@ -267,12 +267,12 @@ function gBagOv(sel){ const G=gInit(); if(sel!==undefined) G_SEL=sel; const D=WD
   const isEq=!!(G_SEL&&String(G_SEL).startsWith('e:'));
   let L='<div style="flex:0 0 228px;display:flex;flex-direction:column;gap:3px;overflow:auto">';
   for(const s of G_SLOTS){ const it=s==='gun'?gEqGun():G.eq[s], on=G_SEL==='e:'+s;
-    L+='<button class="cd'+(on?' on':'')+'" data-ge="'+s+'" style="padding:3px 8px;gap:6px;border-width:3px;box-shadow:0 3px 0 #3b2a2a;flex:0 0 auto"><img src="'+(it?gIcon(it,40):gEmptyIc(s))+'" style="width:30px;height:30px"><div style="min-width:0"><small style="font-size:10.5px;opacity:.75">'+G_SN[s]+'</small><b style="font-size:12.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(it?it.n:'비어 있음')+'</b>'+(it?'<small style="font-size:10px;color:#3b2a2a">'+'★'.repeat(it.g+1)+' '+G_GR[it.g].n+'</small>':'')+'</div></button>'; }
+    L+='<button class="cd'+(on?' on':'')+'" data-ge="'+s+'" style="padding:3px 8px;gap:6px;border-width:3px;box-shadow:0 3px 0 #261910;flex:0 0 auto"><img src="'+(it?gIcon(it,40):gEmptyIc(s))+'" style="width:30px;height:30px"><div style="min-width:0"><small style="font-size:10.5px;opacity:.75">'+G_SN[s]+'</small><b style="font-size:12.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(it?it.n:'비어 있음')+'</b>'+(it?'<small style="font-size:10px;color:#261910">'+'★'.repeat(it.g+1)+' '+G_GR[it.g].n+'</small>':'')+'</div></button>'; }
   L+='</div>';
   const max=gBagMax(); let R='<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div class="mini" style="text-align:left;opacity:1"><b>가방 '+G.bag.length+'/'+max+'</b> · 재료: '+G_MAT.map((n,i)=>n+' '+(G.mat[i]|0)).join(' · ')+'</div>';
   R+=gBagQsHtml(); R+='<div id="gGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px">';
-  for(let i=0;i<max;i++){ const it=G.bag[i]; if(it) R+='<button data-gb="'+it.id+'" style="padding:0;border:3px solid '+(G_SEL===it.id?'#3b2a2a':'transparent')+';border-radius:12px;background:none;cursor:pointer;aspect-ratio:1"><img src="'+gIcon(it,48)+'" style="width:100%;display:block"></button>'; else R+='<div style="border:2px dashed rgba(59,42,42,.25);border-radius:10px;aspect-ratio:1"></div>'; }
-  R+='</div><div class="paper" style="border:3px solid #3b2a2a;border-radius:12px;background:#fff8e0">'+gDetail(selIt,isEq)+'</div>';
+  for(let i=0;i<max;i++){ const it=G.bag[i]; if(it) R+='<button data-gb="'+it.id+'" style="padding:0;border:3px solid '+(G_SEL===it.id?'#261910':'transparent')+';border-radius:12px;background:none;cursor:pointer;aspect-ratio:1"><img src="'+gIcon(it,48)+'" style="width:100%;display:block"></button>'; else R+='<div style="border:2px dashed rgba(59,42,42,.25);border-radius:10px;aspect-ratio:1"></div>'; }
+  R+='</div><div class="paper" style="border:3px solid #261910;border-radius:12px;background:#fff8e0">'+gDetail(selIt,isEq)+'</div>';
   R+='<div class="mini" style="text-align:left;opacity:.9">내 능력: '+gStatLine()+'</div></div>';
   const cave=D&&cvF(D.map), whOk=G.wh>0&&SC==='wild'&&D&&!D.dead;
   const html='<div class="board paper" id="gBag" style="max-width:820px"><div class="plank wood">장비 · 가방 · Lv'+jLv()+' · $'+Math.floor(save.bank)+'</div><div class="boardIn" style="display:flex;gap:8px;align-items:flex-start">'+L+R+'</div>'+

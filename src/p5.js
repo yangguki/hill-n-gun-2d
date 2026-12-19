@@ -161,7 +161,7 @@ function drawBossBody(e,t){
   if(e.bk==='gatling'){
     softShadow(ctx,0,40,60,13,0.35);
     rr(-44,10,88,30,9); outlineFill('#b9784a',3.5); ctx.strokeStyle='rgba(90,50,30,.5)'; ctx.lineWidth=2.5; for(const x of[-22,0,22]){ ctx.beginPath(); ctx.moveTo(x,12); ctx.lineTo(x,38); ctx.stroke(); }
-    for(const s of[-1,1]){ ctx.beginPath(); ctx.arc(s*38,38,13,0,6.28); outlineFill('#8a5a38',3.4); ctx.beginPath(); ctx.arc(s*38,38,4,0,6.28); outlineFill('#d6b07a',2); for(let k=0;k<4;k++){ const a=k*1.57+t*0.5; ctx.beginPath(); ctx.moveTo(s*38,38); ctx.lineTo(s*38+Math.cos(a)*12,38+Math.sin(a)*12); ctx.lineWidth=2.4; ctx.strokeStyle=INK; ctx.stroke(); } }
+    for(const s of[-1,1]){ ctx.beginPath(); ctx.arc(s*38,38,13,0,6.28); outlineFill('#8a5a38',3.4); ctx.beginPath(); ctx.arc(s*38,38,4,0,6.28); outlineFill('#d6b07a',2); for(let k=0;k<8;k++){ const a=k*0.785+t*0.5; ctx.beginPath(); ctx.moveTo(s*38,38); ctx.lineTo(s*38+Math.cos(a)*12,38+Math.sin(a)*12); ctx.lineWidth=2.2; ctx.strokeStyle=INK; ctx.stroke(); } }
     drawOutlaw(0,-6,1.7,e.col,{shadow:false,hat:'#4b4458',hat2:'#65597a',poncho:'#7b6f8f'});
     ctx.save(); ctx.translate(0,16); ctx.rotate(e.aim); rr(-6,-9,28,18,6); outlineFill('#7f93aa',3.4);
     const sp=t*(e.phase===2?18:11); for(let k=0;k<4;k++){ const yy=Math.sin(sp+k*1.57)*7; rr(20,yy-2.4,40,5,2.4); outlineFill(k%2?'#a9b8c9':'#6f8199',2.4); }

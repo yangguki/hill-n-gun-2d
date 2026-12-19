@@ -281,7 +281,7 @@ function showCodex(back){
   for(const f of WFAM){ const n=f.ids.filter(stHas).length;
     h+='<div style="margin:4px 0 2px;font-weight:900;font-size:13px">'+f.n+' <span class="mini">'+n+'/'+f.ids.length+' · '+f.src+'</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px">';
     for(const id of f.ids){ const has=stHas(id);
-      h+='<div class="cdx" style="display:flex;align-items:center;gap:5px;border:2.5px solid #3b2a2a;border-radius:10px;padding:3px 5px;background:'+(has?'#fffaea':'#e8dcc4')+'"><img src="'+(has?wIcon(id):wIconLock(id))+'" style="width:30px;height:30px"><span style="font-size:11px;font-weight:800;line-height:1.1">'+(has?wName(id):'???')+'</span></div>'; }
+      h+='<div class="cdx" style="display:flex;align-items:center;gap:5px;border:2.5px solid #261910;border-radius:10px;padding:3px 5px;background:'+(has?'#fffaea':'#e8dcc4')+'"><img src="'+(has?wIcon(id):wIconLock(id))+'" style="width:30px;height:30px"><span style="font-size:11px;font-weight:800;line-height:1.1">'+(has?wName(id):'???')+'</span></div>'; }
     h+='</div>'; }
   h+='<button class="big" id="bClose">닫기</button></div>';
   showOv(h,'center'); $('bClose').onclick=()=>{ sfx.click(); if(back) back(); else hideOv(); };

@@ -185,8 +185,8 @@ function supDrawCrateObj(k){
 function supHud(){
   const u=B.sup; if(!u) return; const c=ERA[u.era];
   if(B.supBn>0){ const k=B.supBn, a=clamp(k/0.4,0,1)*clamp((2.8-k)/0.15,0,1), pop=1+Math.max(0,0.3-(2.8-k))*0.6; ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2-(W<800?65:0),H*0.2+10); ctx.scale(pop,pop);
-    rr(-150,-21,300,42,13); ctx.fillStyle='#3b2a2a'; ctx.fill(); rr(-145,-16,290,32,10); ctx.fillStyle=c.c; ctx.fill(); rr(-145,-16,290,12,8); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fill();
-    T(c.bn,0,1,20,'#3b2a2a','center',0); ctx.restore(); }
+    rr(-150,-21,300,42,13); ctx.fillStyle='#261910'; ctx.fill(); rr(-145,-16,290,32,10); ctx.fillStyle=c.c; ctx.fill(); rr(-145,-16,290,12,8); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fill();
+    T(c.bn,0,1,20,'#261910','center',0); ctx.restore(); }
   if(eDuel()&&u.lanes&&(u.st==='warn'||u.st==='run')){ const p=VS.p; if(!p) return;
     for(const L of u.lanes){ if(L.landed&&!(L.c)) continue; if(AR.div&&Math.sign(L.sy-AR.cy)!==Math.sign(p.y-AR.cy)) continue; const sx=L.sx-CAM.x, sy=L.sy-CAM.y; if(sx>16&&sx<W-16&&sy>TOP&&sy<H-16) continue;
       const a=Math.atan2(sy-H/2,sx-W/2), ex=clamp(W/2+Math.cos(a)*W,26,W-26-(W<800?130:0)), ey=clamp(H/2+Math.sin(a)*H,70,H-26); ctx.save(); ctx.translate(ex,ey); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(-8,-9); ctx.lineTo(-8,9); ctx.closePath(); outlineFill(c.c,2.4); ctx.restore(); T('보급',ex,ey-14,9,'#fff','center',3); } }
