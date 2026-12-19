@@ -88,7 +88,7 @@ function drawArenaStatic(){
     // 비계 플랫폼 (고지대)
     softShadow(ctx,W/2,py2+20,(px2-px1)/2+16,16,0.35);
     ctx.fillStyle='#5a3e2a'; ctx.fillRect(px1,py2,px2-px1,22); ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.strokeRect(px1,py2,px2-px1,22);
-    for(let x=px1;x<px2-10;x+=44){ ctx.strokeStyle='#8a6040'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x+4,py2+2); ctx.lineTo(x+40,py2+20); ctx.moveTo(x+40,py2+2); ctx.lineTo(x+4,py2+20); ctx.stroke(); rr(x,py2,7,22,1); outlineFill('#7a5232',2); }
+    for(let x=px1;x<px2-10;x+=44){ ctx.strokeStyle='#8a6040'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x+4,py2+8); ctx.lineTo(x+40,py2+8); ctx.moveTo(x+4,py2+15); ctx.lineTo(x+40,py2+15); ctx.stroke(); rr(x,py2,7,22,1); outlineFill('#7a5232',2); }
     rr(px1,py1,px2-px1,py2-py1,6); outlineFill('#b39a7e',3.4);
     for(let y=py1+10;y<py2-2;y+=12){ ctx.strokeStyle='rgba(80,50,30,.45)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(px1+3,y); ctx.lineTo(px2-3,y); ctx.stroke(); }
     for(let i=0;i<14;i++){ const x=px1+8+rnd()*(px2-px1-16), y=py1+6+((rnd()*((py2-py1-8)/12))|0)*12; ctx.fillStyle='rgba(80,50,30,.5)'; ctx.fillRect(x,y,2,2); }
@@ -277,7 +277,7 @@ function drawBattleHud(){
   else if(B.boss_o&&!B.boss_o.dead){ const e=B.boss_o; bar(W/2-130,42,260,10,e.hp/e.maxHp,e.phase===2?'#ff8a5c':'#ffb347'); T(e.name,W/2,TOP+8,11,'#fff','center',3.5); }
   // 활성 시너지
   let sx=Math.max(W/2+90,W-Math.min(132,Math.round(W*0.16))-40-21*Object.keys(TAGS).filter(t=>syn(t)).length); for(const t of Object.keys(TAGS)){ if(!syn(t)) continue; ctx.beginPath(); ctx.arc(sx,46,9,0,6.28); outlineFill(TAGS[t].col,2.2); T(t[0],sx,47,10,INK,'center',0); sx+=21; }
-  if(B.bannerT>0){ const a=Math.min(1,B.bannerT*2.5), s=1+Math.max(0,B.bannerT-2.1)*0.6; ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*0.4); ctx.scale(s,s); woodPlate(-130,-26,260,B.sub?62:48); T(B.banner,0,-2,22,'#fff4c8','center',5); if(B.sub) T(B.sub,0,24,12,'#3b2a2a','center',0); ctx.restore(); }
+  if(B.bannerT>0){ const a=Math.min(1,B.bannerT*2.5), s=1+Math.max(0,B.bannerT-2.1)*0.6; ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,H*0.4); ctx.scale(s,s); woodPlate(-130,-26,260,B.sub?62:48); T(B.banner,0,-2,22,'#fff4c8','center',5); if(B.sub) T(B.sub,0,24,12,'#261910','center',0); ctx.restore(); }
   if(!B.boss&&B.over>0&&B.note==='win') T(B.cave?'동굴 탈출!':'승리!',W/2,H*0.4,30,'#fff7b0','center',7);
   if(B.note==='dead') T('쓰러졌다…',W/2,H*0.4,28,'#fff','center',7);
   if(B.over>0&&B.note==='win'&&B.boss) T('두목 생포!',W/2,H*0.4,32,'#fff7b0','center',8);

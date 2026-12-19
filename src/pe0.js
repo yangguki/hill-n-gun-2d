@@ -4,9 +4,9 @@
    실제 국적 마크 없음 · 비행기는 선인장 라운델, 제트기는 말편자 데칼만
    ===================================================================== */
 const HE=(()=>{
-const INK='#3b2a2a';
+const INK='#261910';
 const LOW=()=>!!(typeof save!=='undefined'&&save&&save.lowfx);
-const FONT='"Jua","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+const FONT='"Jua","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","WenQuanYi Micro Hei",sans-serif';
 function rr(ctx,x,y,w,h,r){ r=Math.min(r||0,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function of(ctx,fill,lw){ ctx.lineJoin='round'; ctx.lineCap='round'; ctx.lineWidth=lw||3; ctx.strokeStyle=INK; ctx.fillStyle=fill; ctx.fill(); ctx.stroke(); }
 function ell(ctx,x,y,rx,ry,fill,lw,rot){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,6.2832); if(lw===0){ ctx.fillStyle=fill; ctx.fill(); } else of(ctx,fill,lw); }

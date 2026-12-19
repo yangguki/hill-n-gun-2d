@@ -802,7 +802,7 @@ function showTmMenu(msg){
   showOv('<div class="board paper" style="max-width:600px"><div class="plank wood">대전</div>'+
     '<p class="mini" style="margin:2px 0 6px;text-align:center">1대1 · 1대2 · 1대3 · 2대2 · 2대3 · 3대3 — 빈 자리는 AI 봇이 채워요<br>친구와 함께라면 방 코드로 연결 (방장 폰이 판정을 맡고, 중계 서버는 없어요)</p>'+
     '<div class="row"><button class="big" id="tmSolo" style="flex:1;margin:0;background:#8fe3a8">혼자서 · AI 봇과 대전</button><button class="big'+((jGate('room')||TV_ALWAYS)?'':' dis')+'" id="tmNew" style="flex:1;margin:0;background:#ffe38a">'+((jGate('room')||TV_ALWAYS)?'친구와 · 방 만들기':'친구방 만들기 · Lv'+J_GATE.room+'에 열려요')+'</button></div>'+
-    '<div class="row" style="align-items:center;margin-top:6px"><input id="tmCode" maxlength="6" placeholder="방 코드" value="'+pre+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;font-family:inherit;font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:8px;border-radius:12px;border:3px solid #3b2a2a;background:#fffaf0"><button class="big" id="tmGo" style="flex:0 0 120px;margin:0">참가</button></div>'+
+    '<div class="row" style="align-items:center;margin-top:6px"><input id="tmCode" maxlength="6" placeholder="방 코드" value="'+pre+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;font-family:inherit;font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:8px;border-radius:12px;border:3px solid #261910;background:#fffaf0"><button class="big" id="tmGo" style="flex:0 0 120px;margin:0">참가</button></div>'+
     '<p id="tmSt" class="mini" style="min-height:16px;margin:6px 0 2px;text-align:center;color:'+(msg?'#b0402a':'inherit')+'">'+(msg||'')+'</p>'+
     '<p class="mini" style="margin:0 0 4px;text-align:center">연결 중개: '+netSigLabel()+'</p>'+
     '<button class="big sm" id="tmBack" style="max-width:220px">← 뒤로</button></div>','center');
@@ -884,7 +884,7 @@ function tmShowResult(){
   let h='<div class="board paper" style="max-width:640px;padding-top:6px"><div class="plank wood" style="font-size:22px">'+(draw?'무승부':(won?'승리!':'패배…'))+'</div>'+
     '<div style="text-align:center;font-size:20px;font-weight:900;margin:2px 0 6px"><span style="color:'+TEAMS[0].ink+'">★ '+TEAMS[0].name+' '+R0.sc[0]+'</span> : <span style="color:'+TEAMS[1].ink+'">'+R0.sc[1]+' '+TEAMS[1].name+' ☠</span></div>'+
     tvH+'<div class="row" style="gap:8px;margin:0">';
-  for(let t=0;t<2;t++){ h+='<div style="flex:1;border:3px solid #3b2a2a;border-radius:12px;background:'+(t?'#efe6ff':'#fff4d0')+';padding:4px 8px;font-size:12.5px">'+
+  for(let t=0;t<2;t++){ h+='<div style="flex:1;border:3px solid #261910;border-radius:12px;background:'+(t?'#efe6ff':'#fff4d0')+';padding:4px 8px;font-size:12.5px">'+
     '<div style="font-weight:900;color:'+TEAMS[t].ink+';text-align:center">'+TEAMS[t].name+(R0.win===t?' 🏆':'')+'</div>';
     for(const r of rows.filter(r=>r.f.team===t)) h+='<div style="display:flex;gap:6px;margin:2px 0"><b style="flex:1">'+(r.f.slot===TM.my?'나':r.f.name)+(r===mvp?' ⭐MVP':'')+'</b><span>피해 '+r.dmg+'</span><span>다운 '+r.ko+'</span></div>';
     h+='</div>'; }

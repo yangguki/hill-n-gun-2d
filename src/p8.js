@@ -43,8 +43,8 @@ function showVsSelect(){
   for(const p of PERKS) h+='<button class="chip'+(S.perk===p.id?' on':'')+'" data-vp="'+p.id+'" title="'+p.desc+'">'+p.name+'</button>';
   h+='</div><div class="chips"><span class="lab" style="margin:0 2px 0 0">맵</span>';
   for(const m of VMAPS) h+='<button class="chip mp'+(S.map===m.id?' on':'')+'" data-vm="'+m.id+'"><img src="'+mapThumb(m.id)+'">'+m.name+'</button>';
-  h+='</div><div class="chips"><span class="lab" style="margin:0 2px 0 0;color:#3b2a2a;text-shadow:none">장전</span>'+rlChips().replace('<div class="chips">','').replace('</div>','')+'</div>'+
-     '<div class="chips"><span class="lab" style="margin:0 2px 0 0;color:#3b2a2a;text-shadow:none">발사</span>'+fireChips().replace('<div class="chips">','').replace('</div>','')+'</div>'+
+  h+='</div><div class="chips"><span class="lab" style="margin:0 2px 0 0;color:#261910;text-shadow:none">장전</span>'+rlChips().replace('<div class="chips">','').replace('</div>','')+'</div>'+
+     '<div class="chips"><span class="lab" style="margin:0 2px 0 0;color:#261910;text-shadow:none">발사</span>'+fireChips().replace('<div class="chips">','').replace('</div>','')+'</div>'+
      '<div class="row" style="align-items:center"><div class="chips"><button class="chip'+(S.fmt===3?' on':'')+'" data-vf="3">3판 2선승</button><button class="chip'+(S.fmt===5?' on':'')+'" data-vf="5">5판 3선승</button></div>'+
      '<button class="big" id="vsGo" style="flex:1;margin:0;padding:8px">대결 시작!</button><button class="big sm" id="vsBack" style="flex:0 0 100px;margin:0;padding:8px">← 뒤로</button></div>'+
      '<div class="wmini" id="vsInfo"></div>';

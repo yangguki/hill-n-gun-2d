@@ -134,21 +134,21 @@ function a1Img(k){ if(A1_IMG[k]) return A1_IMG[k]; const W0=96,H0=96; const [c,x
     ctx.restore(); });
   return A1_IMG[k]=c.toDataURL(); }
 function a1Por(k,big){ const s=big?84:48; let src; if(k==='pancho') src=chImg('hero',true); else if(k==='jwi') src=chImg('jwi',true); else src=a1Img(k);
-  return '<img src="'+src+'" style="width:'+s+'px;height:'+s+'px;border-radius:10px;border:2px solid #3b2a2a;background:#fff6dc;flex:none">'; }
+  return '<img src="'+src+'" style="width:'+s+'px;height:'+s+'px;border-radius:10px;border:2px solid #261910;background:#fff6dc;flex:none">'; }
 const A1_NM={pancho:'판초',masa:'마사',hank:'행크',lucy:'루시',jwi:'쥐돌이',bob:'밥',kiro:'키로 할아버지'};
 function a1Line(k,s){ return '<div style="display:flex;gap:8px;align-items:center;margin:4px 0">'+a1Por(k)+'<div style="flex:1;text-align:left;font-size:13.5px"><b>'+A1_NM[k]+'</b> 「'+s+'」</div></div>'; }
 function a1Card(title,body,btn,fn,extra){ paused=true; ctReset();
   showOv('<div class="board paper" style="max-width:620px"><div class="plank wood">'+title+'</div><div class="boardIn" style="max-height:62vh;overflow:auto">'+body+'</div>'+(extra||'')+'<button class="big" id="bClose">'+btn+'</button></div>','center');
   $('bClose').onclick=()=>{ sfx.click(); paused=false; hideOv(); if(fn) fn(); }; }
 function a1IntroOv(){ a1Log('case');
-  a1Card('1막 · 폴 가족 사건','<div style="display:flex;gap:10px;align-items:center;margin-bottom:4px">'+'<img src="'+a1Img('note')+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #3b2a2a;flex:none"><div style="flex:1;text-align:left"><b style="font-size:16px">하룻밤 사이 금고, 말, 강아지가 사라졌어요!</b><p class="mini" style="margin:3px 0">게시판 쪽지: 「비스킷을 찾아 주세요. 사례는 제 용돈 전부.」 — 루시</p></div></div>'+
+  a1Card('1막 · 폴 가족 사건','<div style="display:flex;gap:10px;align-items:center;margin-bottom:4px">'+'<img src="'+a1Img('note')+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #261910;flex:none"><div style="flex:1;text-align:left"><b style="font-size:16px">하룻밤 사이 금고, 말, 강아지가 사라졌어요!</b><p class="mini" style="margin:3px 0">게시판 쪽지: 「비스킷을 찾아 주세요. 사례는 제 용돈 전부.」 — 루시</p></div></div>'+
     a1Line('lucy','비스킷은 제일 용감해요. 천둥 칠 때만 빼고요.')+a1Line('hank','금고 열쇠? 내 모자 안에… 어, 모자가 어디 갔지?')+a1Line('masa','금고는 잃어도 돼요. 그 애 강아지는 안 돼요.'),
     '단서 찾기 시작!',()=>{ a1Set(2); jToast('반짝이는 곳에 다가가면 단서를 살펴봐요 · 0/3'); }); }
 function a1FamilyOv(){ const a=a1S(), n=a1ClueN();
   const L=a.st===2?a1Line('masa','일단 앉아서 밥부터 드세요. 단서는 '+n+'/3개 찾았네요.'):a.st===3?a1Line('lucy','헛간 통 뒤에서 뭔가 찍찍거렸어요!'):a1Line('hank','번개는 제일 느린 말이에요. 멀리는 못 갔을 거예요.');
   WD.h.hp=WD.h.maxHp; a1Card('폴 가족 집',L+'<p class="mini" style="text-align:center;margin:4px 0">체력이 가득 찼어요</p>','계속하기'); }
 function a1ClueOv(i){ const a=a1S(), c=A1_CLUE[i]; a.clue[i]=1; persist(); a1Log('c'+i); sfx.win&&sfx.win(); const n=a1ClueN();
-  a1Card('단서 '+n+'/3 · '+c.n,'<div style="display:flex;gap:10px;align-items:center"><img src="'+a1Img(['rope','leash','hoof'][i])+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #3b2a2a;flex:none"><p style="flex:1;text-align:left;margin:0;font-size:13.5px">'+c.d+'</p></div>'+a1Line('pancho',c.line)+(n>=3?'<p class="mini" style="text-align:center;margin:4px 0"><b>단서 3개 모두 찾았어요!</b> 헛간 통 뒤에서 찍찍 소리가…</p>':''),
+  a1Card('단서 '+n+'/3 · '+c.n,'<div style="display:flex;gap:10px;align-items:center"><img src="'+a1Img(['rope','leash','hoof'][i])+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #261910;flex:none"><p style="flex:1;text-align:left;margin:0;font-size:13.5px">'+c.d+'</p></div>'+a1Line('pancho',c.line)+(n>=3?'<p class="mini" style="text-align:center;margin:4px 0"><b>단서 3개 모두 찾았어요!</b> 헛간 통 뒤에서 찍찍 소리가…</p>':''),
     n>=3?'목격자를 찾아요':'계속 찾기',()=>{ if(n>=3){ a1Set(3); jToast('헛간 통 뒤에 누가 숨어 있어요!'); } else jToast('다음 단서 · '+n+'/3'); }); }
 function a1MouseOv(){ const a=a1S(); a1Log('jwi');
   a1Card('목격자: 쥐돌이',a1Line('jwi','나 쥐 아니야. 헛간 관리 담당이야!')+'<p class="mini" style="text-align:center;margin:2px 0">판초가 시계방 비스킷 부스러기를 건넸어요. 쥐돌이가 진정했어요.</p>'+
@@ -165,14 +165,14 @@ function a1EndOv(k){ const a=a1S(); paused=true; ctReset();
       a1Line('masa','고마워요. 이제 정말 앉아서 밥부터 드세요.')+a1Line('pancho','잃어버린 건 찾아 줘야지.')+
       '<p class="mini" style="text-align:center;margin:4px 0">루시가 헛간 구석에 쥐돌이 집을 만들어 줬어요 · <b>쥐돌이가 동료로 합류!</b> (쉴 때 「주인공 바꾸기」에서 골라도 돼요)</p>'+
       '<div class="row" style="justify-content:center;gap:10px;font-size:13px"><b>보상</b> 💰 $150 · 경험치 +200 · 폴 가족 감사 선물 (작은 톱니) · 수사 수첩 1쪽</div>','다음',()=>a1EndOv(3)); }
-  if(k===3) return a1Card('헛간 문의 톱니 흠집','<div style="display:flex;gap:10px;align-items:center"><img src="'+a1Img('scratch')+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #3b2a2a;flex:none"><p style="flex:1;text-align:left;margin:0;font-size:13.5px">헛간 문에 톱니 모양 흠집이 <b>7개</b>. 열쇠 조각은 밥이 「째깍」이라는 사람에게 받았대요.<br>그 순간 판초의 톱니 목걸이가 처음으로 <b>째깍</b> 소리를 냈어요.</p></div>'+
+  if(k===3) return a1Card('헛간 문의 톱니 흠집','<div style="display:flex;gap:10px;align-items:center"><img src="'+a1Img('scratch')+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #261910;flex:none"><p style="flex:1;text-align:left;margin:0;font-size:13.5px">헛간 문에 톱니 모양 흠집이 <b>7개</b>. 열쇠 조각은 밥이 「째깍」이라는 사람에게 받았대요.<br>그 순간 판초의 톱니 목걸이가 처음으로 <b>째깍</b> 소리를 냈어요.</p></div>'+
     a1Line('kiro','오늘도 마을이 조용하구나. 새로 열린 문 소식은 없니?')+a1Line('pancho','…문? 무슨 문이요, 키로 할아버지?'),'다음',()=>a1EndOv(4));
-  if(k===4) return a1Card('편지 · 내일 새 의뢰 도착','<div style="display:flex;gap:10px;align-items:center"><img src="'+a1Img('letter')+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #3b2a2a;flex:none"><div style="flex:1;text-align:left;font-size:13.5px"><b style="font-size:16px">내일 새 의뢰 도착</b><p style="margin:4px 0">「판초 수사관님께 — 붉은 협곡에서 금고가 털렸소. 게시판을 확인해 주시오. — 호킨스」</p></div></div>','의뢰 게시판 열기',()=>a1BoardOv());
+  if(k===4) return a1Card('편지 · 내일 새 의뢰 도착','<div style="display:flex;gap:10px;align-items:center"><img src="'+a1Img('letter')+'" style="width:84px;height:84px;border-radius:8px;border:2px solid #261910;flex:none"><div style="flex:1;text-align:left;font-size:13.5px"><b style="font-size:16px">내일 새 의뢰 도착</b><p style="margin:4px 0">「판초 수사관님께 — 붉은 협곡에서 금고가 털렸소. 게시판을 확인해 주시오. — 호킨스」</p></div></div>','의뢰 게시판 열기',()=>a1BoardOv());
 }
 function a1BoardOv(){ const a=a1S(), nb=J_LIST[2], open=(typeof a2Ok==='function'&&!(save.a1&&save.a1.old)&&!window.__noA2W&&!window.__noA1W)||wRegOpen(wRegAt('wild',JO_WIT.x,JO_WIT.y));
   a1Card('먼지마을 의뢰 게시판','<div style="text-align:left;font-size:13.5px">'+
     '<div style="padding:6px 8px;border:2px dashed #8a6a48;border-radius:8px;margin:4px 0;opacity:.8">✔ <b>폴 가족 사건</b> · 해결! 금고 · 번개 · 비스킷 되찾음</div>'+
-    '<div style="padding:6px 8px;border:2px solid #3b2a2a;border-radius:8px;margin:4px 0;background:#fff3c4"><b style="color:#2f6fb0">NEW</b> <b>붉은 협곡 금고 털이</b> · 의뢰인 호킨스 · 붉은 협곡 서쪽<br><span class="mini">'+(open?'호킨스를 찾아가 이야기를 들어요':'Lv이 오르면 붉은 협곡 길이 열려요 · 그동안 현상수배범을 잡아 경험치를 모아요')+'</span></div>'+
+    '<div style="padding:6px 8px;border:2px solid #261910;border-radius:8px;margin:4px 0;background:#fff3c4"><b style="color:#2f6fb0">NEW</b> <b>붉은 협곡 금고 털이</b> · 의뢰인 호킨스 · 붉은 협곡 서쪽<br><span class="mini">'+(open?'호킨스를 찾아가 이야기를 들어요':'Lv이 오르면 붉은 협곡 길이 열려요 · 그동안 현상수배범을 잡아 경험치를 모아요')+'</span></div>'+
     (nb?'<div style="padding:6px 8px;border:2px solid #8a6a48;border-radius:8px;margin:4px 0">수배 전단 · <b>'+nb.name+'</b> · 노란 화살표가 은신처를 가리켜요</div>':'')+'</div>','의뢰 받기',()=>a1Finish()); }
 function a1Finish(){ const a=a1S(); if(a.done) return; a.done=1; a.board=1; a.st=7; const j=save.j; j.met=j.met||{}; j.met.jwi=1; j.caught=j.caught||{}; j.caught[0]=1; j.caught[1]=1; persist(); a1Log('board');
   WD.banner={s:'1막 해결!',sub:'새 의뢰: 붉은 협곡 금고 털이',t:0}; jToast('수사 수첩에 「폴 가족 사건」이 기록됐어요'); if(window.__a1Log) window.__a1Log.push(['done']); }
@@ -288,7 +288,7 @@ function a1DrawChest(c,t){ ctx.save(); ctx.translate(c.x,c.y); softShadow(ctx,0,
 function a1ClueArt(i,t){ if(i===0){ rr(-3,-40,6,40,2); outlineFill('#9a6a40',2); ctx.beginPath(); ctx.arc(0,-26,6,0,6.28); ctx.lineWidth=3; ctx.strokeStyle='#d8b070'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(4,-24); ctx.quadraticCurveTo(18,-10,10,0); ctx.quadraticCurveTo(0,6,14,6); ctx.stroke(); }
   else if(i===1){ ctx.beginPath(); ctx.ellipse(0,-4,12,6,0,0,6.28); ctx.lineWidth=3.4; ctx.strokeStyle='#4f78a8'; ctx.stroke(); ell(10,-4,3,3,'#ffd84c',1.2); ctx.fillStyle='#c98a5a'; for(let k=0;k<4;k++){ ctx.beginPath(); ctx.arc(18+k*7,0+Math.sin(k)*3,2.2,0,6.28); ctx.fill(); } }
   else { ctx.fillStyle='rgba(70,45,25,.7)'; for(let k=0;k<3;k++){ ctx.save(); ctx.translate(-14+k*14,-4-k*6); ctx.beginPath(); ctx.arc(0,0,7,Math.PI*0.15,Math.PI*0.85,true); ctx.lineWidth=3.4; ctx.strokeStyle='rgba(70,45,25,.8)'; ctx.stroke(); ctx.restore(); } T('?',16,-22,14,'#fff4c8','center',3); } }
-function a1Scratch(){ rr(-40,-34,80,70,4); outlineFill('#b88352',2.4); for(let i=0;i<4;i++){ ctx.fillStyle='rgba(90,60,40,.25)'; ctx.fillRect(-38,-30+i*18,76,2); } ctx.strokeStyle='#3b2a2a'; ctx.lineWidth=2.2;
+function a1Scratch(){ rr(-40,-34,80,70,4); outlineFill('#b88352',2.4); for(let i=0;i<4;i++){ ctx.fillStyle='rgba(90,60,40,.25)'; ctx.fillRect(-38,-30+i*18,76,2); } ctx.strokeStyle='#261910'; ctx.lineWidth=2.2;
   for(let i=0;i<7;i++){ const aa=-1.2+i*0.4, r0=22; ctx.beginPath(); ctx.moveTo(Math.cos(aa)*r0,Math.sin(aa)*r0); ctx.lineTo(Math.cos(aa)*(r0+8),Math.sin(aa)*(r0+8)); ctx.stroke(); } a1Gear(0,0,12,7,'rgba(255,216,76,.6)'); }
 function a1Letter(){ rr(-38,-24,76,52,4); outlineFill('#fbf4e0',2.4); ctx.beginPath(); ctx.moveTo(-38,-24); ctx.lineTo(0,6); ctx.lineTo(38,-24); ctx.lineWidth=2.2; ctx.strokeStyle=INK; ctx.stroke(); ctx.beginPath(); ctx.arc(0,6,8,0,6.28); outlineFill('#4f78a8',2); a1Gear(0,6,5,7,'#ffd84c'); T('내일',-20,18,9,INK,'center',0); }
 function a1Note(){ rr(-34,-36,68,72,3); outlineFill('#fff3c4',2.4); ctx.beginPath(); ctx.arc(0,-32,4,0,6.28); outlineFill('#4f78a8',1.6); ctx.strokeStyle='rgba(60,40,30,.7)'; ctx.lineWidth=2; for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(-24,-16+i*11); ctx.lineTo(18-(i%2)*10,-16+i*11); ctx.stroke(); } a1Dog(10,30,0,0); }

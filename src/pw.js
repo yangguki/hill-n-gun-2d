@@ -534,8 +534,8 @@ function drawUfoHud(){
   supHud();
   const u=B.ufo; if(!u) return;
   if(B.ufoBn>0){ const k=B.ufoBn, a=clamp(k/0.4,0,1)*clamp((2.8-k)/0.15,0,1), pop=1+Math.max(0,0.3-(2.8-k))*0.6; ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2-(W<800?65:0),H*0.2+10); ctx.scale(pop,pop);
-    rr(-124,-21,248,42,13); ctx.fillStyle='#3b2a2a'; ctx.fill(); rr(-119,-16,238,32,10); ctx.fillStyle='#ffcf4a'; ctx.fill(); rr(-119,-16,238,12,8); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fill();
-    T('외계 보급이다!',0,1,21,'#3b2a2a','center',0); ctx.restore(); }
+    rr(-124,-21,248,42,13); ctx.fillStyle='#261910'; ctx.fill(); rr(-119,-16,238,32,10); ctx.fillStyle='#ffcf4a'; ctx.fill(); rr(-119,-16,238,12,8); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fill();
+    T('외계 보급이다!',0,1,21,'#261910','center',0); ctx.restore(); }
   if(alDuel()&&u.ships&&['warn','arrive','beam','hover','leave','live'].includes(u.st)){
     const p=VS.p; for(const s of u.ships){ if(AR.div&&Math.sign(s.sy-AR.cy)!==Math.sign(p.y-AR.cy)) continue; const sx=s.sx-CAM.x, sy=s.sy-CAM.y; if(sx>16&&sx<W-16&&sy>TOP&&sy<H-16) continue;
       const a=Math.atan2(sy-H/2,sx-W/2), ex=clamp(W/2+Math.cos(a)*W,26,W-26-(W<800?130:0)), ey=clamp(H/2+Math.sin(a)*H,70,H-26); ctx.save(); ctx.translate(ex,ey); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(-8,-9); ctx.lineTo(-8,9); ctx.closePath(); outlineFill('#7affe0',2.4); ctx.restore(); T('보급',ex,ey-14,9,'#d8fff4','center',3); }

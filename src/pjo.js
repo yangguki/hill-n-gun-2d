@@ -36,7 +36,7 @@ function wLeaveJoseon(){ if(a3Ok()) return a3HubLeave(); const w=save.w, p=joGat
   w.map='wild'; w.x=p.x; w.y=p.y+100; w.hp=WD?WD.h.hp:wMaxHp(); wNear0='s4'; persist(); sfx.win();
   toWild({banner:'넓은 황야로 돌아왔어요',sub:'붉은 협곡 · 낡은 문틀 앞',fade:{sx:p.x,sy:p.y-30,txt:'붉은 협곡'}}); }
 function wJoLockedOv(st){ st=st||joGateInfo();
-  const row=(ok,t)=>'<div style="font-size:14px;font-weight:800;margin:3px 0;text-align:left"><span style="display:inline-block;width:20px;height:20px;border-radius:10px;border:2px solid #3b2a2a;background:'+(ok?'#8fe3a8':'#f2d9a0')+';text-align:center;line-height:17px;font-size:12px;margin-right:6px">'+(ok?'●':'○')+'</span>'+t+'</div>';
+  const row=(ok,t)=>'<div style="font-size:14px;font-weight:800;margin:3px 0;text-align:left"><span style="display:inline-block;width:20px;height:20px;border-radius:10px;border:2px solid #261910;background:'+(ok?'#8fe3a8':'#f2d9a0')+';text-align:center;line-height:17px;font-size:12px;margin-right:6px">'+(ok?'●':'○')+'</span>'+t+'</div>';
   showOv('<div class="board paper" style="max-width:560px"><div class="plank wood">낡은 문틀 · 조선 차원</div><div class="boardIn"><div style="display:flex;gap:12px;align-items:center"><img src="'+joGateImg('locked')+'" style="width:84px;height:84px"><div style="flex:1;text-align:left">'+
     '<b style="font-size:16px">문틀이 아직 잠들어 있어요</b><p style="margin:4px 0;font-size:13px">바람 소리만 나는 낡은 문틀 · 줄에 걸린 종이가 흔들려요</p>'+
     row(st.clueOk,'사건 단서 모으기 · 지금 '+st.clueN+'/3')+row(st.catchOk,'또는 수배범 생포 '+st.need+'명 · 지금 '+Math.min(st.catchN,st.need)+'/'+st.need)+row(st.lvOk,'레벨 Lv'+st.needLv+' · 지금 Lv'+st.lv)+

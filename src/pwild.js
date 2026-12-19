@@ -22,7 +22,7 @@ const S_WEPS=['crystal','orb','beam','goo','hole','ufo'];
 const WILD_GROUPS=[[650,900,2],[1000,1400,3],[1250,450,3],[450,1750,2],[1750,900,3],[2100,420,3],[2450,1650,4],[1850,1850,3],[2950,560,4],[3500,520,4],[3400,880,3],[3100,1820,4],[3700,1900,4],[4000,1650,4],[3300,1450,3]];
 const STAR_GROUPS=[[800,500,3],[900,1400,3],[1500,900,4],[1700,380,3],[1800,1500,4],[2400,1400,3]];
 const W_RN=['모래 황야','붉은 협곡','광산 언덕','전설의 땅','별나라'];
-const W_GC=[['#e6cf92','#e2ca8b'],['#eebf8c','#eab784'],['#d2c2a8','#cdbca2'],['#f5e19c','#f2dc94'],['#5b4a8c','#59488a'],['#2a2026','#2a2026'],['#b9b585','#a9a476']];
+const W_GC=[['#f0d59a','#e8c888'],['#f0c48a','#e6b478'],['#d8c4a4','#d0ba98'],['#f6e2a4','#f0d894'],['#5b4a8c','#59488a'],['#2a2026','#2a2026'],['#b9b585','#a9a476']];
 const W_EC=['#9fd0ff','#ffb36b','#8f7fd0','#e0b040','#7ff0c8','#ffffff','#9fd0ff'];
 function wOn(){ return jOn()&&!window.__jMap; }
 function wRegAt(map,x,y){ if(map==='town'||map==='rdd'||map==='rdf'||awMap(map)) return 0; if(map==='star') return 4; if(map==='jo') return 6; if(map&&map[0]==='c'&&map[1]==='v') return 5; if(x<W_BX1) return 0; if(x<W_BX2) return 1; return y<W_BY?2:3; }
@@ -446,6 +446,7 @@ function drawWild(t){
   // 지도 끝
   ctx.strokeStyle=star?'rgba(200,170,255,.6)':'rgba(120,80,40,.45)'; ctx.lineWidth=6; ctx.setLineDash([14,10]); ctx.strokeRect(18,22,M.w-36,M.h-40); ctx.setLineDash([]);
   if(!star&&vis(1200,500,500)) cvDrawRails(t); }
+  if(typeof brawlWildRim==='function') brawlWildRim(D,M,x0,x1,y0,y1);
   // 그림 목록 (y 정렬)
   onbDrawGround(t); a1DrawGround(t); rdDrawGround(t); awDrawGround(t);
   const list=[];
@@ -533,7 +534,7 @@ function wDrawPoi(p,t){ const x=p.x, y=p.y, j=save.j; if(p.cv) return cvDrawPoi(
   if(p.k==='hide'){ const i=p.i, c=J_LIST[i], cau=!!j.caught[i], open=jChOpen(c.ci);
     ctx.save(); ctx.translate(x,y); softShadow(ctx,0,12,44,10,0.3);
     rr(-34,-40,68,44,4); outlineFill(cau?'#a88a6a':'#8a5a38',2.6); ctx.beginPath(); ctx.moveTo(-40,-40); ctx.lineTo(0,-62); ctx.lineTo(40,-40); ctx.closePath(); outlineFill('#6a4428',2.6);
-    rr(-8,-22,16,26,2); outlineFill('#3b2a2a',2);
+    rr(-8,-22,16,26,2); outlineFill('#261910',2);
     ctx.save(); ctx.translate(22,-24); ctx.rotate(0.06); rr(-11,-14,22,28,2); outlineFill('#fff4dc',1.8); ctx.beginPath(); ctx.arc(0,-2,6,0,6.28); ctx.fillStyle=c.col; ctx.fill(); ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.stroke(); ctx.restore();
     let sa=1; if(WD.stamp&&!WD.stamp.star&&WD.stamp.i===i){ sa=clamp((WD.stamp.t-0.3)/0.5,0,1); }
     if(cau&&sa>0){ const sc=WD.stamp&&WD.stamp.i===i?1+1.5*(1-sa):1; ctx.save(); ctx.translate(0,-22); ctx.rotate(-0.22); ctx.scale(sc,sc); ctx.globalAlpha=sa; rr(-38,-12,76,24,5); ctx.fillStyle='rgba(255,255,255,.75)'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='#2f7a3f'; ctx.stroke(); T('CAUGHT',0,1,15,'#2f7a3f','center',0); ctx.restore(); }

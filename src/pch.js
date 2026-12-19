@@ -5,11 +5,11 @@
    ===================================================================== */
 const HC=(()=>{
 let NOGUN=false;
-const INK='#3b2a2a';
+const INK='#261910';
 function rr(ctx,x,y,w,h,r){ r=Math.min(r||0,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function outlineFill(ctx,fill,lw){ ctx.lineJoin='round'; ctx.lineCap='round'; ctx.lineWidth=(lw||3)*1.14; ctx.strokeStyle=INK; ctx.fillStyle=muteCol(fill); ctx.fill(); ctx.stroke(); }
 function ell(ctx,x,y,rx,ry,fill,lw,rot){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,6.2832); if(lw===0){ ctx.fillStyle=muteCol(fill); ctx.fill(); } else outlineFill(ctx,fill,lw); }
-function softShadow(ctx,x,y,rx,ry,a){ ctx.save(); ctx.translate(x,y); ctx.scale(1,ry/rx); const g=ctx.createRadialGradient(0,0,0,0,0,rx); g.addColorStop(0,'rgba(20,10,8,'+(a||0.36)+')'); g.addColorStop(0.7,'rgba(20,10,8,'+((a||0.32)*0.5)+')'); g.addColorStop(1,'rgba(20,10,8,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,rx,0,6.28); ctx.fill(); ctx.restore(); }
+function softShadow(ctx,x,y,rx,ry,a){ const aa=a||0.38; ctx.save(); ctx.translate(x+rx*0.18,y+ry*0.12); ctx.scale(1,ry/Math.max(1,rx)); const g=ctx.createRadialGradient(0,0,0,0,0,rx); g.addColorStop(0,'rgba(72,36,16,'+aa+')'); g.addColorStop(0.62,'rgba(72,36,16,'+(aa*0.5)+')'); g.addColorStop(1,'rgba(72,36,16,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,rx,0,6.28); ctx.fill(); ctx.restore(); }
 function starPath(ctx,x,y,r,rot){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=(rot||0)+i*Math.PI/5-Math.PI/2, q=i%2?r*0.45:r; ctx[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);} ctx.closePath(); }
 const ERA={
   west:{n:'서부',sub:'마차 보급',c:'#e8c36a'},
@@ -818,7 +818,7 @@ function chInfo(id){ const c=chById(id), m=CH_MOD[c.id]||{}; return c.name+' · 
 function showChSelect(back){
   SC='chsel'; setTip(''); const cur=myCh(); const c=chById(cur);
   let h='<div class="hdr" style="font-size:17px;margin:0">캐릭터를 골라요 · 대결 · 친구 대전 · 3대3에 함께 나가요</div><div class="chgrid">';
-  for(const q of CH_LIST){ const e=HC.ERA[q.era]; h+='<button class="rv chcard'+(cur===q.id?' on':'')+'" data-ch="'+q.id+'"><img src="'+chImg(q.id)+'"><b>'+q.short+'</b><small style="color:#3b2a2a">'+q.role+'</small><small class="era" style="background:'+(e?e.c:'#e8c36a')+'">'+(e?e.n:'서부')+'</small></button>'; }
+  for(const q of CH_LIST){ const e=HC.ERA[q.era]; h+='<button class="rv chcard'+(cur===q.id?' on':'')+'" data-ch="'+q.id+'"><img src="'+chImg(q.id)+'"><b>'+q.short+'</b><small style="color:#261910">'+q.role+'</small><small class="era" style="background:'+(e?e.c:'#e8c36a')+'">'+(e?e.n:'서부')+'</small></button>'; }
   h+='</div><div class="row" style="align-items:center;gap:8px;max-width:780px;width:100%;margin:0"><div class="chbig"><img src="'+chImg(cur,true)+'"></div><div class="wmini chdesc" id="chInfo" style="flex:1;text-align:left"><b style="font-size:14px">'+c.name+'</b> · '+c.role+' · 기본 총 '+(VG[c.gun]?VG[c.gun].name:c.gunN)+'<br>「'+c.line+'」<br>특기 <b>'+c.skill+'</b>: '+((CH_MOD[c.id]||{}).tip||c.skillD)+'<br><span style="opacity:.8">'+chStatTxt(c)+'</span></div>'+
      '<div class="chbtns"><button class="big" id="chGo">이 캐릭터로!</button><button class="big sm" id="chGun">기본 총도 같이</button></div></div>';
   showOv(h,'center');

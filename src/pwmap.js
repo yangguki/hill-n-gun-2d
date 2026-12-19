@@ -255,7 +255,7 @@ function wmCard(){ const el=$('wmCard'); if(!el) return; const k=WMS.sel||1, p=W
   const tag=here?'지금 여기':(st==='next'?(u>=13&&k===1?'돌아갈 곳':'다음 목표'):(st==='seen'?'다녀온 곳':'안개 속'));
   const body=st==='fog'?'아직 안개에 덮여 있어요. 앞의 목적지를 먼저 다녀오면 길이 열려요.':p.info;
   const ot=wmObjText(); const col=st==='fog'?'#8a7f6a':(st==='next'?'#b07a10':'#2f7a3f');
-  el.innerHTML='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:14px">'+p.n+'. '+p.name+'</b><span style="font-size:10.5px;padding:1px 7px;border:2px solid #3b2a2a;border-radius:9px;background:'+(p.k==='gate'?'#d9c6ff':'#ffe9a8')+'">'+(p.k==='gate'?'차원문':'마을')+'</span><span style="font-size:11px;font-weight:900;color:'+col+'">'+tag+'</span></div>'
+  el.innerHTML='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:14px">'+p.n+'. '+p.name+'</b><span style="font-size:10.5px;padding:1px 7px;border:2px solid #261910;border-radius:9px;background:'+(p.k==='gate'?'#d9c6ff':'#ffe9a8')+'">'+(p.k==='gate'?'차원문':'마을')+'</span><span style="font-size:11px;font-weight:900;color:'+col+'">'+tag+'</span></div>'
     +'<div style="font-size:12px;line-height:1.35;margin-top:3px">'+body+'</div>'
     +'<div style="font-size:11px;margin-top:4px;padding-top:3px;border-top:2px dotted rgba(59,42,42,.35);font-weight:800">'+ot.t+(ot.s?' <span style="opacity:.75;font-weight:700">· '+ot.s+'</span>':'')+'</div>';
   const cv=WMS.cv, wrap=$('wmWrap'); if(!cv||!wrap) return; const w=wrap.clientWidth, h=wrap.clientHeight, ax=p.x/WM_W*w, ay=p.y/WM_H*h;
@@ -265,9 +265,9 @@ function wmFrame(){ if(!WMS.open||!WMS.cv||!WMS.cv.isConnected){ WMS.raf=0; retu
 function wmOpen(o){ o=o||{}; if(WMS.open) return false; if(typeof wOvShown==='function'&&wOvShown()&&!o.force) return false;
   WMS.open=true; WMS.back=o.back||null; { const m=$('mini'); WMS.miniD=m?m.style.display:''; if(m) m.style.display='none'; } WMS.wasPaused=paused; WMS.rects={}; WMS.route=null; WMS.fog=null;
   if(SC==='wild'){ paused=true; ctReset(); if($('pauseB')) $('pauseB').textContent='▶'; }
-  showOv('<div id="wmWrap" style="position:relative;flex:0 0 auto;border-radius:14px;overflow:hidden;box-shadow:0 5px 0 #3b2a2a,0 0 0 3px #3b2a2a;background:#e8d5a3"><canvas id="wmCv" style="display:block;touch-action:none"></canvas>'
-    +'<button class="big sm" id="bClose" type="button" style="position:absolute;top:8px;right:8px;width:auto;margin:0;padding:5px 12px;font-size:13px;border-width:3px;border-radius:12px;box-shadow:0 3px 0 #3b2a2a">닫기 ✕</button>'
-    +'<div id="wmCard" class="paper" style="position:absolute;max-width:min(300px,46%);padding:6px 10px 7px;border:3px solid #3b2a2a;border-radius:14px;box-shadow:0 3px 0 #3b2a2a;color:#3b2a2a;pointer-events:none"></div></div>','center');
+  showOv('<div id="wmWrap" style="position:relative;flex:0 0 auto;border-radius:14px;overflow:hidden;box-shadow:0 5px 0 #261910,0 0 0 3px #261910;background:#e8d5a3"><canvas id="wmCv" style="display:block;touch-action:none"></canvas>'
+    +'<button class="big sm" id="bClose" type="button" style="position:absolute;top:8px;right:8px;width:auto;margin:0;padding:5px 12px;font-size:13px;border-width:3px;border-radius:12px;box-shadow:0 3px 0 #261910">닫기 ✕</button>'
+    +'<div id="wmCard" class="paper" style="position:absolute;max-width:min(300px,46%);padding:6px 10px 7px;border:3px solid #261910;border-radius:14px;box-shadow:0 3px 0 #261910;color:#261910;pointer-events:none"></div></div>','center');
   WMS.cv=$('wmCv'); $('bClose').onclick=()=>{ wmClose(); }; $('bClose').addEventListener('pointerdown',e=>e.stopPropagation());
   WMS.cv.addEventListener('pointerdown',ev=>{ ev.preventDefault(); ev.stopPropagation(); const r=WMS.cv.getBoundingClientRect(); const n=wmPick((ev.clientX-r.left)/r.width*WM_W,(ev.clientY-r.top)/r.height*WM_H); wmTapN(n); });
   WMS.sel=wmObj()||wmHere(); wmLayout(); wmDraw(); wmCard(); WMS.raf=requestAnimationFrame(wmFrame); return true; }

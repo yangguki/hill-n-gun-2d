@@ -213,7 +213,7 @@ function awIncDone(k){ const C=awC(), A=awSv(), D=WD, P=C.INC[k], R=awR(), coin=
   const fin=()=>{ if(n>=N) C.onAll(); };
   if(window.__awNoCard){ fin(); return; }
   const img=C.cardImg?C.cardImg(k):'';
-  a1Card('사건 해결 · '+T[0],(img?'<div style="display:flex;gap:10px;align-items:center"><img src="'+img+'" style="width:72px;height:72px;border-radius:8px;border:2px solid #3b2a2a;flex:none;background:#fff8e6"><p style="flex:1;font-size:13.5px;margin:4px 0;text-align:left">'+T[1]+'</p></div>':'<p style="font-size:13.5px;margin:4px 0">'+T[1]+'</p>')+'<p style="margin:6px 0;font-size:13px"><b>📒 '+T[2]+'</b> · 단서 '+n+'/'+N+' · 현상금 $'+coin+' · 경험치 +'+xp+'</p>'+(n>=N?'<p style="margin:4px 0;font-size:13px"><b>'+C.allTxt+'</b></p>':'<p class="mini" style="margin:2px 0">남은 사건: '+C.ORDER.filter(q=>A.inc[q]<2).map(q=>C.INC[q].n).join(' · ')+'</p>'),'계속',fin); }
+  a1Card('사건 해결 · '+T[0],(img?'<div style="display:flex;gap:10px;align-items:center"><img src="'+img+'" style="width:72px;height:72px;border-radius:8px;border:2px solid #261910;flex:none;background:#fff8e6"><p style="flex:1;font-size:13.5px;margin:4px 0;text-align:left">'+T[1]+'</p></div>':'<p style="font-size:13.5px;margin:4px 0">'+T[1]+'</p>')+'<p style="margin:6px 0;font-size:13px"><b>📒 '+T[2]+'</b> · 단서 '+n+'/'+N+' · 현상금 $'+coin+' · 경험치 +'+xp+'</p>'+(n>=N?'<p style="margin:4px 0;font-size:13px"><b>'+C.allTxt+'</b></p>':'<p class="mini" style="margin:2px 0">남은 사건: '+C.ORDER.filter(q=>A.inc[q]<2).map(q=>C.INC[q].n).join(' · ')+'</p>'),'계속',fin); }
 function awGunGift(o){ o=o||a1S(); if(o.gun) return; const G=gInit(), cur=G.eq.gun, gr=Math.min(3,Math.max(2,((cur&&cur.g)|0)+1)), cw=wGun().id, k=GUNS[cw]?cw:'revolver'; const it=gMk('gun',gr,1,k); gTake(it,true); gEquip(it.id); o.gun=1; if(o===save.a1) a1Log('gun'); jToast((awC().giftTxt||'캠프 상자: ')+it.n+' 장착!'); }
 /* ---- 보급 상자 ---- */
 function awSupNext(){ const A=awSv(); return 20+A.sup*30; }
@@ -256,7 +256,7 @@ function awObjTxt(){ const C=awC(), ph=C.ph(), A=awSv(), R=(WD&&WD.aw)||{}; cons
   return ''; }
 function awDrawWagon(t,done){ const P=AW_INC.wagon, x=P.x, y=P.y; ctx.save(); ctx.translate(x,y); softShadow(ctx,0,4,70,12,0.3);
   const tilt=done?0:-0.08; ctx.rotate(tilt);
-  for(const [wx,miss] of[[-38,!done],[40,false]]){ if(miss) continue; ctx.beginPath(); ctx.arc(wx,-14,17,0,6.28); twFill('#8a5a34',2.2); ctx.beginPath(); ctx.arc(wx,-14,11,0,6.28); twFill('#d8b07a',1.6); ctx.strokeStyle=TW_INK; ctx.lineWidth=1.6; for(let k=0;k<6;k++){ const a=k*1.05+(done?t*2:0); ctx.beginPath(); ctx.moveTo(wx,-14); ctx.lineTo(wx+Math.cos(a)*11,-14+Math.sin(a)*11); ctx.stroke(); } }
+  for(const [wx,miss] of[[-38,!done],[40,false]]){ if(miss) continue; ctx.beginPath(); ctx.arc(wx,-14,17,0,6.28); twFill('#8a5a34',2.2); ctx.beginPath(); ctx.arc(wx,-14,11,0,6.28); twFill('#d8b07a',1.6); ctx.strokeStyle=TW_INK; ctx.lineWidth=1.6; for(let k=0;k<8;k++){ const a=k*0.785+(done?t*2:0); ctx.beginPath(); ctx.moveTo(wx,-14); ctx.lineTo(wx+Math.cos(a)*11,-14+Math.sin(a)*11); ctx.stroke(); } }
   rr(-56,-66,112,46,8); twFill('#b5793f',2.4); rr(-50,-60,30,22,4); twFill('#fff2cc',1.6); rr(20,-60,30,22,4); twFill('#fff2cc',1.6); rr(-60,-76,120,12,5); twFill('#7a4f2e',2); rr(-14,-60,28,40,4); twFill('#8a5a34',1.8);
   for(let k=0;k<3;k++){ rr(-40+k*26,-92,22,16,4); twFill(['#e6c07a','#c99a5a','#f0d49a'][k],1.6); }
   ctx.restore(); if(!done){ ctx.save(); ctx.translate(x-110,y+30); ctx.rotate(1.2); ctx.beginPath(); ctx.arc(0,0,16,0,6.28); twFill('#8a5a34',2); ctx.restore(); }
