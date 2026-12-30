@@ -96,7 +96,8 @@
     const xa = x0 - 60, ya = y0 - 60, w = (x1 - x0) + 120, h = (y1 - y0) + 120;
     const cv = ctx.canvas, m = ctx.getTransform();
     let img = null;
-    try { img = ctx.getImageData(0, 0, cv.width, cv.height); } catch(e) { img = null; }
+    if(window.__catPix && window.__catPix.fresh && window.__catPix.w===cv.width && window.__catPix.h===cv.height){ img = window.__catPix; window.__catPix.fresh = false; }
+    else try { img = ctx.getImageData(0, 0, cv.width, cv.height); } catch(e) { img = null; }
     const kindAt = (wx, wy) => {           // 0 = sand, 1 = road, -1 = other (prop/shadow) -> skip
       if(!img) return 0;
       const px = Math.round(m.a*wx + m.c*wy + m.e), py = Math.round(m.b*wx + m.d*wy + m.f);

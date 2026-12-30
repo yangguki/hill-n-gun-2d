@@ -17,10 +17,42 @@
   // Pixel-level flatten of the ground buffer: every ground pixel becomes warm #e3cca4,
   // road pixels (lighter than the surrounding sand) become only slightly lighter #e9d5b0.
   // Sparse grass/pebbles kept in small amounts.
+  let CAT_WASM = null, CAT_WASM_TRIED = false;
+  function catGroundWasm(){
+    if(CAT_WASM_TRIED) return CAT_WASM;
+    CAT_WASM_TRIED = true;
+    try {
+      const b64 = "AGFzbQEAAAABCQFgBH9/f38BfQMCAQAFBAEAwAIHFAIGbWVtb3J5AgAHcHJvY2VzcwAACpwGAZkGAgt/B31BACEEQQAhBQJAA0AgBCADTw0BIAAgBWotAACzQ4cWmT6UIAAgBWpBAWotAACzQ6JFFj+UkiAAIAVqQQJqLQAAs0PVeOk9lJIhECABIARBAnRqIBA4AgAgBEEBaiEEIAVBBGohBQwACwsgA0EGakEHbiEHQQAhBkEAIQQCQANAIAQgA08NASACIAZBAnRqIAEgBEECdGoqAgA4AgAgBkEBaiEGIARBB2ohBAwACwsgB0EBdiEMQQAhCCAHQQFrIQkCQANAIAggCU8NASAIIAlqQQF2IQ0gAiANQQJ0aioCACEPIAghCiAJIQsCQANAIAogC0sNAQJAA0AgAiAKQQJ0aioCACAPXUUNASAKQQFqIQoMAAsLAkADQCACIAtBAnRqKgIAIA9eRQ0BIAtBAWshCwwACwsgCiALTQRAIAIgCkECdGoqAgAhFSACIApBAnRqIAIgC0ECdGoqAgA4AgAgAiALQQJ0aiAVOAIAIApBAWohCiALQQFrIQsLDAALCyAMIAtNBEAgCyEJBSAMIApPBEAgCiEIBQwDCwsMAAsLIAIgDEECdGoqAgAhD0EAIQRBACEFAkADQCAEIANPDQEgACAFai0AALMhESAAIAVqQQFqLQAAsyESIAAgBWpBAmotAACzIRMgASAEQQJ0aioCACEQIBAgD0MAABBBkl4gESATQwAAoEGSXnEEQCAQIA+TQwAAEEGTQwAAYEGVIRQgFEMAAIA/XgRAQwAAgD8hFAsgACAFakMAAGNDIBRDAADAQJSSQwAAAD+SjvwBOgAAIAAgBWpBAWpDAABMQyAUQwAAEEGUkkMAAAA/ko78AToAACAAIAVqQQJqQwAAJEMgFEMAAEBBlJJDAAAAP5KO/AE6AAAFIBIgEUMAAABAk14gEiATQwAAkEGSXnEEQCAAIAVqQasBOgAAIAAgBWpBAWpBtgE6AAAgACAFakECakH6ADoAAAUgACAFakHjAToAACAAIAVqQQFqQcwBOgAAIAAgBWpBAmpBpAE6AAALCyAEQQFqIQQgBUEEaiEFDAALCyAPCw==";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+      const mod = new WebAssembly.Module(bytes);
+      CAT_WASM = new WebAssembly.Instance(mod).exports;
+    } catch(e) { CAT_WASM = null; }
+    return CAT_WASM;
+  }
   function catGround(x0, x1, y0, y1){
     const cv = ctx.canvas, m = ctx.getTransform();
     const img = ctx.getImageData(0, 0, cv.width, cv.height), d = img.data;
     const Wd = cv.width, Hd = cv.height;
+    let usedWasm = false;
+    const wasm = catGroundWasm();
+    if(wasm){
+      const n = Wd * Hd;
+      const pix = 0;
+      const lum = (d.length + 15) & ~15;
+      const samp = lum + ((n * 4 + 15) & ~15);
+      const need = samp + ((Math.ceil(n / 7) * 4 + 15) & ~15);
+      if(wasm.memory.buffer.byteLength < need){
+        const pages = Math.ceil((need - wasm.memory.buffer.byteLength) / 65536);
+        wasm.memory.grow(pages);
+      }
+      new Uint8Array(wasm.memory.buffer).set(d, pix);
+      wasm.process(pix, lum, samp, n);
+      d.set(new Uint8Array(wasm.memory.buffer, pix, d.length));
+      usedWasm = true;
+    }
+    if(!usedWasm){
     const lum = new Float32Array(Wd * Hd);
     for(let p = 0, i = 0; p < Wd*Hd; p++, i += 4) lum[p] = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
     // local mean via coarse blocks to detect roads (roads are lighter, broad areas)
@@ -49,7 +81,13 @@
         d[i] = 0xe3; d[i+1] = 0xcc; d[i+2] = 0xa4;
       }
     }
+    }
     ctx.putImageData(img, 0, 0);
+    if(usedWasm && wasm){
+      window.__catPix = {data: new Uint8ClampedArray(wasm.memory.buffer, 0, d.length), w: Wd, h: Hd, fresh: true};
+    } else {
+      window.__catPix = {data: new Uint8ClampedArray(d), w: Wd, h: Hd, fresh: true};
+    }
     // sparse tiny pebbles / grass ticks in world coords
     ctx.save();
     const xa = x0 - 60, ya = y0 - 60, w = (x1 - x0) + 120, h = (y1 - y0) + 120;
@@ -67,6 +105,35 @@
       }
     }
     ctx.restore();
+    // Patch pebble/grass pixels drawn above into the cached recolor buffer so scatter can sample it.
+    if(window.__catPix && window.__catPix.fresh){
+      const cp = window.__catPix;
+      const mm = ctx.getTransform();
+      const sc = Math.hypot(mm.a, mm.b) || 1;
+      const rad = Math.ceil(16 * sc) + 2;
+      const put = (wx, wy) => {
+        const sx = Math.round(mm.a*wx + mm.c*wy + mm.e);
+        const sy = Math.round(mm.b*wx + mm.d*wy + mm.f);
+        let x = sx - rad, y = sy - rad, w = rad*2, h = rad*2;
+        if(x < 0){ w += x; x = 0; }
+        if(y < 0){ h += y; y = 0; }
+        if(x + w > cp.w) w = cp.w - x;
+        if(y + h > cp.h) h = cp.h - y;
+        if(w <= 0 || h <= 0) return;
+        const part = ctx.getImageData(x, y, w, h).data;
+        for(let yy = 0; yy < h; yy++){
+          const src = yy * w * 4;
+          const dst = ((y + yy) * cp.w + x) * 4;
+          cp.data.set(part.subarray(src, src + w*4), dst);
+        }
+      };
+      for(let gy = gy0; gy <= gy1; gy++) for(let gx = gx0; gx <= gx1; gx++){
+        const hs = wHash(gx*7+3, gy*5+1);
+        if(hs > 0.30) continue;
+        const px = gx*64 + wHash(gx+11, gy)*56, py = gy*64 + wHash(gx, gy+17)*56;
+        put(px, py);
+      }
+    }
   }
   if(typeof townDrawFloor === 'function'){
     const _townFloor = townDrawFloor;
