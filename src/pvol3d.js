@@ -736,6 +736,11 @@
       if(typeof wDrawSpark === 'function') wDrawSpark(f);
       ctx.restore();
     }
+    // World props are projected with the camera, while the cliff/sky backdrop is screen-fixed.
+    // Repaint the backdrop after props so they pass behind the cliff instead of sliding across it.
+    // The hero is drawn again afterwards so standing on the north rim stays visible.
+    drawVolBackLayer(D.map, cx, W, H, horizY);
+    if(typeof window.__catPalBack==='function') window.__catPalBack(D.map, horizY);
     if(h){
       const { py, ps } = projY(h.y);
       ctx.save(); ctx.translate(W * 0.5, py); ctx.scale(ps * WZ, ps * WZ); ctx.translate(-camCenterX, -h.y);
