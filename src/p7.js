@@ -491,14 +491,16 @@ function toResult(win){
 function pt(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*(W/r.width),y:(ev.clientY-r.top)*(H/r.height)}; }
 const ptype=ev=>ev.pointerType==='mouse'?'mouse':'touch';
 cv.addEventListener('pointerdown',ev=>{ ev.preventDefault(); audioInit(); try{cv.setPointerCapture(ev.pointerId);}catch(e){} const p=pt(ev);
+  if(SC==='wild'&&typeof uiV5BDown==='function'&&uiV5BDown(p,ev.pointerId,ptype(ev),ev.button)) return;
   if(SC==='wild'&&wmMiniHit(p)) return;
   if(SC==='battle'||SC==='vs'||SC==='tm'||SC==='wild'||SC==='boss'){ ctDown(ev.pointerId,p.x,p.y,ptype(ev),ev.button); return; }
   if(SC==='journey'){ jDown(p); return; }
   if(SC==='village') villageTap(p); else if(SC==='map') mapTap(p); else if(SC==='duel') duelShoot();
 });
-cv.addEventListener('pointermove',ev=>{ const p=pt(ev); if(SC==='journey'){ jMove(p); return; } ctMoveEv(ev.pointerId,p.x,p.y,ptype(ev)); });
+cv.addEventListener('pointermove',ev=>{ const p=pt(ev); if(SC==='wild'&&typeof uiV5BMove==='function'&&uiV5BMove(p,ev.pointerId,ptype(ev))) return; if(SC==='journey'){ jMove(p); return; } ctMoveEv(ev.pointerId,p.x,p.y,ptype(ev)); });
 cv.addEventListener('wheel',ev=>{ if(SC!=='journey') return; ev.preventDefault(); J.cx=clamp(J.cx+(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?ev.deltaX:ev.deltaY),0,Math.max(0,J_WW()-W)); },{passive:false});
 function pup(ev){
+  if(SC==='wild'&&typeof uiV5BUp==='function'&&uiV5BUp(pt(ev),ev.pointerId,ptype(ev))) return;
   if(SC==='journey'){ jUp(pt(ev)); return; }
   if(CT.mv&&CT.mv.id===ev.pointerId&&ptype(ev)==='mouse'){ CT.mv=null; for(const k of Object.keys(CT.pressed)) if(CT.pressed[k]===ev.pointerId) delete CT.pressed[k]; if(CT.dyn&&CT.dyn.id===ev.pointerId) throwDyn(); return; }
   if(ptype(ev)==='mouse'){ if(ev.button===2){ if(CT.dyn&&CT.dyn.src==='mouse') throwDyn(); } else { if(CT.mouse.down) releaseAim('mouse',ev.pointerId); CT.mouse.down=false; CT.mouse.id=null; for(const k of Object.keys(CT.pressed)) if(CT.pressed[k]===ev.pointerId) delete CT.pressed[k]; if(CT.dyn&&CT.dyn.src==='btn'&&CT.dyn.id===ev.pointerId) throwDyn(); } return; }
@@ -511,6 +513,7 @@ document.addEventListener('touchmove',e=>{ if(!(e.target.closest&&(e.target.clos
 document.addEventListener('touchstart',e=>{ if(e.touches.length>1&&!(e.target.closest&&(e.target.closest('.ov')||e.target.closest('#mini')))) e.preventDefault(); },{passive:false});
 let lastTE=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTE<350&&!(e.target.closest&&(e.target.closest('.ov')||e.target.closest('#mini')))) e.preventDefault(); lastTE=n; },{passive:false});
 window.addEventListener('keydown',e=>{ keys[e.key]=true;
+  if(SC==='wild'&&typeof uiV5BKey==='function'&&uiV5BKey(e)) return;
   if(e.key===' '){ e.preventDefault(); if(inPlay()) actRoll(); else if(SC==='duel') duelShoot(); }
   if((e.key==='r'||e.key==='R')&&inPlay()&&!e.repeat) actReload();
   if((e.key==='f'||e.key==='F')&&inPlay()&&!e.repeat) actPunch();
@@ -586,7 +589,7 @@ function frame(now){
   try{
     if(!paused&&!rotOn&&!window.__freeze){ let d=dt; while(d>0){ const s=Math.min(d,1/40); step(s); stepWild(s); tbStep(s); stepDuel(s); stepVS(s); stepTM(s); d-=s; } }
     if(NET.role) netFrame(dt);
-    uiBagTick(); { const bv=uiBagAvail(); if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; miniHitPads(); } }
+    uiBagTick(); if(SC==='wild'&&$('mini').style.display!=='none') $('mini').style.display='none'; { const bv=uiBagAvail(); if(bv!==_bagV){ _bagV=bv; $('bagB').style.display=bv?'':'none'; miniHitPads(); } }
     if(TNET.role==='host'&&TM){ tmNetFrame(dt); tmHostPerfFrame(); }
     ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
     if(SC==='battle'&&B){ drawBattle(); }

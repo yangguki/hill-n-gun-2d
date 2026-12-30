@@ -11,7 +11,7 @@ const TOWN_BLD=[
   {id:'store',x:1140,y:350,w:210,h:120,wall:'#f0e2b8',roof:'#6aa080',sign:'잡화점',awn:1},
   {id:'diner',x:470,y:560,w:190,h:110,wall:'#f3dcae',roof:'#d8a050',sign:'식당'},
   {id:'clock',x:1450,y:395,w:90,h:170,wall:'#efe4c8',roof:'#5f7fa8',sign:'키로의 시계탑',clock:1},
-  {id:'tower',x:1650,y:760,w:70,h:120,wall:'#b98a5a',roof:'#6f8aa8',tower:1}];
+  {id:'tower',x:1650,y:760,w:70,h:120,wall:'#b98a5a',roof:'#6f8aa8',sign:'망루',tower:1}];
 const TOWN_NPC=[
   {id:'masa',n:'마사 폴',k:'masa',x:300,y:915},
   {id:'hank',n:'행크 폴',k:'hank',x:430,y:920},
@@ -131,9 +131,99 @@ function townArch(x,y,t){ ctx.save(); ctx.translate(x,y); ctx.beginPath(); ctx.m
   ctx.restore(); townTag(x,y-129,'황야로 가는 문','#fff4dc');
   if(!lowfx()) for(let i=0;i<3;i++){ const pu=(t*1.6+i*0.33)%1; ctx.save(); ctx.globalAlpha=0.8*(1-pu); ctx.translate(x,y-150+i*30+pu*12); ctx.beginPath(); ctx.moveTo(-14,-6); ctx.lineTo(0,6); ctx.lineTo(14,-6); ctx.lineWidth=5; ctx.strokeStyle=TW_INK; ctx.stroke(); ctx.lineWidth=3; ctx.strokeStyle='#ffd24c'; ctx.stroke(); ctx.restore(); } }
 /* ---- 이름판 · 말풍선 ---- */
-function townTag(x,y,s,col){ ctx.save(); ctx.font='800 11px '+FONT; const w=Math.max(44,ctx.measureText(s).width+18), h=19; ctx.fillStyle='rgba(62,42,28,.28)'; rr(x-w/2+1.5,y-h/2+2,w,h,7); ctx.fill(); rr(x-w/2,y-h/2,w,h,7); ctx.fillStyle=TW_INK; ctx.fill(); rr(x-w/2+1.6,y-h/2+1.6,w-3.2,h-3.2,5.6); ctx.fillStyle=col||TW_CREAM; ctx.fill();
+let townLabelQ=null, townLabelHero=null, townLabelDirect=false;
+function townClampSafe(x,y,isBub){ if(!WD) return [x,y]; const vw=W/VIEW_SCALE, vh=H/VIEW_SCALE, x0=WD.cam.x, y0=WD.cam.y; if(x<x0+6||x>x0+vw-6||y<y0+6||y>y0+vh-6) return [x,y]; const cx=Math.max(x0+vw*0.04, Math.min(x0+vw*0.96, x)); const dlgOn=(typeof uiV5BDlgOn==='function'&&uiV5BDlgOn()); let maxY=y0+vh*(dlgOn?0.71:0.85); if(cx<x0+vw*0.18) maxY=Math.min(maxY, y0+vh*0.68); if(cx>x0+vw*0.78) maxY=Math.min(maxY, y0+vh*0.73); if(isBub) maxY-=20; const cy=Math.max(y0+vh*0.145, Math.min(maxY, y)); return [cx, cy]; }
+
+// 원근 변환 후의 실제 화면 좌표로 이름표를 모았다가 HUD 바로 아래에 그린다.
+function townLabelBegin(){ townLabelQ=[]; townLabelHero=null; }
+function townLabelScreen(x,y){
+  const m=ctx.getTransform(), u=dpr*scale*H/720;
+  return {x:(m.a*x+m.c*y+m.e)/u,y:(m.b*x+m.d*y+m.f)/u,kx:Math.hypot(m.a,m.b)/u,ky:Math.hypot(m.c,m.d)/u};
+}
+function townLabelSetHero(h){
+  if(!townLabelQ||!h) return;
+  const l=townLabelScreen(h.x-48,h.y-64), r=townLabelScreen(h.x+48,h.y+31);
+  const l2=townLabelScreen(h.x-60,h.y-18), r2=townLabelScreen(h.x+60,h.y+22);
+  townLabelHero=[[l.x,l.y,r.x,r.y],[l2.x,l2.y,r2.x,r2.y]];
+}
+function townLabelQueue(x,y,s,col,bub,t){
+  if(!townLabelQ||townLabelDirect||ctx!==mainCtx) return false;
+  const p=townLabelScreen(x,y);
+  ctx.save(); ctx.font='800 11px '+FONT; const w=bub?24:Math.max(44,ctx.measureText(s).width+18); ctx.restore();
+  townLabelQ.push({x,y,s,col,bub:!!bub,t,px:p.x,py:p.y,kx:p.kx,ky:p.ky,
+    hw:(w/2+2)*p.kx,hh:(bub?17:12)*p.ky,alpha:ctx.globalAlpha});
+  return true;
+}
+function townLabelFlush(D,extras){
+  if(!townLabelQ) return;
+  const Q=townLabelQ; townLabelQ=null;
+  const VW=Math.round(720*W/Math.max(1,H)), VH=720;
+  const hud=[[0,0,VW,90],
+    [24,VH-208,208,VH],
+    [VW-(D&&D.map==='town'?272:376),VH-168,VW,VH]].concat(extras||[]);
+  const hero=townLabelHero||[];
+  const hard=hud.concat(hero);
+  const placed=[];
+  const hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+  const debug=[];
+  // 이름표를 먼저 배치하고 말풍선은 짝이 되는 이름표를 따라간다.
+  Q.forEach((q,i)=>{ if(q.bub){ for(let j=i-1;j>=0;j--){ const o=Q[j]; if(!o.bub&&Math.abs(o.x-q.x)<1&&o.y>q.y&&o.y-q.y<45){ q.parent=o; break; } } } });
+  const order=Q.filter(q=>!q.bub).concat(Q.filter(q=>q.bub));
+  for(const q of order){
+    const hw=q.hw, hh=q.hh;
+    // 화면 밖의 이름표는 화면 안으로 끌어오지 않는다.
+    if(q.px<0||q.px>VW||q.py>VH||q.py<-60) continue;
+    let bx=q.px, by=q.py;
+    if(q.parent&&q.parent.result){ bx+=q.parent.result[0]-q.parent.px; by+=q.parent.result[1]-q.parent.py; }
+    const rect=(x,y)=>[x-hw,y-hh,x+hw,y+hh];
+    const norm=(x,y)=>[clamp(x,hw+6,VW-hw-6),clamp(y,90+hh,VH-hh-6)];
+    let obstacles=hard.concat(placed);
+    const solve=(obs)=>{
+      const start=norm(bx,by);
+      const xs=[start[0]], ys=[start[1]];
+      for(const o of obs){
+        xs.push(o[0]-hw-1,o[2]+hw+1);
+        ys.push(o[1]-hh-1,o[3]+hh+1);
+      }
+      const cand=[];
+      const add=(x,y)=>{ const n=norm(x,y); cand.push(n); };
+      add(start[0],start[1]);
+      for(const x of xs) add(x,start[1]);
+      for(const y of ys) add(start[0],y);
+      for(const o of obs){ for(const x of [o[0]-hw-1,o[2]+hw+1]) for(const y of [o[1]-hh-1,o[3]+hh+1,VH-hh-6]) add(x,y); }
+      let best=null, bd=Infinity;
+      for(const c of cand){
+        const dx=c[0]-bx, dy=c[1]-by;
+        const d=dx*dx+dy*dy;
+        if(d>=bd) continue;
+        const r=rect(c[0],c[1]);
+        if(obs.some(o=>hit(r,o))) continue;
+        best=c; bd=d;
+      }
+      return best;
+    };
+    let best=solve(obstacles);
+    if(!best) best=solve(hard);
+    // HUD와 주인공을 피할 수 없는 이름표는 가려진 채 그리지 않는다.
+    if(!best) continue;
+    q.result=best;
+    const r=rect(best[0],best[1]); placed.push([r[0]-2,r[1]-2,r[2]+2,r[3]+2]);
+    ctx.save();
+    const u=dpr*scale*H/720;
+    ctx.setTransform(u,0,0,u,0,0);
+    ctx.translate(best[0],best[1]); ctx.scale(q.kx,q.ky);
+    ctx.globalAlpha=q.alpha;
+    townLabelDirect=true;
+    try{ if(q.bub) townBubble(0,0,q.s,q.t); else townTag(0,0,q.s,q.col); }
+    finally{ townLabelDirect=false; ctx.restore(); }
+    debug.push({text:q.bub?'bubble':q.s,rect:r.map(v=>Math.round(v*10)/10),origin:[Math.round(q.px),Math.round(q.py)]});
+  }
+  window.__townLabelDebug={labels:debug,hud,hero};
+}
+
+function townTag(x,y,s,col){ if(s==null||s==='') return; if(townLabelQueue(x,y,s,col,false,0)) return; if(!townLabelDirect) [x,y]=townClampSafe(x,y,0); ctx.save(); ctx.font='800 11px '+FONT; const w=Math.max(44,ctx.measureText(s).width+18), h=19; ctx.fillStyle='rgba(62,42,28,.28)'; rr(x-w/2+1.5,y-h/2+2,w,h,7); ctx.fill(); rr(x-w/2,y-h/2,w,h,7); ctx.fillStyle=TW_INK; ctx.fill(); rr(x-w/2+1.6,y-h/2+1.6,w-3.2,h-3.2,5.6); ctx.fillStyle=col||TW_CREAM; ctx.fill();
   T(s,x,y+0.5,11,TW_INK,'center',0); ctx.restore(); }
-function townBubble(x,y,kind,t){ ctx.save(); const pu=Math.sin(t*4+x*0.01)*2; ctx.translate(x,y+pu);
+function townBubble(x,y,kind,t){ if(townLabelQueue(x,y,kind,null,true,t)) return; if(!townLabelDirect) [x,y]=townClampSafe(x,y,1); ctx.save(); const pu=Math.sin(t*4+x*0.01)*2; ctx.translate(x,y+pu);
   if(kind==='!'){ ctx.beginPath(); ctx.arc(0,0,11,0,6.28); ctx.fillStyle='#ffd24c'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=TW_INK; ctx.stroke(); T('!',0,1,15,TW_INK,'center',0); }
   else { rr(-12,-9,24,17,7); ctx.fillStyle='#fffbe8'; ctx.fill(); ctx.lineWidth=1.8; ctx.strokeStyle=TW_INK; ctx.stroke(); ctx.beginPath(); ctx.moveTo(-4,8); ctx.lineTo(-8,14); ctx.lineTo(2,8); ctx.fillStyle='#fffbe8'; ctx.fill(); ctx.stroke(); ctx.fillStyle=TW_INK; for(const dx of[-6,0,6]){ ctx.beginPath(); ctx.arc(dx,-1,1.8,0,6.28); ctx.fill(); } }
   ctx.restore(); }
@@ -175,6 +265,7 @@ function townLineSet(id){ const a=save.a1||{done:1}, st=a.done?9:a.st, on=a1On()
   return L[id]||['…']; }
 function townTalkOv(i){ const n=TOWN_NPC[i], a=save.a1, on=a1On(); if(window.__twLog) window.__twLog.push(['talk',n.id]);
   if(on&&(n.id==='masa'||n.id==='hank'||n.id==='lucy')&&a.st===1) return a1IntroOv();
+  if(typeof uiV5BOpenDlg==='function'){ uiV5BOpenDlg(i); return; }
   if(n.id==='cook'){ WD.h.hp=WD.h.maxHp; }
   const lines=townLineSet(n.id), K={store:'shop',vill:'vill',cook:'cook',guard:'guard',sheriff:'sheriff'}[n.id]||n.k;
   let extra='', fn=null;

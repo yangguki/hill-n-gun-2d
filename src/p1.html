@@ -185,7 +185,7 @@ function ga(n){ const c=n.charCodeAt(n.length-1)-0xAC00; return n+((c>=0&&c%28!=
 
 /* =================== 저장 =================== */
 const KEY='hillNGunWestern.v3', OLDKEY='hillNGunWestern.v2';
-let save={bank:100,best:0,runs:0,clears:0,perm:{},unlocked:{},build:{},gunLv:{},guns:{revolver:1,shotgun:1,rifle:1},deputy:0,drink:'',music:true,sound:true,assist:0,rlMode:'manual',fireMode:'hold',vs:{unlock:1,wins:{},best:{},played:0,fmt:3,gun:'revolver',perk:'none',rival:0}};
+let save={bank:100,best:0,runs:0,clears:0,perm:{},unlocked:{},build:{},gunLv:{},guns:{revolver:1,shotgun:1,rifle:1},deputy:0,drink:'',music:true,sound:true,musicVol:78,soundVol:90,fxVol:100,assist:0,rlMode:'manual',fireMode:'hold',vs:{unlock:1,wins:{},best:{},played:0,fmt:3,gun:'revolver',perk:'none',rival:0}};
 try{ let raw=localStorage.getItem(KEY); if(!raw) raw=localStorage.getItem(OLDKEY); const s=JSON.parse(raw||'null'); if(s&&typeof s.bank==='number') save=Object.assign(save,s); if(!save.vs||typeof save.vs!=='object') save.vs={}; save.vs=Object.assign({unlock:1,wins:{},best:{},played:0,fmt:3,gun:'revolver',perk:'none',rival:0},save.vs); if(save.rlMode!=='auto') save.rlMode='manual'; if(save.fireMode!=='auto'&&save.fireMode!=='aim') save.fireMode='hold'; }catch(e){}
 // v18-17: 창(탭)이 여러 개일 때 오래된 창이 나중에 저장해서 진행을 되돌리지 않게, 저장할 때마다 '누가 저장했는지' 표를 남겨요
 const REVKEY='hillNGunWestern.rev', TABID=Math.random().toString(36).slice(2,8); let _rev=0, _revSeen=null; try{ _revSeen=localStorage.getItem(REVKEY); }catch(e){}
@@ -196,13 +196,15 @@ const built=id=>!!save.build[id];
 
 /* =================== 소리 (겹친 효과음 + 간단한 음악) =================== */
 let AC=null, master=null, sfxBus=null, musBus=null, noiseBuf=null, lastSnd={};
+function applyAudioVol(){ const sv=save.soundVol==null?90:save.soundVol, mv=save.musicVol==null?78:save.musicVol; if(sfxBus) sfxBus.gain.value=save.sound?clamp(sv/100,0,1):0; if(musBus) musBus.gain.value=save.music?0.28*clamp(mv/100,0,1):0; }
 function audioInit(){
   if(AC){ if(AC.state==='suspended') AC.resume(); return; }
   try{ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A(); }catch(e){ return; }
   master=AC.createGain(); master.gain.value=0.9; master.connect(AC.destination);
   const comp=AC.createDynamicsCompressor(); comp.connect(master);
-  sfxBus=AC.createGain(); sfxBus.gain.value=save.sound?1:0; sfxBus.connect(comp);
-  musBus=AC.createGain(); musBus.gain.value=save.music?0.28:0; musBus.connect(comp);
+  sfxBus=AC.createGain(); sfxBus.connect(comp);
+  musBus=AC.createGain(); musBus.connect(comp);
+  applyAudioVol();
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   if(AC.state==='suspended') AC.resume();
   startMusic();
