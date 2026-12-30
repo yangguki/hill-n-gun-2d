@@ -561,6 +561,8 @@
 
   // ===== 5. PERSPECTIVE-CONVERGING drawWild WRAPPER (GROUND + 0.8x..1.12x OBJECTS + UNWARPED HUD!) =====
   let VOL_GBUF = null, VOL_GCTX = null;
+  let VOL_BACK = null, VOL_BCTX = null, VOL_BACK_KEY = '';
+  const VOL_PAD = 80; // logical buffer rows stored above the camera so the north boundary can be sampled
   if(typeof a1HoldDyn==='function'){ const _ahd=a1HoldDyn; a1HoldDyn=()=>window.__forceWildBtns?false:_ahd(); }
   if(typeof a1Hold==='function'){ const _ah=a1Hold; a1Hold=()=>window.__forceWildBtns?false:_ah(); }
   const _origDrawWild = drawWild;
@@ -581,7 +583,7 @@
     ctx.fillRect(0, 0, W, H);
 
     // Prepare high-res offscreen ground buffer
-    const gw = Math.round(W * 2), gh = Math.round(H * 2);
+    const gw = Math.round(W * 2), gh = Math.round((H + VOL_PAD) * 2);
     if(!VOL_GBUF || VOL_GBUF.width !== gw || VOL_GBUF.height !== gh){
       VOL_GBUF = document.createElement('canvas');
       VOL_GBUF.width = gw; VOL_GBUF.height = gh;
@@ -597,7 +599,8 @@
     ctx = VOL_GCTX;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.fillStyle = D.map === 'town' ? '#e6c888' : '#dfc78a';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, H + VOL_PAD);
+    ctx.translate(0, VOL_PAD);
     ctx.save();
     if(WZ !== 1) ctx.scale(WZ, WZ);
     ctx.translate(-cx, -cy);
@@ -614,24 +617,24 @@
     const srcSpan = H - srcTop;
     const dstSpan = H - horizY;
     const step = 2;
-    for(let sy = horizY; sy < H; sy += step){
+    for(let sy = 0; sy < H; sy += step){
       const td = (sy - horizY) / dstSpan;
       const ps = 0.80 + 0.32 * td; // 0.80x at top -> 1.12x at bottom!
       const srcY = srcTop + td * srcSpan;
       const dw = W * ps;
       const dx = (W - dw) * 0.5;
-      ctx.drawImage(VOL_GBUF, 0, srcY * 2, gw, (step * srcSpan / dstSpan + 0.8) * 2, dx, sy, dw, step + 0.6);
+      ctx.drawImage(VOL_GBUF, 0, (srcY + VOL_PAD) * 2, gw, (step * srcSpan / dstSpan + 0.8) * 2, dx, sy, dw, step + 0.6);
     }
 
     // Fill subtle side margins near top where ps < 1.0 so no seams appear
-    for(let sy = horizY; sy < horizY + dstSpan * 0.65; sy += step){
+    for(let sy = 0; sy < horizY + dstSpan * 0.65; sy += step){
       const td = (sy - horizY) / dstSpan;
       const ps = 0.80 + 0.32 * td;
       if(ps >= 1.0) break;
       const dx = (W - W * ps) * 0.5;
       const srcY = srcTop + td * srcSpan;
-      ctx.drawImage(VOL_GBUF, 0, srcY * 2, 16, 4, 0, sy, dx + 1, step + 0.6);
-      ctx.drawImage(VOL_GBUF, gw - 16, srcY * 2, 16, 4, W - dx - 1, sy, dx + 2, step + 0.6);
+      ctx.drawImage(VOL_GBUF, 0, (srcY + VOL_PAD) * 2, 16, 4, 0, sy, dx + 1, step + 0.6);
+      ctx.drawImage(VOL_GBUF, gw - 16, (srcY + VOL_PAD) * 2, 16, 4, W - dx - 1, sy, dx + 2, step + 0.6);
     }
 
     // Subtle converging perspective ground lines (like 32_act1_boss_bob_intro!)
@@ -662,10 +665,17 @@
     ctx.fillStyle = hazeG; ctx.fillRect(0, horizY, W, 135);
     }
 
-    const cliffAO = ctx.createLinearGradient(0, horizY, 0, horizY + 26);
-    cliffAO.addColorStop(0, 'rgba(58,32,16,0.32)');
-    cliffAO.addColorStop(1, 'rgba(58,32,16,0)');
-    ctx.fillStyle = cliffAO; ctx.fillRect(0, horizY, W, 26);
+    // North boundary y=0, projected with the same mapping as ground objects (projY).
+    const northY = horizY + ((((0 - cy) * WZ) - srcTop) / srcSpan) * dstSpan;
+    const cliffShift = northY - horizY;
+    const cliffVisible = northY + 14 > 0;
+
+    if(cliffVisible){
+      const cliffAO = ctx.createLinearGradient(0, northY, 0, northY + 26);
+      cliffAO.addColorStop(0, 'rgba(58,32,16,0.32)');
+      cliffAO.addColorStop(1, 'rgba(58,32,16,0)');
+      ctx.fillStyle = cliffAO; ctx.fillRect(0, northY, W, 26);
+    }
 
     if(false){
     const nearG = ctx.createLinearGradient(0, H - 140, 0, H);
@@ -674,9 +684,39 @@
     ctx.fillStyle = nearG; ctx.fillRect(0, H - 140, W, 140);
     }
 
-    // 3) Draw Back Layer (Sky, Clouds, Trees, Town Windmill/Clocktower or Mesas, Layered Sandstone Cliff Wall)
-    drawVolBackLayer(D.map, cx, W, H, horizY);
-    if(typeof window.__catPalBack==='function') window.__catPalBack(D.map, horizY);
+    // 3) Back layer is a world object on the north boundary. Cache it once, then blit at the projected position.
+    if(cliffVisible){
+      const cv = ctx.canvas;
+      const TILES = 8;
+      const backW = W * TILES;
+      const pw = cv.width * TILES;
+      const key = [cv.width, cv.height, D.map, W, H, horizY, dpr, scale].join('|');
+      if(!VOL_BACK || VOL_BACK.width !== pw || VOL_BACK.height !== cv.height || VOL_BACK_KEY !== key){
+        VOL_BACK = document.createElement('canvas');
+        VOL_BACK.width = pw; VOL_BACK.height = cv.height;
+        VOL_BCTX = VOL_BACK.getContext('2d');
+        const mainCtxNow = ctx;
+        const bt = mainCtxNow.getTransform();
+        ctx = VOL_BCTX;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, VOL_BACK.width, VOL_BACK.height);
+        ctx.setTransform(bt.a, bt.b, bt.c, bt.d, bt.e, bt.f);
+        // One continuous strip, so horizontal scrolling never crosses a tile edge.
+        drawVolBackLayer(D.map, 0, backW, H, horizY);
+        if(typeof window.__catPalBack === 'function') window.__catPalBack(D.map, horizY);
+        ctx = mainCtxNow;
+        VOL_BACK_KEY = key;
+      }
+      const tdN = (((0 - cy) * WZ) - srcTop) / srcSpan;
+      const psN = clamp(0.80 + 0.32 * tdN, 0.76, 1.16);
+      let sx = cx * psN * WZ;
+      sx = Math.max(0, Math.min(backW - W, sx));
+      const pxScale = VOL_BACK.width / backW;
+      ctx.save();
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      ctx.drawImage(VOL_BACK, sx * pxScale, 0, W * pxScale, VOL_BACK.height, 0, cliffShift, W, H);
+      ctx.restore();
+    }
 
     // 4) Build exact same Y-sorted object list as drawWild()
     const list = [];
@@ -712,7 +752,7 @@
     // Draw every world object with perspective scale & exact ground-locked projection!
     for(const it of list){
       const { py, ps, td } = projY(it.y);
-      if(py < horizY - 12 || py > H + 120) continue;
+      if(py < -180 || py > H + 120) continue;
       ctx.save();
       ctx.translate(W * 0.5, py);
       ctx.scale(ps * WZ, ps * WZ);
@@ -736,11 +776,6 @@
       if(typeof wDrawSpark === 'function') wDrawSpark(f);
       ctx.restore();
     }
-    // World props are projected with the camera, while the cliff/sky backdrop is screen-fixed.
-    // Repaint the backdrop after props so they pass behind the cliff instead of sliding across it.
-    // The hero is drawn again afterwards so standing on the north rim stays visible.
-    drawVolBackLayer(D.map, cx, W, H, horizY);
-    if(typeof window.__catPalBack==='function') window.__catPalBack(D.map, horizY);
     if(h){
       const { py, ps } = projY(h.y);
       ctx.save(); ctx.translate(W * 0.5, py); ctx.scale(ps * WZ, ps * WZ); ctx.translate(-camCenterX, -h.y);

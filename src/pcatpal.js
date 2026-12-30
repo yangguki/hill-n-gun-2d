@@ -25,9 +25,11 @@
     for(let p = 0, i = 0; p < Wd*Hd; p++, i += 4) lum[p] = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
     // local mean via coarse blocks to detect roads (roads are lighter, broad areas)
     const B = 48, bw = Math.ceil(Wd / B), bh = Math.ceil(Hd / B);
-    const all = [];
-    for(let p = 0; p < Wd*Hd; p += 7) all.push(lum[p]);
-    all.sort((a, b) => a - b);
+    const nSamp = Math.ceil((Wd * Hd) / 7);
+    const all = new Float32Array(nSamp);
+    let si = 0;
+    for(let p = 0; p < Wd*Hd; p += 7) all[si++] = lum[p];
+    all.sort();
     const med = all[Math.floor(all.length * 0.5)] || 180;
     for(let y = 0; y < Hd; y++) for(let x = 0; x < Wd; x++){
       const p = y*Wd + x, i = p*4;

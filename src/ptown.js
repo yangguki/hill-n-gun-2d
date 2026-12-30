@@ -208,14 +208,6 @@ function townLabelFlush(D,extras){
     if(!best) continue;
     q.result=best;
     const r=rect(best[0],best[1]); placed.push([r[0]-2,r[1]-2,r[2]+2,r[3]+2]);
-    // Labels are flushed after the cliff repaint. Keep them off the screen-fixed cliff/sky by sliding them just below it.
-    const cliffBottom = Math.round(H * ((D && D.map==='town') ? 0.195 : 0.225)) + 6;
-    const cliffV = cliffBottom * 720 / H;
-    if(r[1] < cliffV){
-      const dy = cliffV - r[1] + 2;
-      best = [best[0], best[1] + dy];
-      r[1] += dy; r[3] += dy;
-    }
     ctx.save();
     const u=dpr*scale*H/720;
     ctx.setTransform(u,0,0,u,0,0);
