@@ -13996,9 +13996,9 @@ if(typeof awChunk==='function'){
   };
 }
 if(typeof AW_CFG!=='undefined'&&AW_CFG.a1w){ AW_CFG.a1w.pal.base='#e6c48a'; AW_CFG.a1w._CH.clear(); }
-/* ===== v2 3D Volume & Perspective Upgrade (Clockwork General / Story Boss level) =====
+/* ===== v2 3D Volume Upgrade (Clockwork General / Story Boss level) =====
    Local scratch visual prototype only. Keeps every sprite, palette, and HUD 100% identical
-   while adding perspective convergence, layered cliff/sky back-layer, 3-tone volume shading,
+   while adding layered cliff/sky back-layer, 3-tone volume shading,
    wider 3/4 building side walls, grounded ellipse shadows, and contact AO. */
 (()=>{
   const V_INK = '#261910';
@@ -14557,7 +14557,7 @@ if(typeof AW_CFG!=='undefined'&&AW_CFG.a1w){ AW_CFG.a1w.pal.base='#e6c48a'; AW_C
     ctx.restore();
   }
 
-  // ===== 5. PERSPECTIVE-CONVERGING drawWild WRAPPER (GROUND + 0.8x..1.12x OBJECTS + UNWARPED HUD!) =====
+  // ===== 5. FLAT-CAMERA drawWild WRAPPER (GROUND + OBJECTS + UNWARPED HUD!) =====
   let VOL_GBUF = null, VOL_GCTX = null;
   let VOL_BACK = null, VOL_BCTX = null, VOL_BACK_KEY = '';
   const VOL_PAD = 80; // logical buffer rows stored above the camera so the north boundary can be sampled
@@ -14610,61 +14610,13 @@ if(typeof AW_CFG!=='undefined'&&AW_CFG.a1w){ AW_CFG.a1w.pal.base='#e6c48a'; AW_C
     ctx.restore();
     ctx = realCtx;
 
-    // 2) Draw perspective-converging ground strips from horizY -> H
-    const srcTop = horizY * 0.42;
-    const srcSpan = H - srcTop;
-    const dstSpan = H - horizY;
-    const step = 2;
-    for(let sy = 0; sy < H; sy += step){
-      const td = (sy - horizY) / dstSpan;
-      const ps = 0.80 + 0.32 * td; // 0.80x at top -> 1.12x at bottom!
-      const srcY = srcTop + td * srcSpan;
-      const dw = W * ps;
-      const dx = (W - dw) * 0.5;
-      ctx.drawImage(VOL_GBUF, 0, (srcY + VOL_PAD) * 2, gw, (step * srcSpan / dstSpan + 0.8) * 2, dx, sy, dw, step + 0.6);
-    }
+    // 2) Flat camera: the ground buffer is already in flat camera space (2x), blit 1:1.
+    ctx.drawImage(VOL_GBUF, 0, VOL_PAD * 2, gw, H * 2, 0, 0, W, H);
 
-    // Fill subtle side margins near top where ps < 1.0 so no seams appear
-    for(let sy = 0; sy < horizY + dstSpan * 0.65; sy += step){
-      const td = (sy - horizY) / dstSpan;
-      const ps = 0.80 + 0.32 * td;
-      if(ps >= 1.0) break;
-      const dx = (W - W * ps) * 0.5;
-      const srcY = srcTop + td * srcSpan;
-      ctx.drawImage(VOL_GBUF, 0, (srcY + VOL_PAD) * 2, 16, 4, 0, sy, dx + 1, step + 0.6);
-      ctx.drawImage(VOL_GBUF, gw - 16, (srcY + VOL_PAD) * 2, 16, 4, W - dx - 1, sy, dx + 2, step + 0.6);
-    }
-
-    // Subtle converging perspective ground lines (like 32_act1_boss_bob_intro!)
-    if(false){
-    ctx.save();
-    ctx.strokeStyle = 'rgba(130,86,44,0.13)';
-    ctx.lineWidth = 1.6;
-    const vpX = W * 0.5, vpY = -H * 0.85;
-    for(let i = -5; i <= 5; i++){
-      const bx = W * 0.5 + i * (W * 0.14);
-      const tTop = (horizY - vpY) / (H - vpY);
-      const tx = vpX + (bx - vpX) * tTop;
-      ctx.beginPath(); ctx.moveTo(tx, horizY); ctx.lineTo(bx, H); ctx.stroke();
-    }
-    // Subtle horizontal distance bands
-    for(const f of [0.16, 0.36, 0.60, 0.84]){
-      const hy = horizY + dstSpan * f;
-      ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(W, hy); ctx.stroke();
-    }
-    ctx.restore();
-    }
-
-    // Depth cueing: soft warm haze near horizon (far = lower saturation/contrast) + cliff-base AO shadow + richer bottom foreground
-    if(false){
-    const hazeG = ctx.createLinearGradient(0, horizY, 0, horizY + 135);
-    hazeG.addColorStop(0, 'rgba(255,244,214,0.20)');
-    hazeG.addColorStop(1, 'rgba(255,244,214,0)');
-    ctx.fillStyle = hazeG; ctx.fillRect(0, horizY, W, 135);
-    }
-
-    // North boundary y=0, projected with the same mapping as ground objects (projY).
-    const northY = horizY + ((((0 - cy) * WZ) - srcTop) / srcSpan) * dstSpan;
+    // North cliff is world-anchored. At camera y=0 the cliff base sits slightly below the top edge
+    // so the cliff art stays visible; from there it moves 1:1 with the flat ground.
+    const cliffTopOffset = horizY + ((0 - horizY * 0.42) / (H - horizY * 0.42)) * (H - horizY);
+    const northY = (0 - cy) * WZ + cliffTopOffset;
     const cliffShift = northY - horizY;
     const cliffVisible = northY + 14 > 0;
 
@@ -14675,14 +14627,7 @@ if(typeof AW_CFG!=='undefined'&&AW_CFG.a1w){ AW_CFG.a1w.pal.base='#e6c48a'; AW_C
       ctx.fillStyle = cliffAO; ctx.fillRect(0, northY, W, 26);
     }
 
-    if(false){
-    const nearG = ctx.createLinearGradient(0, H - 140, 0, H);
-    nearG.addColorStop(0, 'rgba(91,58,40,0)');
-    nearG.addColorStop(1, 'rgba(91,58,40,0.09)');
-    ctx.fillStyle = nearG; ctx.fillRect(0, H - 140, W, 140);
-    }
-
-    // 3) Back layer is a world object on the north boundary. Cache it once, then blit at the projected position.
+    // 3) Back layer is a world object on the north boundary. Cache it once, then blit at its world position.
     if(cliffVisible){
       const cv = ctx.canvas;
       const TILES = 8;
@@ -14705,9 +14650,7 @@ if(typeof AW_CFG!=='undefined'&&AW_CFG.a1w){ AW_CFG.a1w.pal.base='#e6c48a'; AW_C
         ctx = mainCtxNow;
         VOL_BACK_KEY = key;
       }
-      const tdN = (((0 - cy) * WZ) - srcTop) / srcSpan;
-      const psN = clamp(0.80 + 0.32 * tdN, 0.76, 1.16);
-      let sx = cx * psN * WZ;
+      let sx = cx * WZ;
       sx = Math.max(0, Math.min(backW - W, sx));
       const pxScale = VOL_BACK.width / backW;
       ctx.save();
@@ -14738,53 +14681,47 @@ if(typeof AW_CFG!=='undefined'&&AW_CFG.a1w){ AW_CFG.a1w.pal.base='#e6c48a'; AW_C
 
     list.sort((a,b) => a.y - b.y);
 
-    // Helper: project any world y -> (py, ps) matching the exact perspective ground!
-    const projY = (wy) => {
-      const rawSy = (wy - cy) * WZ;
-      const td = (rawSy - srcTop) / srcSpan;
-      const py = horizY + td * dstSpan;
-      const ps = clamp(0.80 + 0.32 * td, 0.76, 1.16);
-      return { py, ps, td };
-    };
+    // Flat camera position for any world y.
+    const flatY = (wy) => (wy - cy) * WZ;
 
-    // Draw every world object with perspective scale & exact ground-locked projection!
+    // Draw every world object ground-locked in the flat camera.
     for(const it of list){
-      const { py, ps, td } = projY(it.y);
+      const py = flatY(it.y);
       if(py < -180 || py > H + 120) continue;
       ctx.save();
       ctx.translate(W * 0.5, py);
-      ctx.scale(ps * WZ, ps * WZ);
+      ctx.scale(WZ, WZ);
       ctx.translate(-camCenterX, -it.y);
       it.f();
       ctx.restore();
     }
 
-    // 5) Bullets, sparks, and floating damage text projected in matching perspective!
+    // 5) Bullets, sparks, and floating damage text in the same flat camera!
     if(Array.isArray(D.sh)) for(const s of D.sh){
       if(!vis(s.x,s.y,40)) continue;
-      const { py, ps } = projY(s.y);
-      ctx.save(); ctx.translate(W*0.5, py); ctx.scale(ps*WZ, ps*WZ); ctx.translate(-camCenterX, -s.y);
+      const py = flatY(s.y);
+      ctx.save(); ctx.translate(W*0.5, py); ctx.scale(WZ, WZ); ctx.translate(-camCenterX, -s.y);
       if(typeof wDrawBeam === 'function') wDrawBeam(s, t);
       ctx.restore();
     }
     if(Array.isArray(D.fx)) for(const f of D.fx){
       if(!vis(f.x,f.y,40)) continue;
-      const { py, ps } = projY(f.y);
-      ctx.save(); ctx.translate(W*0.5, py); ctx.scale(ps*WZ, ps*WZ); ctx.translate(-camCenterX, -f.y);
+      const py = flatY(f.y);
+      ctx.save(); ctx.translate(W*0.5, py); ctx.scale(WZ, WZ); ctx.translate(-camCenterX, -f.y);
       if(typeof wDrawSpark === 'function') wDrawSpark(f);
       ctx.restore();
     }
     if(h){
-      const { py, ps } = projY(h.y);
-      ctx.save(); ctx.translate(W * 0.5, py); ctx.scale(ps * WZ, ps * WZ); ctx.translate(-camCenterX, -h.y);
+      const py = flatY(h.y);
+      ctx.save(); ctx.translate(W * 0.5, py); ctx.scale(WZ, WZ); ctx.translate(-camCenterX, -h.y);
       hfHeroPre(h,t,h.hp,h.maxHp); drawHero(h,t,{gun:wGun().base,ch:jHeroCh(),look:h.look}); hfHeroPost(h,t);
       if(typeof townLabelSetHero==='function') townLabelSetHero(h);
       ctx.restore();
     }
     if(Array.isArray(D.txt)) for(const tx of D.txt){
       if(!vis(tx.x,tx.y,40)) continue;
-      const { py, ps } = projY(tx.y);
-      ctx.save(); ctx.translate(W*0.5, py); ctx.scale(ps*WZ, ps*WZ); ctx.translate(-camCenterX, -tx.y);
+      const py = flatY(tx.y);
+      ctx.save(); ctx.translate(W*0.5, py); ctx.scale(WZ, WZ); ctx.translate(-camCenterX, -tx.y);
       T(tx.s, tx.x, tx.y, tx.sz || 13, tx.c || '#fff4c8', 'center', 3.2);
       ctx.restore();
     }
